@@ -281,3 +281,32 @@ def test_main_beklenen_kisa_ozetini_ozet_jsona_yazar(tmp_path):
     assert set(k) >= {"yuzde", "guvenilir", "tarih"}
     v = json.loads((tmp_path / "tahmin" / "THYAO.json").read_text(encoding="utf-8"))
     assert k["yuzde"] == pytest.approx(v["beklenen"]["gunler"][0]["yuzde"])
+
+
+# --- Sıçrama öncesi atılır (Yavuz, 2026-12-09) -----------------------------------------
+
+def _sicramali_ohlcv(n, kesim, oran=1.388):
+    df = ohlcv(n)
+    df.iloc[kesim:, :4] = df.iloc[kesim:, :4] * oran
+    return df
+
+
+def test_main_sicrama_sonrasi_veriyle_tahmin_yapar(tmp_path):
+    df = _sicramali_ohlcv(600, 100)
+    kod = ta.main(["IZFAS", "--klasor", str(tmp_path)], getirici=lambda s: df)
+    assert kod == 0
+    v = json.loads((tmp_path / "tahmin" / "IZFAS.json").read_text(encoding="utf-8"))
+    assert v["veri_baslangici"] == df.index[100].isoformat()
+
+
+def test_main_sicrama_sonrasi_veri_azsa_eski_tahmini_siler_ve_basarili_sayar(tmp_path, capsys):
+    eski = tmp_path / "tahmin" / "CVKMD.json"
+    eski.parent.mkdir()
+    eski.write_text('{"eski": true}', encoding="utf-8")
+    (tmp_path / "ozet.json").write_text('{"CVKMD": {"fiyat": 1, "beklenen": {"yuzde": 3}}}', encoding="utf-8")
+    df = _sicramali_ohlcv(400, 340)
+    kod = ta.main(["CVKMD", "--klasor", str(tmp_path)], getirici=lambda s: df)
+    assert kod == 0
+    assert not eski.exists()
+    assert json.loads((tmp_path / "ozet.json").read_text(encoding="utf-8"))["CVKMD"]["beklenen"] is None
+    assert "atlandı" in capsys.readouterr().out

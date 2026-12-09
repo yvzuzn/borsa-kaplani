@@ -94,9 +94,9 @@ export async function hisseEkraniKur(kok, { listeGetir, hisseGetir, haberGetir =
     // ±%10 fiyat sınırını aşan gün: Yahoo bölünme/bedelsizi düzeltmemiş olabilir.
     const s = o.supheli_sicrama ?? [];
     $("sicrama").textContent = s.length
-      ? `Veride şüpheli sıçrama: ${s.map((x) => `${tarihBicimle(x.tarih)} ${yuzdeBicimle(x.degisim_yuzde)}`).join(", ")}. ` +
-        "Borsada günlük sınır ±%10; bu, düzeltilmemiş bölünme ya da bedelsiz olabilir. " +
-        "Bu hissenin getiri, gösterge ve tahminlerine güvenme."
+      ? `Yahoo verisinde düzeltilmemiş sıçrama var: ${s.map((x) => `${tarihBicimle(x.tarih)} ${yuzdeBicimle(x.degisim_yuzde)}`).join(", ")} ` +
+        "(borsada günlük sınır ±%10; bölünme ya da bedelsiz olabilir). Bu yüzden grafik, gösterge ve tahminlerde " +
+        `${tarihBicimle(o.veri_baslangici ?? s.at(-1).tarih)} öncesi kullanılmıyor.`
       : "";
     $("sicrama").hidden = s.length === 0;
   }

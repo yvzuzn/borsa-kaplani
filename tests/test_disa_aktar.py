@@ -122,7 +122,7 @@ def test_ozet_dosyasi_her_hissenin_ozetini_tutar(tmp_path):
     assert ozet["THYAO"]["fiyat"] == 139.0
     assert ozet["ASELS"]["fiyat"] == 79.0
     assert set(ozet["THYAO"]) == {"tarih", "fiyat", "degisim_yuzde", "rsi", "rsi_sinyal",
-                                  "ertesi_gun", "supheli_sicrama"}
+                                  "ertesi_gun", "supheli_sicrama", "veri_baslangici"}
     assert ozet["THYAO"]["ertesi_gun"] is None  # 40 günlük veri yetmez
 
 
@@ -222,3 +222,29 @@ def test_main_supheli_sicramayi_gunluge_yazar(tmp_path, capsys):
     disa_aktar.main(["IZFAS", "--klasor", str(tmp_path)], getirici=lambda s: df)
     cikti = capsys.readouterr()
     assert "IZFAS" in cikti.err and "sıçrama" in cikti.err
+
+
+# --- Yavuz kararı (2026-12-09): sıçramalı hissede sıçrama öncesi veri atılır ---
+
+def test_sicrama_sonrasi_son_sicramadan_itibaren_keser():
+    df = _sicramali(40, 1.388)
+    kesik, s = disa_aktar.sicrama_sonrasi(df)
+    assert kesik.index[0] == df.index[40]
+    assert len(kesik) == 20
+    assert [x["tarih"] for x in s] == [df.index[40].isoformat()]
+
+
+def test_sicrama_yoksa_veri_aynen_kalir():
+    df = fiyat_tablosu(60)
+    kesik, s = disa_aktar.sicrama_sonrasi(df)
+    assert s == [] and kesik.equals(df)
+
+
+def test_hisse_verisi_sicrama_oncesini_kullanmaz_ve_baslangici_yazar():
+    df = _sicramali(40, 1.388)
+    v = disa_aktar.hisse_verisi_olustur(df, "IZFAS")
+    assert v["gunler"][0]["tarih"] == df.index[40].isoformat()
+    assert v["ozet"]["veri_baslangici"] == df.index[40].isoformat()
+    assert v["ozet"]["supheli_sicrama"][0]["degisim_yuzde"] > 10.5
+    normal = disa_aktar.hisse_verisi_olustur(fiyat_tablosu(60), "THYAO")["ozet"]
+    assert normal["veri_baslangici"] is None
