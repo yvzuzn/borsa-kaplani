@@ -220,3 +220,79 @@ describe("portföy yedeği (denetim 2 #13)", () => {
     expect(kok.querySelector("[data-alan=yedek-onay]").hidden).toBe(true);
   });
 });
+
+describe("fiyatı otomatik doldurma ve anlık tutar", () => {
+  const yaz = (kok, ad, deger) => {
+    const g = kok.querySelector(`[name=${ad}]`);
+    g.value = deger;
+    g.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+
+  it("hisse seçilince fiyat son kapanışla dolar ve hangi günün fiyatı olduğu yazar", async () => {
+    const { kok } = await kur();
+    yaz(kok, "sembol", "thyao");
+    expect(kok.querySelector("[name=fiyat]").value).toBe("301,50");
+    expect(metin(kok, "fiyat-notu")).toBe("9 Ara 2026 kapanışı dolduruldu; alış fiyatın farklıysa değiştir.");
+  });
+
+  it(".IS sonekli yazımda da fiyatı bulur", async () => {
+    const { kok } = await kur();
+    yaz(kok, "sembol", "ASELS.IS");
+    expect(kok.querySelector("[name=fiyat]").value).toBe("70,00");
+  });
+
+  it("adet girilince tutar anında hesaplanır, komisyon alışta eklenir", async () => {
+    const { kok } = await kur();
+    yaz(kok, "sembol", "THYAO");
+    yaz(kok, "adet", "10");
+    expect(metin(kok, "tutar")).toBe("Tutar: 3.015,00 TL");
+    yaz(kok, "komisyon", "12,40");
+    expect(metin(kok, "tutar")).toBe("Tutar: 3.015,00 TL · komisyonla 3.027,40 TL");
+  });
+
+  it("satışta komisyon eline geçenden düşülür", async () => {
+    const { kok } = await kur();
+    kok.querySelector("input[name=tur][value=satis]").checked = true;
+    kok.querySelector("input[name=tur][value=satis]").dispatchEvent(new Event("change", { bubbles: true }));
+    yaz(kok, "sembol", "THYAO");
+    yaz(kok, "adet", "10");
+    yaz(kok, "komisyon", "15");
+    expect(metin(kok, "tutar")).toBe("Tutar: 3.015,00 TL · komisyon sonrası 3.000,00 TL");
+  });
+
+  it("elle yazılan fiyat sembol değişince ezilmez, tutar elle fiyatla hesaplanır", async () => {
+    const { kok } = await kur();
+    yaz(kok, "fiyat", "280");
+    yaz(kok, "sembol", "THYAO");
+    expect(kok.querySelector("[name=fiyat]").value).toBe("280");
+    yaz(kok, "adet", "1.000");
+    expect(metin(kok, "tutar")).toBe("Tutar: 280.000,00 TL");
+  });
+
+  it("otomatik dolan fiyat başka hisse seçilince o hissenin fiyatıyla değişir", async () => {
+    const { kok } = await kur();
+    yaz(kok, "sembol", "THYAO");
+    yaz(kok, "sembol", "ASELS");
+    expect(kok.querySelector("[name=fiyat]").value).toBe("70,00");
+  });
+
+  it("fiyatı bilinmeyen hissede alan boş kalır, eksik bilgide tutar gösterilmez", async () => {
+    const { kok } = await kur();
+    yaz(kok, "sembol", "XYZ");
+    expect(kok.querySelector("[name=fiyat]").value).toBe("");
+    expect(metin(kok, "fiyat-notu")).toBe("");
+    yaz(kok, "adet", "10");
+    expect(metin(kok, "tutar")).toBe("");
+  });
+
+  it("kayıttan sonra tutar ve not temizlenir, kaydedilen fiyat doldurulan fiyattır", async () => {
+    const { kok, depo } = await kur();
+    yaz(kok, "sembol", "THYAO");
+    yaz(kok, "adet", "10");
+    kok.querySelector("form").dispatchEvent(new Event("submit", { cancelable: true }));
+    await vi.waitFor(() => expect(metin(kok, "form-mesaj")).toBe("Alış kaydedildi."));
+    expect((await depo.listele())[0].fiyat).toBe(301.5);
+    expect(metin(kok, "tutar")).toBe("");
+    expect(metin(kok, "fiyat-notu")).toBe("");
+  });
+});

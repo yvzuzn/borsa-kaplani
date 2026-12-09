@@ -1,7 +1,8 @@
 // Portföy ekranı: toplam, dağılım, eldeki hisseler, işlem formu ve geçmişi.
 import { htmlKac, sayiBicimle, tarihBicimle, tlBicimle, tonu, yuzdeBicimle } from "../bicim.js";
 import { portfoyOzeti, PortfoyHatasi } from "../portfoy.js";
-import { bugunIstanbul } from "../portfoy_deposu.js";
+import { adetOku, bugunIstanbul, sayiOku } from "../portfoy_deposu.js";
+import { sembolTemizle } from "../hesap.js";
 import { hisseAdresi } from "../yonlendirme.js";
 import { UYARI_METNI } from "../ayarlar.js";
 
@@ -57,8 +58,10 @@ const SABLON = `
         <datalist id="portfoy-semboller"></datalist>
         <label class="alan">Adet<input name="adet" type="text" inputmode="numeric" placeholder="100" /></label>
         <label class="alan">Fiyat (TL)<input name="fiyat" type="text" inputmode="decimal" placeholder="280,50" /></label>
+        <p class="not alan-genis" data-alan="fiyat-notu" aria-live="polite"></p>
         <label class="alan alan-genis">Komisyon + BSMV (TL)<input name="komisyon" type="text" inputmode="decimal"
           placeholder="isteğe bağlı, ör. 12,40" /></label>
+        <p class="tutar alan-genis" data-alan="tutar" aria-live="polite"></p>
         <label class="alan alan-genis">Tarih<input name="tarih" type="date" /></label>
         <button type="submit" class="kaydet">Kaydet</button>
         <p class="form-mesaj" data-alan="form-mesaj" role="status"></p>
@@ -185,6 +188,55 @@ export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisse
       .join("");
   }
 
+  // --- Fiyatı son kapanışla doldur, tutarı anında göster ---
+  // Fiyat alanı boşken ya da en son bizim doldurduğumuz değeri taşırken güncellenir;
+  // kullanıcının elle yazdığı fiyat hiç ezilmez.
+  let otomatikFiyat = null;
+
+  function fiyatDoldur() {
+    const sembol = sembolTemizle(alan("sembol").value);
+    const ozet = sembol ? ozetler?.[sembol] : null;
+    const mevcut = alan("fiyat").value.trim();
+    if (mevcut !== "" && mevcut !== otomatikFiyat) return;
+    if (ozet && Number.isFinite(ozet.fiyat)) {
+      otomatikFiyat = sayiBicimle(ozet.fiyat, 2);
+      alan("fiyat").value = otomatikFiyat;
+      $("fiyat-notu").textContent = `${ozet.tarih ? `${tarihBicimle(ozet.tarih)} kapanışı` : "Son fiyat"} dolduruldu; ` +
+        "alış fiyatın farklıysa değiştir.";
+    } else {
+      if (mevcut !== "") alan("fiyat").value = "";
+      otomatikFiyat = null;
+      $("fiyat-notu").textContent = "";
+    }
+  }
+
+  function tutarYaz() {
+    const adet = adetOku(alan("adet").value);
+    const fiyat = sayiOku(alan("fiyat").value);
+    if (!(adet > 0) || !(fiyat > 0)) {
+      $("tutar").textContent = "";
+      return;
+    }
+    const tutar = Math.round(adet * fiyat * 100) / 100;
+    let metin = `Tutar: ${tlBicimle(tutar)}`;
+    const komisyon = alan("komisyon").value.trim() === "" ? 0 : sayiOku(alan("komisyon").value);
+    if (komisyon > 0) {
+      const satis = form.querySelector("input[name=tur]:checked").value === "satis";
+      metin += satis
+        ? ` · komisyon sonrası ${tlBicimle(Math.round((tutar - komisyon) * 100) / 100)}`
+        : ` · komisyonla ${tlBicimle(Math.round((tutar + komisyon) * 100) / 100)}`;
+    }
+    $("tutar").textContent = metin;
+  }
+
+  alan("sembol").addEventListener("input", fiyatDoldur);
+  alan("sembol").addEventListener("change", fiyatDoldur);
+  alan("fiyat").addEventListener("input", () => {
+    if (alan("fiyat").value.trim() !== otomatikFiyat) $("fiyat-notu").textContent = "";
+  });
+  form.addEventListener("input", tutarYaz);
+  form.addEventListener("change", tutarYaz);
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     formMesaji("");
@@ -196,6 +248,8 @@ export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisse
         semboller.length ? semboller : undefined
       );
       alan("sembol").value = alan("adet").value = alan("fiyat").value = alan("komisyon").value = "";
+      otomatikFiyat = null;
+      $("fiyat-notu").textContent = $("tutar").textContent = "";
       formMesaji(tur === "alis" ? "Alış kaydedildi." : "Satış kaydedildi.");
       await ciz();
     } catch (hata) {

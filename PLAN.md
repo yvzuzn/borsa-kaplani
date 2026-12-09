@@ -175,6 +175,7 @@
   - Yapılacak: Toplam değer ve kâr/zarar kartı, hisse listesi (fiyat, K/Z %, kısa/uzun görünüm), "+ Hisse ekle" formu (sembol, adet, alış fiyatı, tarih) ve sola kaydırınca silme eklenir. Bölünme uyarısı ve "fiyat bulunamadı" etiketi gösterilir. Satıra dokununca hisse detayı açılır.
   - Test: jsdom'da form `thyao`, 10, 280 ile gönderilince listede THYAO görünür. Adet 0 girilince hata mesajı çıkar ve kayıt eklenmez.
 
+  - Ek (2026-12-09, Yavuz isteği): İşlem formunda hisse seçilince fiyat son kapanışla dolar (elle yazılan fiyat ezilmez, hangi günün kapanışı olduğu yazar); adet girilince tutar anında görünür, komisyon varsa alışta eklenir, satışta düşülür.
 - [ ] **4.4 Günün en çok yükselenleri**
   - Dosyalar: `web/src/tarama.js`, `web/tests/tarama.test.js`, `web/src/ekranlar/portfoy.js`
   - Yapılacak: `enCokYukselenler(ozet, n, semboller?) -> Satir[]` yazılır. Portföy ekranına "Portföyümde (ilk 5)" ve "Tüm BIST (ilk 10)" sekmeleri eklenir.
