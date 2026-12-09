@@ -176,7 +176,7 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, depo, semb
       <p class="beklenen-sayi" data-ton="${m.ton}">${kac(m.sayi)} <span>bekleniyor</span></p>
       <p class="beklenen-aralik">${kac(m.aralik)}</p>
       <p class="etiket" data-guven="${m.guven}">${kac(m.etiket)}</p>
-      <p class="not">${kac(m.isabet)} ${kac(g.neden)} ${kac(m.aralikNotu)}</p>
+      <p class="not">${kac(g.neden)} ${kac(m.aralikNotu)}</p>
     </div>`;
   }
 

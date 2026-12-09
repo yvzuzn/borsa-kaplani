@@ -5,6 +5,7 @@ import { izlemeListesi, izlemeSatirlari } from "../izleme.js";
 import { hisseAdresi } from "../yonlendirme.js";
 import { RSI_YAZI } from "../metinler.js";
 import { UYARI_METNI } from "../ayarlar.js";
+import { beklenenHucresi } from "../tahmin.js";
 
 const SABLON = `
   <header class="ust">
@@ -41,15 +42,6 @@ function yarinHucresi(e) {
   const guven = e.guvenilir === false ? " · güvenme" : "";
   return `${yuzdeBicimle(e.alt_yuzde)} / ${yuzdeBicimle(e.ust_yuzde)}` +
     (isabet ? `<small class="${e.guvenilir === false ? "eski-fiyat" : "soluk"}">${isabet}${guven}</small>` : "");
-}
-
-// Beklenen yarınki değişim; geçmişte tutmadıysa altında "güvenilmez" yazar.
-function beklenenHucresi(b) {
-  if (!b || b.yuzde === null || b.yuzde === undefined) return "–";
-  const etiket = b.guvenilir === true
-    ? `<small class="soluk">tuttu</small>`
-    : `<small class="eski-fiyat">güvenilmez</small>`;
-  return `<span data-ton="${tonu(Math.round(b.yuzde * 10))}">${yuzdeBicimle(b.yuzde)}</span>${etiket}`;
 }
 
 function satirHtml(s, eskiTarih) {

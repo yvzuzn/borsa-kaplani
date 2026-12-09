@@ -93,3 +93,12 @@ export function beklenenMetni(g) {
     aralikNotu,
   };
 }
+
+/** Liste hücresi (İzleme, Piyasa): beklenen yarınki %; tutmadıysa altında "güvenilmez". */
+export function beklenenHucresi(b) {
+  if (!b || b.yuzde === null || b.yuzde === undefined) return "–";
+  const etiket = b.guvenilir === true
+    ? `<small class="soluk">tuttu</small>`
+    : `<small class="eski-fiyat">güvenilmez</small>`;
+  return `<span data-ton="${tonu(Math.round(b.yuzde * 10))}">${yuzdeBicimle(b.yuzde)}</span>${etiket}`;
+}

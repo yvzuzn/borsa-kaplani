@@ -68,7 +68,7 @@ export function uygulamaKur(kok, {
   const hisseAc = (s) => { konum.hash = hisseAdresi(s); };
 
   const ayarlar = {
-    piyasa: () => ({ piyasaGetir: v.piyasaGetir, hisseAc }),
+    piyasa: () => ({ piyasaGetir: v.piyasaGetir, ozetGetir: v.ozetGetir, hisseAc }),
     portfoy: () => ({ depo: portfoyDeposuOlustur(), ozetGetir: v.ozetGetir, listeGetir: v.listeGetir, hisseAc }),
     izleme: () => ({ ozetGetir: v.ozetGetir, depo, hisseAc }),
     alarmlar: () => ({ alarmlar, ozetGetir: v.ozetGetir, kontrolEt: bildirim.kontrolEt }),
