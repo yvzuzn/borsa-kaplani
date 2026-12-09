@@ -3,6 +3,7 @@ import { htmlKac, sayiBicimle, tarihBicimle, tlBicimle, tonu, yuzdeBicimle } fro
 import { portfoyOzeti, PortfoyHatasi } from "../portfoy.js";
 import { adetOku, bugunIstanbul, sayiOku } from "../portfoy_deposu.js";
 import { sembolTemizle } from "../hesap.js";
+import { hisseAra } from "../hisse_adlari.js";
 import { hisseAdresi } from "../yonlendirme.js";
 import { UYARI_METNI } from "../ayarlar.js";
 
@@ -52,10 +53,13 @@ const SABLON = `
           <label><input type="radio" name="tur" value="alis" checked /><span>Alış</span></label>
           <label><input type="radio" name="tur" value="satis" /><span>Satış</span></label>
         </fieldset>
-        <label class="alan alan-genis">Hisse
-          <input name="sembol" type="text" list="portfoy-semboller" placeholder="THYAO"
-            autocapitalize="characters" autocorrect="off" spellcheck="false" /></label>
-        <datalist id="portfoy-semboller"></datalist>
+        <div class="alan alan-genis sembol-alani">
+          <label class="alan">Hisse
+            <input name="sembol" type="text" placeholder="Kod ya da ad, ör. THYAO, Türk Hava"
+              autocapitalize="characters" autocorrect="off" spellcheck="false"
+              role="combobox" aria-autocomplete="list" aria-controls="portfoy-oneriler" aria-expanded="false" /></label>
+          <ul class="oneriler" id="portfoy-oneriler" data-alan="sembol-oneriler" role="listbox" hidden></ul>
+        </div>
         <label class="alan">Adet<input name="adet" type="text" inputmode="numeric" placeholder="100" /></label>
         <label class="alan">Fiyat (TL)<input name="fiyat" type="text" inputmode="decimal" placeholder="280,50" /></label>
         <p class="not alan-genis" data-alan="fiyat-notu" aria-live="polite"></p>
@@ -229,6 +233,47 @@ export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisse
     $("tutar").textContent = metin;
   }
 
+  // --- Hisse alanında kod ya da şirket adıyla öneri (yalnız toplanan hisseler) ---
+  const oneriKutusu = $("sembol-oneriler");
+  function oneriKapat() {
+    oneriKutusu.hidden = true;
+    alan("sembol").setAttribute("aria-expanded", "false");
+  }
+  function onerileriGoster() {
+    const yazi = alan("sembol").value;
+    const evren = [...new Set([...semboller, ...Object.keys(ozetler ?? {})])].sort();
+    const bulunan = hisseAra(evren, yazi, 6);
+    const tamKod = sembolTemizle(yazi);
+    if (bulunan.length === 0 || (bulunan.length === 1 && bulunan[0].sembol === tamKod)) {
+      oneriKutusu.innerHTML = "";
+      oneriKapat();
+      return;
+    }
+    oneriKutusu.innerHTML = bulunan
+      .map((h) => `<li role="option"><button type="button" data-oneri="${htmlKac(h.sembol)}">${htmlKac(h.sembol)}${
+        h.ad ? ` <small>${htmlKac(h.ad)}</small>` : ""}</button></li>`)
+      .join("");
+    oneriKutusu.hidden = false;
+    alan("sembol").setAttribute("aria-expanded", "true");
+  }
+  // Dokunurken giriş alanı odağı kaybetmesin, yoksa liste tıklamadan önce kapanır.
+  oneriKutusu.addEventListener("pointerdown", (e) => e.preventDefault());
+  oneriKutusu.addEventListener("mousedown", (e) => e.preventDefault());
+  oneriKutusu.addEventListener("click", (e) => {
+    const dugme = e.target.closest("[data-oneri]");
+    if (!dugme) return;
+    alan("sembol").value = dugme.dataset.oneri;
+    oneriKapat();
+    fiyatDoldur();
+    tutarYaz();
+    alan("adet").focus();
+  });
+  alan("sembol").addEventListener("blur", oneriKapat);
+  alan("sembol").addEventListener("keydown", (e) => {
+    if (e.key === "Escape") oneriKapat();
+  });
+
+  alan("sembol").addEventListener("input", onerileriGoster);
   alan("sembol").addEventListener("input", fiyatDoldur);
   alan("sembol").addEventListener("change", fiyatDoldur);
   alan("fiyat").addEventListener("input", () => {
@@ -249,6 +294,7 @@ export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisse
       );
       alan("sembol").value = alan("adet").value = alan("fiyat").value = alan("komisyon").value = "";
       otomatikFiyat = null;
+      oneriKapat();
       $("fiyat-notu").textContent = $("tutar").textContent = "";
       formMesaji(tur === "alis" ? "Alış kaydedildi." : "Satış kaydedildi.");
       await ciz();
@@ -343,7 +389,6 @@ export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisse
     } catch (hata) {
       formMesaji(hata.message, true);
     }
-    kok.querySelector("datalist").innerHTML = semboller.map((s) => `<option value="${htmlKac(s)}"></option>`).join("");
     await ciz();
   }
 
