@@ -138,14 +138,58 @@ describe("Tahmin ekranı", () => {
     expect(metin(kok, "mesaj")).toContain("tahmin verisi yok");
   });
 
-  it("hisse seçici listedeki hisseleri sunar ve seçince yükler", async () => {
+  it("arama kutusunda açık hissenin kodu yazar", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector("#tahmin-hisse").value).toBe("THYAO");
+  });
+
+  it("kod ya da şirket adı yazınca öneri çıkar, dokununca o hisseyi açar", async () => {
+    const { kok, tahminGetir } = await kur(ornek(), {
+      listeGetir: async () => ["ASELS", "THYAO", "TTKOM", "IZFAS"],
+    });
+    const giris = kok.querySelector("#tahmin-hisse");
+    const kutu = kok.querySelector('[data-alan="tahmin-oneriler"]');
+    giris.value = "fırça";
+    giris.dispatchEvent(new Event("input"));
+    expect(kutu.hidden).toBe(false);
+    expect(kutu.textContent).toContain("IZFAS");
+    expect(kutu.textContent).toContain("İzmir Fırça");
+
+    giris.value = "turk tel";
+    giris.dispatchEvent(new Event("input"));
+    const dugmeler = [...kutu.querySelectorAll("[data-oneri]")].map((d) => d.dataset.oneri);
+    expect(dugmeler).toEqual(["TTKOM"]);
+
+    kutu.querySelector('[data-oneri="TTKOM"]').click();
+    await Promise.resolve(); await Promise.resolve();
+    expect(tahminGetir).toHaveBeenLastCalledWith("TTKOM");
+    expect(kutu.hidden).toBe(true);
+    expect(giris.value).toBe("TTKOM");
+  });
+
+  it("Enter'a basınca ilk öneriyi açar", async () => {
     const { kok, tahminGetir } = await kur();
-    const secici = kok.querySelector("select");
-    expect([...secici.options].map((o) => o.value)).toEqual(["ASELS", "THYAO"]);
-    secici.value = "ASELS";
-    secici.dispatchEvent(new Event("change"));
+    const giris = kok.querySelector("#tahmin-hisse");
+    giris.value = "asel";
+    giris.dispatchEvent(new Event("input"));
+    giris.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
     await Promise.resolve(); await Promise.resolve();
     expect(tahminGetir).toHaveBeenLastCalledWith("ASELS");
+  });
+
+  it("eşleşme yoksa öneri kutusu kapalı kalır", async () => {
+    const { kok } = await kur();
+    const giris = kok.querySelector("#tahmin-hisse");
+    giris.value = "zzzz";
+    giris.dispatchEvent(new Event("input"));
+    expect(kok.querySelector('[data-alan="tahmin-oneriler"]').hidden).toBe(true);
+  });
+
+  it("tahmini olmayan hissede tahminin hangi hisselerde üretildiğini söyler", async () => {
+    const { kok } = await kur(null, {
+      tahminGetir: async (s) => { throw new VeriYokHatasi(s); },
+    });
+    expect(metin(kok, "mesaj")).toContain("BIST 100");
   });
 });
 
