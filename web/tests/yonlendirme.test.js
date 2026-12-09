@@ -32,3 +32,17 @@ describe("tahmin rotası", () => {
     expect(tahminAdresi("THYAO")).toBe("#/tahmin/THYAO");
   });
 });
+
+import { acilisRotasi } from "../src/yonlendirme.js";
+describe("acilisRotasi (Yavuz: uygulama her açılışta Piyasa ile başlasın)", () => {
+  it("boş, portföy, izleme ve alarm adresinde Piyasa'ya gider", () => {
+    for (const h of ["", "#/", "#/portfoy", "#/izleme", "#/alarmlar", "#/hisse", "#/tahmin", "#/bilinmeyen"]) {
+      expect(acilisRotasi(h)).toBe("#/piyasa");
+    }
+  });
+  it("sembollü hisse ve tahmin bağlantısı olduğu gibi açılır", () => {
+    expect(acilisRotasi("#/hisse/THYAO")).toBe("#/hisse/THYAO");
+    expect(acilisRotasi("#/tahmin/ASELS")).toBe("#/tahmin/ASELS");
+    expect(acilisRotasi("#/piyasa")).toBe("#/piyasa");
+  });
+});
