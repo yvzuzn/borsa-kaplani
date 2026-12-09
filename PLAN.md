@@ -230,6 +230,7 @@
   - Dosyalar: `src/tahmin/ertesi_gun.py`, `src/tahmin_aktar.py`, `src/disa_aktar.py`, `web/src/ekranlar/tahmin.js`, `web/src/ekranlar/izleme.js`, ilgili testler
   - Yapılan: Son 250 günlük getirilerin %10/%90 dilimiyle yarın için %80 aralık; walk-forward isabet (son 500 gün). 1 günlük LightGBM yön olasılığı, anlamsızsa "güvenme" uyarısı. İzleme listesinde "Yarın (%80)" sütunu.
   - Sonuç (5 hisse): aralık isabeti %75,0–%82,0 (hedef %80). 1 günlük yön hiçbir hissede %50'yi anlamlı geçmedi → `docs/sonuclar/2026-12-09-ertesi-gun-ve-birlesik-mum.md`.
+- [x] **5.0g Beklenen % değişim** (Yavuz'un isteğiyle, 2026-12-09) – `src/tahmin/beklenen.py`: 14 göstergeden Ridge regresyon, 1 ve 5 iş günü sonrası beklenen % değişim, örneklem dışı hatalardan %80 aralık; walk-forward son 2 yılda yön (hep çoğunluğa karşı) ve ortalama hata ("değişmez"e karşı) Bonferroni ile test edilir, geçemezse kırmızı "Güvenilmez" etiketi. Tahmin ekranının en üstünde büyük sayı, İzleme listesinde "Beklenen" sütunu (`ozet.json` → `beklenen`). Sonuç: `docs/sonuclar/2026-12-09-beklenen-degisim.md`.
 
 - [x] **5.0g Birleşik mum analizi** (Yavuz'un isteğiyle eklendi, 2026-12-09)
   - Dosyalar: `src/tahmin/mum_birlesik.py`, `src/tahmin/ozellikler.py` (MUM_OZELLIKLERI), `src/tahmin/yon.py` (yon_karsilastir), `betikler/mum_birlesik_testi.py`, ilgili testler
