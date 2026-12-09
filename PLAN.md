@@ -367,3 +367,7 @@ Yavuz'un seçimiyle yalnız önemli bulgular düzeltildi (tam liste proje hafız
 - [x] **E10 KAP** – KAP adımı yalnız kapanış çalıştırmasında (günde 1); yayınlanan `haber/*.json` bildirim özetini içermez (yalnız konu, skor ve KAP bağlantısı).
 - [x] **E13 Portföy yedeği** – Portföy ekranında "Yedeği kaydet" (iPhone paylaşım → Dosyalar) ve "Yedekten yükle" (doğrulama + onay, ya hep ya hiç).
 - [x] **E14 Uygulama güncellemesi** – `sw.js` sayfayı önce ağdan alır; önbellek adı her derlemede değişir (`web/surum_eklentisi.js`), eski önbellekler silinir. Testler: `web/tests/sw.test.js`.
+
+### E-posta koduyla giriş (2026-12-09, Yavuz isteği)
+- [x] **G1 Uygulama tarafı** – Veri istekleri `X-Requested-With` başlığıyla; oturum bitince (401) sayfa bir kez yenilenir ve Cloudflare Access giriş ekranı gelir (`web/src/giris.js`, `veri.js`). Manifest giriş çereziyle istenir. Testler: `web/tests/giris.test.js`, `veri.test.js`, `sw.test.js`.
+- [ ] **G2 Cloudflare Access kurulumu** – Zero Trust Free, One-time PIN, yalnız Yavuz'un e-postası, oturum 1 ay. Adımlar: `docs/giris.md` (Yavuz panelde yapacak).

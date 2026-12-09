@@ -68,6 +68,16 @@ describe("service worker", () => {
     expect(c.headers.get("x-bk-onbellek")).toBe("1");
   });
 
+  it("e-posta girişi: giriş yönlendirmesi ve 401 önbelleğe girmez, olduğu gibi geçer", async () => {
+    const onbellekler = sahteOnbellekler();
+    const yonlendirme = { ok: false, status: 0, type: "opaqueredirect", clone() { return this; } };
+    const { iste } = swKur({ onbellekler, ag: async (i) => (i.mode === "navigate"
+      ? yonlendirme : new Response("", { status: 401 })) });
+    expect(await iste(`${U}/`, "navigate")).toBe(yonlendirme);
+    expect((await iste(`${U}/veri/ozet.json`)).status).toBe(401);
+    expect(onbellekler.depolar.get("bk-t1").size).toBe(0);
+  });
+
   it("etkinleşince eski sürümlerin önbelleklerini siler", async () => {
     const onbellekler = sahteOnbellekler({ "bk-v1": {}, "bk-eski": {}, "bk-t1": {} });
     const { etkinlestir } = swKur({ onbellekler });
