@@ -95,6 +95,20 @@ jobs:
           npm test
           npm run build
 
+      # Anahtar sorununu gizli bilgi göstermeden teşhis eder (değerler günlükte *** görünür).
+      - name: Cloudflare anahtarını kontrol et
+        continue-on-error: true
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_HESAP: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          api() { curl -sS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4$1"; }
+          echo "Anahtar uzunluğu: ${#CF_TOKEN}, hesap kodu uzunluğu: ${#CF_HESAP} (32 olmalı)"
+          echo "Kullanıcı anahtarı doğrulama:"; api /user/tokens/verify | jq -c '{success, status: .result.status, errors}'
+          echo "Hesap anahtarı doğrulama:"; api "/accounts/$CF_HESAP/tokens/verify" | jq -c '{success, status: .result.status, errors}'
+          echo "Anahtarın görebildiği hesaplar:"; api /accounts | jq -c '[.result[]? | .id]'
+          echo "Pages erişimi:"; api "/accounts/$CF_HESAP/pages/projects" | jq -c '{success, errors, projeler: [.result[]?.name]}'
+
       # İlk yayında Pages projesi yoksa oluşturur; varsa hata verir ve geçilir.
       - name: Cloudflare Pages projesini hazırla
         continue-on-error: true
@@ -102,6 +116,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
           command: pages project create borsa-kaplani --production-branch=main
 
       - name: Cloudflare Pages'e yayınla
@@ -109,6 +124,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
           command: pages deploy web/dist --project-name=borsa-kaplani --branch=main
 
       - name: Toplayıcı hatasını bildir
