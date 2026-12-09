@@ -306,6 +306,10 @@
   - Yapılacak: Son 7 günün haber duygusu kısa vade puanına `AGIRLIKLAR["haber"]` kadar katkı yapar ve gerekçe üretir. Hisse JSON'una son 10 haber eklenir. Detay ekranında haber listesi gösterilir.
   - Test: Haber yokken puan Aşama 5 ile aynıdır. 3 olumlu haberle puan artar ve gerekçe görünür. jsdom'da detay ekranında haber başlığı bulunur.
 
+- [x] **6.6 Tahmin ekranında şirketin son önemli gelişmeleri** (Yavuz isteği, 2026-12-09)
+  - Dosyalar: `src/gelismeler.py`, `src/toplayici.py`, `web/src/gelisme.js`, `web/src/ekranlar/tahmin.js`, `tests/test_gelismeler.py`, `web/tests/gelisme.test.js`
+  - Yapılan: Bütün hisseler (izlenenler + BIST 500) için açılış ve kapanışta Google Haberler'in ücretsiz RSS arama akışı (sembol + KAP adı + bilinen kısa ad). Yalnız listedeki bilinen yayınlar (AA, Reuters, Bloomberg HT, Dünya, Ekonomim, Bigpara, KAP…) alınır; aracı kurum alım-satım ve çok hisseli liste haberleri atılır. Başlık anahtar kelimeyle olumlu/olumsuz etiketlenir, hangi kelimeden geldiği yazılır; elle etiketli 36 örnekte 25 doğru / 2 yanlış / 9 etiketsiz, gerçek başlıklarda ve fiyat etkisinde ölçülmediği için ekranda "doğrulanmadı, güvenme" yazar. KAP kullanılmadı: hisse başına sorgu istiyor, 5 hissede 429 döndü.
+
 ## Aşama 7 – Son kontrol
 
 - [ ] **7.1 Tüm testler ve kapsam**

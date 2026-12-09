@@ -3,7 +3,8 @@
     python -m src.toplayici --tur kapanis
 
 Piyasa adımı her çalışmada bist500.txt ile; fiyat (izlenecekler + bist500.txt) ve
-tahmin (izlenecekler + bist100.txt) yalnız kapanışta; KAP haberi yalnız izlenecekler.txt.
+tahmin (izlenecekler + bist100.txt) yalnız kapanışta; KAP haberi yalnız izlenecekler.txt;
+şirket gelişmeleri (izlenecekler + bist500.txt, src.gelismeler) açılış ve kapanışta.
 
 Sırayla: fiyatlar ve hisse ekranı JSON'u (src.disa_aktar); yalnız kapanış
 çalıştırmasında KAP bildirim duygusu (src.haber_aktar; Yavuz'un kararı: KAP'tan
@@ -28,6 +29,9 @@ from src.disa_aktar import IZLENECEKLER_DOSYASI, _json_yaz, sembol_dosyasi_oku
 # çalışmada yeni gün verisi zaten yok. Gün içi güncel fiyatlar piyasa adımından gelir.
 # Böylece BIST 500 ücretsiz kotaya sığar.
 YALNIZ_KAPANISTA = {"fiyat", "haber", "tahmin"}
+# Şirket gelişmeleri (haber başlıkları, src.gelismeler): sabah seans öncesi ve akşam; bütün
+# hisseler (izlenenler + BIST 500). Google Haberler akışı ücretsiz; günde 2 × ~500 istek.
+YALNIZ_ACILIS_VE_KAPANISTA = {"gelisme"}
 # Evrenler (Yavuz, 2026-12-09): fiyat/gösterge ve Piyasa ekranı BIST 500; ağır tahminler
 # (backtest, LightGBM) BIST 100. KAP haberi yalnız izlenenlerde: KAP 5 hissede bile 429 döndü.
 # Her listeye izlenecekler.txt hisseleri de eklenir (Piyasa hariç).
@@ -54,8 +58,8 @@ HABER_ACIK = False
 
 
 def varsayilan_adimlar():
-    from src import disa_aktar, piyasa_aktar, tahmin_aktar
-    adimlar = [("piyasa", piyasa_aktar.main), ("fiyat", disa_aktar.main)]
+    from src import disa_aktar, gelismeler, piyasa_aktar, tahmin_aktar
+    adimlar = [("piyasa", piyasa_aktar.main), ("fiyat", disa_aktar.main), ("gelisme", gelismeler.main)]
     if HABER_ACIK:
         from src import haber_aktar
         adimlar.append(("haber", haber_aktar.main))
@@ -85,6 +89,8 @@ def main(argv=None, adimlar=None, simdi=None) -> int:
                              encoding="utf-8")
         for ad, adim in (adimlar if adimlar is not None else varsayilan_adimlar()):
             if ad in YALNIZ_KAPANISTA and args.tur != "kapanis":
+                continue
+            if ad in YALNIZ_ACILIS_VE_KAPANISTA and args.tur not in ("acilis", "kapanis"):
                 continue
             if ad in YALNIZ_IZLENENLERLE:
                 dosya = args.dosya

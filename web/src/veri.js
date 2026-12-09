@@ -67,6 +67,11 @@ export async function tahminGetir(sembol) {
   return veri;
 }
 
+/** Şirketin son önemli gelişmeleri: gelisme/<SEMBOL>.json (python -m src.gelismeler). Yoksa null. */
+export async function gelismeGetir(sembol) {
+  return await jsonGetir(`gelisme/${sembol}.json`);
+}
+
 /** KAP bildirim duygusu: haber/<SEMBOL>.json (python -m src.haber_aktar üretir). Yoksa null. */
 export async function haberGetir(sembol) {
   return await jsonGetir(`haber/${sembol}.json`);
