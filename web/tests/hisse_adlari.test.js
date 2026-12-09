@@ -4,13 +4,13 @@ import { HISSE_ADLARI, hisseAra, sadelestir } from "../src/hisse_adlari.js";
 const LISTE = ["ASELS", "GARAN", "THYAO", "TUPRS", "TTKOM", "TCELL", "IZFAS", "YENI"];
 
 describe("hisse adları", () => {
-  it("toplanan her BIST 100 hissesinin ve izlenenlerin adı var", async () => {
+  it("toplanan her BIST 500 hissesinin ve izlenenlerin adı var", async () => {
     const fs = await import("node:fs");
     const path = await import("node:path");
     // Testler web/ klasöründen çalışır; liste dosyaları bir üstte.
     const oku = (d) => fs.readFileSync(path.resolve(process.cwd(), "..", d), "utf8")
       .split("\n").map((s) => s.trim()).filter((s) => s && !s.startsWith("#"));
-    const eksik = [...oku("bist100.txt"), ...oku("izlenecekler.txt")].filter((s) => !HISSE_ADLARI[s]);
+    const eksik = [...oku("bist500.txt"), ...oku("bist100.txt"), ...oku("izlenecekler.txt")].filter((s) => !HISSE_ADLARI[s]);
     expect(eksik).toEqual([]);
   });
 
@@ -34,6 +34,11 @@ describe("hisseAra", () => {
     expect(kodlar(hisseAra(LISTE, "turk hava"))).toEqual(["THYAO"]);
     expect(kodlar(hisseAra(LISTE, "fırça"))).toEqual(["IZFAS"]);
     expect(kodlar(hisseAra(LISTE, "garanti"))).toEqual(["GARAN"]);
+  });
+
+  it("adı sorguyla başlayanlar, adının ortasında geçenlerden önce gelir", () => {
+    const adlar = { ALBRK: "Albaraka Türk", HALKB: "Halkbank (Türkiye Halk Bankası)", THYAO: "Türk Hava Yolları" };
+    expect(kodlar(hisseAra(["ALBRK", "HALKB", "THYAO"], "turk", 6, adlar))).toEqual(["THYAO", "ALBRK", "HALKB"]);
   });
 
   it("adın herhangi bir kelimesinin başından bulur", () => {

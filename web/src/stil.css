@@ -588,3 +588,5 @@ body::after {
 .piyasa-arac input { flex: 1; min-width: 0; -webkit-appearance: none; appearance: none; }
 .piyasa-liste td.sembol small { display: block; }
 .gosterge, .hareketliler .kart { box-shadow: 0 0 0 1px var(--cam-kenar), var(--cam-golge); }
+.tahmin-arama { position: relative; }
+.tahmin-arama .oneriler { z-index: 5; }
