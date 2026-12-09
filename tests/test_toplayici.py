@@ -35,12 +35,14 @@ def test_kapanista_tum_adimlar_ayni_klasor_ve_dosyayla_calisir(tmp_path, dosya):
         assert argv[:3] == ["--klasor", str(tmp_path / "v"), "--dosya"]
 
 
-def test_gun_icinde_tahmin_ve_kap_adimi_calismaz(tmp_path, dosya):
+def test_gun_icinde_fiyat_tahmin_ve_kap_adimi_calismaz(tmp_path, dosya):
     # KAP: Yavuz'un kararı günde 1 kez (denetim 2 #10) → yalnız kapanışta.
+    # Fiyat: gün içinde yarım mum kaydedilmediği için yeni gün verisi yalnız kapanışta gelir;
+    # gün içi fiyatlar piyasa adımından (BIST 500 için kota böyle sığar).
     kayit = []
     toplayici.main(["--tur", "ogle", "--klasor", str(tmp_path), "--dosya", str(dosya)],
                    adimlar=sahte_adimlar(kayit))
-    assert [a for a, _ in kayit] == ["fiyat"]
+    assert kayit == []
 
 
 def test_bir_adimin_hatasi_digerlerini_durdurmaz_ve_kod_1(tmp_path, dosya):
@@ -85,12 +87,19 @@ def test_haber_adimi_yeni_model_dogrulanana_kadar_kapali():
     assert "haber" not in [a for a, _ in toplayici.varsayilan_adimlar()]
 
 
-# --- BIST 100 evreni (Yavuz, 2026-12-09: tüm BIST yerine BIST 100, günde 4 kez) ---
+# --- Evrenler (Yavuz, 2026-12-09): fiyat ve Piyasa BIST 500, ağır tahminler BIST 100 ---
 
 @pytest.fixture
 def evren(tmp_path):
+    d = tmp_path / "bist500.txt"
+    d.write_text("# BIST 500\nASELS\nAKBNK\nGARAN\nKUYAS\nIZFAS\n", encoding="utf-8")
+    return d
+
+
+@pytest.fixture
+def tahmin_evreni(tmp_path):
     d = tmp_path / "bist100.txt"
-    d.write_text("# BIST 100\nASELS\nAKBNK\nGARAN\n", encoding="utf-8")
+    d.write_text("# BIST 100\nASELS\nAKBNK\n", encoding="utf-8")
     return d
 
 
@@ -99,59 +108,66 @@ def _okunan(argv):
     return sembol_dosyasi_oku(argv[argv.index("--dosya") + 1])
 
 
-def test_fiyat_ve_tahmin_izlenenler_arti_bist100_ile_haber_yalniz_izlenenlerle(tmp_path, dosya, evren):
-    # KAP 5 hissede bile 429 döndü: haber yalnız izlenen hisselerde kalır.
+def _calistir(tur, tmp_path, dosya, evren, tahmin_evreni, adimlar):
+    return toplayici.main(["--tur", tur, "--klasor", str(tmp_path / "v"), "--dosya", str(dosya),
+                           "--evren", str(evren), "--tahmin-evren", str(tahmin_evreni)], adimlar=adimlar)
+
+
+def test_fiyat_bist500_tahmin_bist100_haber_yalniz_izlenenler(tmp_path, dosya, evren, tahmin_evreni):
     kayit = []
-    toplayici.main(["--tur", "kapanis", "--klasor", str(tmp_path / "v"), "--dosya", str(dosya),
-                    "--evren", str(evren)], adimlar=sahte_adimlar(kayit, okuyucu=_okunan))
+    _calistir("kapanis", tmp_path, dosya, evren, tahmin_evreni, sahte_adimlar(kayit, okuyucu=_okunan))
     okunan = dict(kayit)
-    assert okunan["fiyat"] == ["THYAO", "ASELS", "AKBNK", "GARAN"]  # önce izlenenler, tekrar yok
-    assert okunan["tahmin"] == okunan["fiyat"]
+    assert okunan["fiyat"] == ["THYAO", "ASELS", "AKBNK", "GARAN", "KUYAS", "IZFAS"]  # önce izlenenler
+    assert okunan["tahmin"] == ["THYAO", "ASELS", "AKBNK"]
     assert okunan["haber"] == ["THYAO", "ASELS"]
 
 
-def test_gun_icinde_de_fiyat_bist100_ile_calisir(tmp_path, dosya, evren):
+def test_piyasa_adimi_her_calismada_bist500_ile(tmp_path, dosya, evren, tahmin_evreni):
     kayit = []
-    toplayici.main(["--tur", "ogle", "--klasor", str(tmp_path), "--dosya", str(dosya),
-                    "--evren", str(evren)], adimlar=sahte_adimlar(kayit, okuyucu=_okunan))
-    assert kayit == [("fiyat", ["THYAO", "ASELS", "AKBNK", "GARAN"])]
+    adimlar = [("piyasa", lambda argv: kayit.append(_okunan(argv)) or 0)]
+    for tur in ("acilis", "ogle", "kapanis"):
+        _calistir(tur, tmp_path, dosya, evren, tahmin_evreni, adimlar)
+    assert kayit == [["ASELS", "AKBNK", "GARAN", "KUYAS", "IZFAS"]] * 3
 
 
-def test_evren_dosyasi_yoksa_yalniz_izlenenler_ve_uyari(tmp_path, dosya, capsys):
+def test_evren_dosyalari_yoksa_yalniz_izlenenler_ve_uyari(tmp_path, dosya, capsys):
     kayit = []
-    kod = toplayici.main(["--tur", "ogle", "--klasor", str(tmp_path), "--dosya", str(dosya),
-                          "--evren", str(tmp_path / "yok.txt")], adimlar=sahte_adimlar(kayit, okuyucu=_okunan))
+    kod = toplayici.main(["--tur", "kapanis", "--klasor", str(tmp_path), "--dosya", str(dosya),
+                          "--evren", str(tmp_path / "yok500.txt"), "--tahmin-evren", str(tmp_path / "yok100.txt")],
+                         adimlar=sahte_adimlar(kayit, okuyucu=_okunan))
     assert kod == 0
-    assert kayit == [("fiyat", ["THYAO", "ASELS"])]
-    assert "yok.txt" in capsys.readouterr().err
+    assert dict(kayit)["fiyat"] == ["THYAO", "ASELS"]
+    assert dict(kayit)["tahmin"] == ["THYAO", "ASELS"]
+    assert "yok500.txt" in capsys.readouterr().err
 
 
-def test_birlesik_liste_gecici_dosyasi_calisma_sonunda_silinir(tmp_path, dosya, evren):
+def test_gecici_liste_dosyalari_calisma_sonunda_silinir(tmp_path, dosya, evren, tahmin_evreni):
     kayit = []
-    toplayici.main(["--tur", "ogle", "--klasor", str(tmp_path / "v"), "--dosya", str(dosya),
-                    "--evren", str(evren)], adimlar=sahte_adimlar(kayit))
+    _calistir("kapanis", tmp_path, dosya, evren, tahmin_evreni, sahte_adimlar(kayit))
     from pathlib import Path
-    gecici = Path(kayit[0][1][kayit[0][1].index("--dosya") + 1])
-    assert not gecici.exists()
+    for _, argv in kayit:
+        yol = Path(argv[argv.index("--dosya") + 1])
+        assert yol == dosya or not yol.exists()
+
+
+def _depo_listesi(ad):
+    from pathlib import Path
+    from src.disa_aktar import sembol_dosyasi_oku
+    return sembol_dosyasi_oku(Path(__file__).resolve().parent.parent / ad)
 
 
 def test_depodaki_bist100_listesi_100_gecerli_benzersiz_sembol():
-    from pathlib import Path
-    from src.disa_aktar import sembol_dosyasi_oku
-    yol = Path(__file__).resolve().parent.parent / "bist100.txt"
-    semboller = sembol_dosyasi_oku(yol)
+    semboller = _depo_listesi("bist100.txt")
     assert len(semboller) == 100
     assert {"THYAO", "ASELS", "GARAN", "BIMAS", "EREGL"} <= set(semboller)
 
 
-def test_varsayilan_evren_bist100():
-    assert str(toplayici.EVREN_DOSYASI) == "bist100.txt"
+def test_depodaki_bist500_listesi_bist100u_kapsar():
+    b500 = _depo_listesi("bist500.txt")
+    assert 450 <= len(b500) <= 510
+    assert set(_depo_listesi("bist100.txt")) <= set(b500)
 
 
-def test_piyasa_adimi_her_calismada_yalniz_bist100_ile(tmp_path, dosya, evren):
-    kayit = []
-    adimlar = [("piyasa", lambda argv: kayit.append(_okunan(argv)) or 0)]
-    for tur in ("acilis", "kapanis"):
-        toplayici.main(["--tur", tur, "--klasor", str(tmp_path), "--dosya", str(dosya),
-                        "--evren", str(evren)], adimlar=adimlar)
-    assert kayit == [["ASELS", "AKBNK", "GARAN"]] * 2
+def test_varsayilan_evrenler():
+    assert str(toplayici.EVREN_DOSYASI) == "bist500.txt"
+    assert str(toplayici.TAHMIN_EVRENI) == "bist100.txt"

@@ -1,14 +1,14 @@
 """Piyasa ekranı verisi: `<klasor>/piyasa.json`.
 
 Her toplayıcı çalışmasında (günde 4 kez) Yahoo'dan TEK toplu istekle BIST 100 endeksi,
-dolar/TL, euro/TL, ons altın ve BIST 100 hisselerinin son fiyatı alınır; değişim bir
+dolar/TL, euro/TL, ons altın ve BIST 500 hisselerinin son fiyatı alınır; değişim bir
 önceki işlem gününün kapanışına göredir. Gün içinde son fiyat seansın o anki (Yahoo,
 ~15 dk gecikmeli) fiyatıdır; bu dosya veritabanına yazılmaz (yarım mum kuralı bozulmaz).
 
 Gram altın Yahoo'da yok: ons altın (COMEX vadeli, USD) × dolar/TL ÷ 31,1035 ile
 hesaplanır; kuyumcu fiyatından farklı olabilir, ekranda bu açıklama gösterilir.
 
-    python -m src.piyasa_aktar --dosya bist100.txt
+    python -m src.piyasa_aktar --dosya bist500.txt
 """
 import argparse
 import sys
@@ -96,7 +96,7 @@ def piyasa_verisi(tablo: pd.DataFrame, semboller: list[str], zaman: datetime) ->
 def main(argv=None, indirici=yahoo_kapanislari, simdi=None) -> int:
     ayrac = argparse.ArgumentParser(description="Piyasa ekranı için piyasa.json üretir.")
     ayrac.add_argument("--klasor", default=str(CIKTI_KLASORU))
-    ayrac.add_argument("--dosya", default="bist100.txt", help="Hisse listesi (BIST 100)")
+    ayrac.add_argument("--dosya", default="bist500.txt", help="Hisse listesi (BIST 500)")
     args = ayrac.parse_args(argv)
 
     semboller = sembol_dosyasi_oku(args.dosya)

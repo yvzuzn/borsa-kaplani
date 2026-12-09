@@ -1,5 +1,5 @@
 // Piyasa ekranı (uygulamanın açılış ekranı): endeks, döviz, gram altın,
-// BIST 100'ün günün yükselen/düşenleri ve aranabilir tüm liste. Veri: piyasa.json.
+// BIST 500'ün günün yükselen/düşenleri ve aranabilir tüm liste. Veri: piyasa.json.
 import { htmlKac, sayiBicimle, tarihBicimle, tonu, yuzdeBicimle } from "../bicim.js";
 import { enCokDegisenler, hisseleriSuz, saatBicimle } from "../piyasa.js";
 import { beklenenHucresi } from "../tahmin.js";
@@ -23,7 +23,7 @@ const SABLON = `
       <section class="kart"><h2>Günün yükselenleri</h2><ol data-alan="yukselenler"></ol></section>
       <section class="kart"><h2>Günün düşenleri</h2><ol data-alan="dusenler"></ol></section>
     </div>
-    <h2 class="bolum-adi">BIST 100</h2>
+    <h2 class="bolum-adi">BIST 500</h2>
     <div class="piyasa-arac">
       <label class="gizli" for="piyasa-ara">Hisse ara</label>
       <input id="piyasa-ara" type="search" placeholder="Ara, ör. THYAO" autocapitalize="characters"
