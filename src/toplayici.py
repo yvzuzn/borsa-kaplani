@@ -42,10 +42,19 @@ def birlesik_semboller(izlenen_dosya, evren_dosya) -> list[str]:
         evren = []
     return semboller + [s for s in evren if s not in semboller]
 
+# 2026-12-09 (Yavuz): duygu modeli Hugging Face'te yalnız TensorFlow dosyası olarak duruyor,
+# transformers açamıyor → haber adımı kapalı. Yeni model backtest ile doğrulanınca True yap.
+HABER_ACIK = False
+
 
 def varsayilan_adimlar():
-    from src import disa_aktar, haber_aktar, piyasa_aktar, tahmin_aktar
-    return [("piyasa", piyasa_aktar.main), ("fiyat", disa_aktar.main), ("haber", haber_aktar.main), ("tahmin", tahmin_aktar.main)]
+    from src import disa_aktar, piyasa_aktar, tahmin_aktar
+    adimlar = [("piyasa", piyasa_aktar.main), ("fiyat", disa_aktar.main)]
+    if HABER_ACIK:
+        from src import haber_aktar
+        adimlar.append(("haber", haber_aktar.main))
+    adimlar.append(("tahmin", tahmin_aktar.main))
+    return adimlar
 
 
 def main(argv=None, adimlar=None, simdi=None) -> int:

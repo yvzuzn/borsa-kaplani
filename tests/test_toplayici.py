@@ -75,7 +75,14 @@ def test_gecersiz_tur_reddedilir(tmp_path, dosya):
 
 def test_varsayilan_adimlar_gercek_modulleri_cagirir():
     adlar = [a for a, _ in toplayici.varsayilan_adimlar()]
-    assert adlar == ["piyasa", "fiyat", "haber", "tahmin"]
+    assert adlar == ["piyasa", "fiyat", "tahmin"]
+
+
+def test_haber_adimi_yeni_model_dogrulanana_kadar_kapali():
+    # 2026-12-09 Yavuz: duygu modeli (yalnız TensorFlow dosyası) açılamıyor; yeni model
+    # backtest ile doğrulanınca HABER_ACIK=True yapılır.
+    assert toplayici.HABER_ACIK is False
+    assert "haber" not in [a for a, _ in toplayici.varsayilan_adimlar()]
 
 
 # --- BIST 100 evreni (Yavuz, 2026-12-09: tüm BIST yerine BIST 100, günde 4 kez) ---
