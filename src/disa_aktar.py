@@ -68,6 +68,20 @@ def _ertesi_gun_ozeti(df: pd.DataFrame):
             "gun_sayisi": a["gun_sayisi"], "guvenilir": a["guvenilir"]}
 
 
+# BIST pay piyasasında günlük fiyat sınırı ±%10; bunu aşan kapanış değişimi Yahoo'nun
+# düzeltmediği bölünme/bedelsiz işaretidir ve getiri/tahmin hesaplarını bozar.
+FIYAT_SINIRI_YUZDE = 10.5  # kuruş yuvarlaması payı
+SICRAMA_KONTROL_GUN = 500  # yaklaşık son 2 yıl (eski yıllarda sınır farklı olabilir)
+
+
+def supheli_sicramalar(df: pd.DataFrame, esik: float = FIYAT_SINIRI_YUZDE,
+                       gun: int = SICRAMA_KONTROL_GUN) -> list[dict]:
+    """Son `gun` işlem gününde |günlük değişim| > esik olan günler."""
+    degisim = df["kapanis"].astype(float).pct_change().iloc[-gun:] * 100
+    return [{"tarih": pd.Timestamp(t).date().isoformat(), "degisim_yuzde": _sayi(d)}
+            for t, d in degisim.items() if not pd.isna(d) and abs(d) > esik]
+
+
 def hisse_verisi_olustur(df: pd.DataFrame, sembol: str) -> dict:
     """Günlük OHLCV tablosundan grafik ve özet için sözlük üretir."""
     sembol = _soneksiz(sembol)
@@ -98,6 +112,7 @@ def hisse_verisi_olustur(df: pd.DataFrame, sembol: str) -> dict:
             "rsi": _sayi(son["rsi14"]),
             "rsi_sinyal": son["rsi_sinyal"],
             "ertesi_gun": _ertesi_gun_ozeti(df),
+            "supheli_sicrama": supheli_sicramalar(df),
         },
         "gunler": gunler,
     }
@@ -161,7 +176,11 @@ def main(argv=None, getirici=gunluk_veri_getir) -> int:
 
     def isle(girdi):
         sembol = sembol_normallestir(girdi)
-        yol = hisse_dosyasi_yaz(args.klasor, sembol, getirici(sembol))
+        df = getirici(sembol)
+        yol = hisse_dosyasi_yaz(args.klasor, sembol, df)
+        for x in supheli_sicramalar(df):
+            print(f"! {_soneksiz(sembol)}: {x['tarih']} günü %{x['degisim_yuzde']:+.1f} — ±%10 fiyat "
+                  "sınırını aşan sıçrama (düzeltilmemiş bölünme/bedelsiz olabilir)", file=sys.stderr)
         return f"{_soneksiz(sembol)} → {yol}"
 
     return toplu_calistir(semboller, isle)
