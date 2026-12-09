@@ -5,6 +5,7 @@ import { TAHMIN_UYARISI, VARSAYILAN_TAHMIN_GUNU } from "../ayarlar.js";
 import { htmlKac as kac, sayiBicimle, tarihBicimle, tlBicimle, tonu, yuzdeBicimle } from "../bicim.js";
 import { bantGunu, beklenenMetni, ozellikAdi, tahminGrafigiSvg, UFUK_SECENEKLERI, yonMetni } from "../tahmin.js";
 import { VeriYokHatasi } from "../veri.js";
+import { gelismeKartiHtml } from "../gelisme.js";
 
 const isaretli = (n) => (n > 0 ? `+${n}` : `${n}`);
 const ton = (g) => (g === "Olumlu görünüm" ? "yukselis" : g === "Olumsuz görünüm" ? "dusus" : "notr");
@@ -84,6 +85,8 @@ const SABLON = `
         <ul class="gerekceler" data-alan="uzun-gerekceler"></ul>
       </section>
 
+      <section class="kart gelisme" data-alan="gelisme" hidden></section>
+
       <section class="kart" data-alan="mum"></section>
 
       <section class="kart">
@@ -105,7 +108,7 @@ const SABLON = `
   </main>
 `;
 
-export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, depo, sembol: istenen = null }) {
+export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGetir = null, depo, sembol: istenen = null }) {
   kok.innerHTML = SABLON;
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
   const secici = kok.querySelector("select");
@@ -257,6 +260,21 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, depo, semb
     $("uyari").textContent = veri.uyari ?? TAHMIN_UYARISI;
   }
 
+  // Haber kartı ayrı yüklenir: haber dosyası yoksa ya da alınamazsa tahmin yine görünür.
+  async function gelismeYukle(sembol, no) {
+    const kart = $("gelisme");
+    kart.hidden = true;
+    if (!gelismeGetir) return;
+    try {
+      const g = await gelismeGetir(sembol);
+      if (no !== istekNo || !g) return;
+      kart.innerHTML = gelismeKartiHtml(g);
+      kart.hidden = false;
+    } catch {
+      // kart gizli kalır
+    }
+  }
+
   async function ac(sembol) {
     if (!sembol) return;
     const no = ++istekNo;
@@ -269,6 +287,7 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, depo, semb
       depo.yaz("tahmin-sembol", sembol);
       mesajGoster(null);
       ciz();
+      gelismeYukle(sembol, no);
     } catch (hata) {
       if (no !== istekNo) return;
       $("govde").hidden = true;

@@ -76,7 +76,10 @@ export function uygulamaKur(kok, {
       listeGetir: v.listeGetir, hisseGetir: v.hisseGetir, haberGetir: v.haberGetir,
       grafikOlustur, depo, sembol: rota.sembol,
     }),
-    tahmin: (rota) => ({ listeGetir: v.listeGetir, tahminGetir: v.tahminGetir, depo, sembol: rota.sembol }),
+    tahmin: (rota) => ({
+      listeGetir: v.listeGetir, tahminGetir: v.tahminGetir, gelismeGetir: v.gelismeGetir,
+      depo, sembol: rota.sembol,
+    }),
   };
 
   async function guncelle(ekran, rota) {

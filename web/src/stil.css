@@ -588,3 +588,13 @@ body::after {
 .piyasa-arac input { flex: 1; min-width: 0; -webkit-appearance: none; appearance: none; }
 .piyasa-liste td.sembol small { display: block; }
 .gosterge, .hareketliler .kart { box-shadow: 0 0 0 1px var(--cam-kenar), var(--cam-golge); }
+
+/* Tahmin ekranı: son önemli gelişmeler (haber kartları) */
+.gelismeler { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.gelismeler li { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; }
+.gelismeler .rozet { margin: 2px 0 0; white-space: nowrap; }
+.gelisme-govde { display: grid; gap: 2px; line-height: 1.35; }
+.gelisme-govde a { color: var(--murekkep); font-weight: 600; }
+.gelisme-govde .soluk { font-size: 13px; }
+.kart.gelisme details { margin-top: 10px; }
+.kart.gelisme .guven-notu[data-guven="dusuk"] { color: var(--dusus); }
