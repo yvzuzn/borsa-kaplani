@@ -85,3 +85,42 @@ describe("Piyasa ekranı", () => {
     expect(kok.querySelector('[data-alan="liste"] b')).toBeNull();
   });
 });
+
+describe("Piyasa ekranı: beklenen değişim sütunu", () => {
+  const OZET = {
+    THYAO: { fiyat: 330, beklenen: { tarih: "2026-12-10", yuzde: 0.83, guvenilir: false } },
+    GARAN: { fiyat: 120, beklenen: { tarih: "2026-12-10", yuzde: -0.4, guvenilir: true } },
+  };
+  async function kurOzetli(ozetGetir = vi.fn(async () => OZET)) {
+    document.body.innerHTML = '<section id="p"></section>';
+    const kok = document.getElementById("p");
+    await piyasaEkraniKur(kok, { piyasaGetir: async () => VERI, ozetGetir, hisseAc: vi.fn() });
+    return kok;
+  }
+  const hucre = (kok, s) => kok.querySelector(`[data-alan="liste"] tr[data-sembol="${s}"] td.beklenen`)?.textContent.trim();
+
+  it("her hissede yarın için beklenen yüzdeyi ve güven etiketini gösterir", async () => {
+    const kok = await kurOzetli();
+    const basliklar = [...kok.querySelectorAll(".piyasa-liste thead th")].map((t) => t.textContent.trim());
+    expect(basliklar).toEqual(["Hisse", "Fiyat", "Günlük", "Beklenen"]);
+    expect(hucre(kok, "THYAO")).toMatch(/^\+%0,8/);
+    expect(hucre(kok, "THYAO")).toContain("güvenilmez");
+    expect(hucre(kok, "GARAN")).toContain("tuttu");
+    expect(hucre(kok, "ASELS")).toBe("–");
+  });
+
+  it("özet alınamazsa liste yine çizilir, sütunda tire olur", async () => {
+    const kok = await kurOzetli(vi.fn(async () => { throw new Error("yok"); }));
+    expect(hucre(kok, "THYAO")).toBe("–");
+    expect(kok.querySelectorAll('[data-alan="liste"] tr')).toHaveLength(3);
+  });
+
+  it("beklenene göre sıralanabilir (çoktan aza, verisi olmayan sonda)", async () => {
+    const kok = await kurOzetli();
+    const s = kok.querySelector("#piyasa-sirala");
+    s.value = "beklenen";
+    s.dispatchEvent(new Event("change"));
+    const sira = [...kok.querySelectorAll('[data-alan="liste"] tr')].map((t) => t.dataset.sembol);
+    expect(sira).toEqual(["THYAO", "GARAN", "ASELS"]);
+  });
+});

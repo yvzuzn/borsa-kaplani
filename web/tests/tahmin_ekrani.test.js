@@ -272,3 +272,44 @@ describe("Tahmin ekranı: eski biçimli dosya (denetim #28)", () => {
     expect(metin(kok, "aralik")).toContain("10 gün için aralık yok");
   });
 });
+
+describe("Tahmin ekranı: beklenen değişim", () => {
+  const gun = (ufuk, yuzde, guvenilir) => ({
+    ufuk, tarih: ufuk === 1 ? "2026-12-10" : "2026-12-16", yuzde, alt_yuzde: yuzde - 3, ust_yuzde: yuzde + 3,
+    alt: 290, ust: 310, yon_dogrulugu: 50.4, taban: 51, mae: 1.4, mae_referans: 1.4, ornek: 480,
+    aralik_isabeti: 80, aralik_ornek: 480, aralik_guvenilir: true, guvenilir,
+    etiket: guvenilir ? "Geçmişte tuttu" : "Güvenilmez — yazı-turadan iyi değil", neden: "Son 2 yılda (480 gün) yönü ...",
+  });
+  const beklenen = (g1 = false) => ({
+    model: "Ridge regresyon (14 teknik gösterge)", aciklama: "Beklenen değişim ... güvenilmez yazılır.",
+    gunler: [gun(1, 0.83, g1), gun(5, -1.2, false)],
+  });
+
+  it("ekranın en üstünde büyük sayı ve güvenilmez etiketi gösterir", async () => {
+    const { kok } = await kur({ ...ornek(), beklenen: beklenen() });
+    const kart = kok.querySelector('[data-alan="beklenen"]');
+    expect(kart.hidden).toBe(false);
+    const satirlar = kart.querySelectorAll(".beklenen-satir");
+    expect(satirlar).toHaveLength(2);
+    expect(satirlar[0].querySelector(".beklenen-sayi").textContent).toContain("+%0,8");
+    expect(satirlar[0].querySelector(".beklenen-sayi").textContent).toContain("bekleniyor");
+    expect(satirlar[0].querySelector(".etiket").textContent).toBe("Güvenilmez — yazı-turadan iyi değil");
+    expect(satirlar[0].dataset.guven).toBe("dusuk");
+    expect(satirlar[1].querySelector(".beklenen-sayi").textContent).toContain("-%1,2");
+    expect(satirlar[1].querySelector(".beklenen-sayi").dataset.ton).toBe("dusus");
+    // Kart ilk kart: başlıktan hemen sonra
+    expect(kok.querySelector(".baslik").nextElementSibling).toBe(kart);
+  });
+
+  it("geçmişte tuttuysa güvenilir işaretler", async () => {
+    const { kok } = await kur({ ...ornek(), beklenen: beklenen(true) });
+    const s = kok.querySelector(".beklenen-satir");
+    expect(s.dataset.guven).toBe("yuksek");
+    expect(s.querySelector(".etiket").textContent).toBe("Geçmişte tuttu");
+  });
+
+  it("eski dosyada beklenen yoksa kartı gizler", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector('[data-alan="beklenen"]').hidden).toBe(true);
+  });
+});

@@ -5,6 +5,7 @@ import { izlemeListesi, izlemeSatirlari } from "../izleme.js";
 import { hisseAdresi } from "../yonlendirme.js";
 import { RSI_YAZI } from "../metinler.js";
 import { UYARI_METNI } from "../ayarlar.js";
+import { beklenenHucresi } from "../tahmin.js";
 
 const SABLON = `
   <header class="ust">
@@ -23,6 +24,7 @@ const SABLON = `
       <thead><tr>
         <th scope="col">Hisse</th><th scope="col">Son fiyat</th><th scope="col">Günlük</th><th scope="col">RSI</th>
         <th scope="col" title="Ertesi gün için %80 olasılıklı değişim aralığı">Yarın (%80)</th>
+        <th scope="col" title="Modelin yarın için beklediği % değişim ve geçmişte tutup tutmadığı">Beklenen</th>
         <th scope="col"><span class="gizli">Çıkar</span></th>
       </tr></thead>
       <tbody></tbody>
@@ -48,13 +50,14 @@ function satirHtml(s, eskiTarih) {
   const ilk = `<td class="sembol"><a href="${hisseAdresi(s.sembol)}">${s.sembol}</a>${eski}</td>`;
   const cikar = `<td class="islem"><button type="button" data-cikar="${s.sembol}" aria-label="${s.sembol} hissesini listeden çıkar">Çıkar</button></td>`;
   if (!s.veriVar) {
-    return `<tr data-sembol="${s.sembol}">${ilk}<td class="veri-yok" colspan="4">Veri yok</td>${cikar}</tr>`;
+    return `<tr data-sembol="${s.sembol}">${ilk}<td class="veri-yok" colspan="5">Veri yok</td>${cikar}</tr>`;
   }
   return `<tr data-sembol="${s.sembol}">${ilk}
     <td class="sayi">${sayiBicimle(s.fiyat, 2)}</td>
     <td class="sayi" data-ton="${ton}">${yuzdeBicimle(s.degisim_yuzde)}</td>
     <td><span class="rozet" data-ton="${rsiTonu(s.rsi_sinyal)}">${RSI_YAZI[s.rsi_sinyal] ?? s.rsi_sinyal}</span></td>
     <td class="sayi yarin">${yarinHucresi(s.ertesi_gun)}</td>
+    <td class="sayi beklenen">${beklenenHucresi(s.beklenen)}</td>
     ${cikar}</tr>`;
 }
 

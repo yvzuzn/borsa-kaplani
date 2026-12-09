@@ -2,6 +2,7 @@
 // BIST 100'ün günün yükselen/düşenleri ve aranabilir tüm liste. Veri: piyasa.json.
 import { htmlKac, sayiBicimle, tarihBicimle, tonu, yuzdeBicimle } from "../bicim.js";
 import { enCokDegisenler, hisseleriSuz, saatBicimle } from "../piyasa.js";
+import { beklenenHucresi } from "../tahmin.js";
 import { hisseAdresi } from "../yonlendirme.js";
 import { UYARI_METNI } from "../ayarlar.js";
 
@@ -31,10 +32,11 @@ const SABLON = `
       <select id="piyasa-sirala">
         <option value="degisim">Değişime göre</option>
         <option value="ad">Ada göre</option>
+        <option value="beklenen">Beklenene göre</option>
       </select>
     </div>
     <table class="izleme piyasa-liste">
-      <thead><tr><th scope="col">Hisse</th><th scope="col">Fiyat</th><th scope="col">Günlük</th></tr></thead>
+      <thead><tr><th scope="col">Hisse</th><th scope="col">Fiyat</th><th scope="col">Günlük</th><th scope="col" title="Yarın için beklenen % değişim; geçmişte tutmadıysa güvenilmez yazar">Beklenen</th></tr></thead>
       <tbody data-alan="liste"></tbody>
     </table>
     <p class="dipnot" data-alan="dipnot"></p>
@@ -62,15 +64,17 @@ function satirHtml(h, enYeni) {
   return `<tr data-sembol="${htmlKac(h.sembol)}">
     <td class="sembol"><a href="${hisseAdresi(encodeURIComponent(h.sembol))}">${htmlKac(h.sembol)}</a>${eski}</td>
     <td class="sayi">${sayiBicimle(h.fiyat, 2)}</td>
-    <td class="sayi" data-ton="${tonu(h.degisim_yuzde)}">${yuzdeBicimle(h.degisim_yuzde)}</td></tr>`;
+    <td class="sayi" data-ton="${tonu(h.degisim_yuzde)}">${yuzdeBicimle(h.degisim_yuzde)}</td>
+    <td class="sayi beklenen">${beklenenHucresi(h.beklenen)}</td></tr>`;
 }
 
-export async function piyasaEkraniKur(kok, { piyasaGetir, hisseAc }) {
+export async function piyasaEkraniKur(kok, { piyasaGetir, ozetGetir = null, hisseAc }) {
   kok.innerHTML = SABLON;
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
   const kutu = kok.querySelector("#piyasa-ara");
   const sirala = kok.querySelector("#piyasa-sirala");
   let veri = null;
+  let ozet = {};
 
   function mesajGoster(metin) {
     $("mesaj").textContent = metin ?? "";
@@ -78,11 +82,11 @@ export async function piyasaEkraniKur(kok, { piyasaGetir, hisseAc }) {
   }
 
   function listeyiCiz() {
-    const hisseler = veri?.hisseler ?? [];
+    const hisseler = (veri?.hisseler ?? []).map((h) => ({ ...h, beklenen: ozet[h.sembol]?.beklenen ?? null }));
     const enYeni = hisseler.map((h) => h.tarih).filter(Boolean).sort().at(-1);
     const suzulen = hisseleriSuz([...hisseler], kutu.value, sirala.value);
     $("liste").innerHTML = suzulen.map((h) => satirHtml(h, enYeni)).join("")
-      || (hisseler.length ? `<tr><td colspan="3" class="veri-yok">Eşleşen hisse yok.</td></tr>` : "");
+      || (hisseler.length ? `<tr><td colspan="4" class="veri-yok">Eşleşen hisse yok.</td></tr>` : "");
   }
 
   function ciz() {
@@ -118,6 +122,8 @@ export async function piyasaEkraniKur(kok, { piyasaGetir, hisseAc }) {
   });
 
   async function yenile() {
+    // Beklenen değişim ozet.json'da (tahmin adımı yazar); alınamazsa sütun tire kalır.
+    try { ozet = (ozetGetir && (await ozetGetir())) || {}; } catch { ozet = {}; }
     try {
       veri = await piyasaGetir();
       mesajGoster(veri ? null : VERI_YOK);

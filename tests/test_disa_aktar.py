@@ -172,3 +172,17 @@ def test_main_beklenmeyen_hata_digerlerini_durdurmaz(tmp_path, capsys):
     assert kod == 1
     assert (tmp_path / "hisse" / "THYAO.json").exists()
     assert "ASELS" in capsys.readouterr().err
+
+
+def test_ozet_yenilenince_tahmin_adiminin_beklenen_alani_korunur(tmp_path):
+    # Beklenen değişim yalnız kapanışta tahmin adımında yazılır; gün içi fiyat
+    # güncellemesi onu silmemeli.
+    disa_aktar.hisse_dosyasi_yaz(tmp_path, "THYAO", fiyat_tablosu(40))
+    yol = tmp_path / "ozet.json"
+    ozet = json.loads(yol.read_text(encoding="utf-8"))
+    ozet["THYAO"]["beklenen"] = {"yuzde": 0.8, "guvenilir": False}
+    yol.write_text(json.dumps(ozet), encoding="utf-8")
+    disa_aktar.hisse_dosyasi_yaz(tmp_path, "THYAO", fiyat_tablosu(41))
+    yeni = json.loads(yol.read_text(encoding="utf-8"))["THYAO"]
+    assert yeni["beklenen"] == {"yuzde": 0.8, "guvenilir": False}
+    assert yeni["fiyat"] == 140.0

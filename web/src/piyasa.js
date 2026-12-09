@@ -17,11 +17,16 @@ export function enCokDegisenler(hisseler, n = 5) {
 
 const buyut = (s) => String(s ?? "").toLocaleUpperCase("tr-TR");
 
-/** Aramaya göre süzer; "degisim" (çoktan aza, değişimi olmayan sonda) ya da "ad" ile sıralar. */
+/** Aramaya göre süzer; "beklenen" (yarın için beklenen %, çoktan aza), "degisim" (çoktan aza, değişimi olmayan sonda) ya da "ad" ile sıralar. */
 export function hisseleriSuz(hisseler, arama = "", siralama = "degisim") {
   const a = buyut(arama).trim();
   const suzulen = hisseler.filter((h) => buyut(h.sembol).includes(a));
   if (siralama === "ad") return suzulen.sort((x, y) => x.sembol.localeCompare(y.sembol, "tr"));
+  if (siralama === "beklenen") {
+    const b = (h) => h.beklenen?.yuzde;
+    const var_ = (h) => b(h) !== null && b(h) !== undefined && !Number.isNaN(b(h));
+    return suzulen.sort((x, y) => (var_(x) && var_(y) ? b(y) - b(x) : var_(x) ? -1 : var_(y) ? 1 : 0));
+  }
   return suzulen.sort((x, y) => {
     if (!degisimVar(x) || !degisimVar(y)) return degisimVar(x) ? -1 : degisimVar(y) ? 1 : 0;
     return y.degisim_yuzde - x.degisim_yuzde;

@@ -488,6 +488,24 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   background: transparent; font-weight: 600; cursor: pointer; }
 .yedek .tehlikeli { margin-top: 8px; color: var(--dusus); border-color: var(--dusus); }
 
+/* Beklenen değişim kartı: sayı büyük, güven etiketi hemen altında ve gizlenmez */
+.beklenen-satir { padding: 10px 0; border-top: 1px solid var(--izgara); }
+.beklenen-satir:first-child { border-top: 0; padding-top: 0; }
+.beklenen-ufuk { margin: 0; font-size: 14px; font-weight: 600; color: var(--soluk); }
+.beklenen-sayi { margin: 2px 0 0; font-size: 40px; font-weight: 800; line-height: 1.1;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.beklenen-sayi span { font-size: 17px; font-weight: 600; letter-spacing: 0; color: var(--soluk); }
+.beklenen-sayi[data-ton="yukselis"] { color: var(--yukselis); }
+.beklenen-sayi[data-ton="dusus"] { color: var(--dusus); }
+.beklenen-aralik { margin: 4px 0 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.beklenen .etiket { display: inline-block; margin: 8px 0 0; padding: 5px 10px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; }
+.beklenen .etiket[data-guven="dusuk"] { color: #fff; background: var(--dusus); }
+.beklenen .etiket[data-guven="yuksek"] { color: #fff; background: var(--yukselis); }
+.izleme td.beklenen { font-size: 13px; white-space: nowrap; font-weight: 700; }
+.izleme td.beklenen [data-ton="yukselis"] { color: var(--yukselis); }
+.izleme td.beklenen [data-ton="dusus"] { color: var(--dusus); }
+.izleme td.beklenen small { font-weight: 400; }
 /* --- Arka plan: mor-mavi ışıltı ve kaplan çizgileri ----------------------
    İki sabit katman, sayfanın arkasında:
    1) Simgedeki mavi-mor renklerden yumuşak ışıltı; çok yavaş süzülür

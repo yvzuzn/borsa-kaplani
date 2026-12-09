@@ -53,6 +53,9 @@ def _gostergeleri_ekle(df: pd.DataFrame) -> pd.DataFrame:
     return g.macd(df, 12, 26, 9)
 
 
+TAHMIN_ALANLARI = ("beklenen",)  # ozet.json'a src.tahmin_aktar yazar
+
+
 def _ertesi_gun_ozeti(df: pd.DataFrame):
     """İzleme listesi için kısa ertesi gün özeti (yeterli veri yoksa None)."""
     from src.tahmin.ertesi_gun import ertesi_gun_araligi
@@ -125,7 +128,9 @@ def hisse_dosyasi_yaz(klasor, sembol: str, df: pd.DataFrame) -> Path:
 
     ozet_yolu = klasor / "ozet.json"
     ozetler = json.loads(ozet_yolu.read_text(encoding="utf-8")) if ozet_yolu.exists() else {}
-    ozetler[veri["sembol"]] = veri["ozet"]
+    # Tahmin adımının (yalnız kapanışta) yazdığı alanlar gün içi güncellemede korunur.
+    eski = ozetler.get(veri["sembol"], {})
+    ozetler[veri["sembol"]] = {**{k: eski[k] for k in TAHMIN_ALANLARI if k in eski}, **veri["ozet"]}
     _json_yaz(ozet_yolu, dict(sorted(ozetler.items())))
     return yol
 

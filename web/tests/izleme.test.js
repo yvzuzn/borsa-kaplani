@@ -52,8 +52,8 @@ describe("izlemeSatirlari", () => {
   it("özeti olanı doldurur, olmayanı veri yok olarak işaretler", () => {
     const ozetler = { THYAO: { tarih: "2026-12-09", fiyat: 301.5, degisim_yuzde: 2.1, rsi: 58, rsi_sinyal: "nötr" } };
     expect(izlemeSatirlari(["THYAO", "KCHOL"], ozetler)).toEqual([
-      { sembol: "THYAO", veriVar: true, fiyat: 301.5, degisim_yuzde: 2.1, rsi: 58, rsi_sinyal: "nötr", ertesi_gun: null },
-      { sembol: "KCHOL", veriVar: false, fiyat: null, degisim_yuzde: null, rsi: null, rsi_sinyal: null, ertesi_gun: null },
+      { sembol: "THYAO", veriVar: true, fiyat: 301.5, degisim_yuzde: 2.1, rsi: 58, rsi_sinyal: "nötr", ertesi_gun: null, beklenen: null },
+      { sembol: "KCHOL", veriVar: false, fiyat: null, degisim_yuzde: null, rsi: null, rsi_sinyal: null, ertesi_gun: null, beklenen: null },
     ]);
   });
 });
@@ -62,7 +62,8 @@ describe("izlemeSatirlari", () => {
 
 const OZETLER = {
   THYAO: { tarih: "2026-12-09", fiyat: 301.5, degisim_yuzde: 2.13, rsi: 58.2, rsi_sinyal: "nötr",
-           ertesi_gun: { tarih: "2026-12-10", alt_yuzde: -2.13, ust_yuzde: 2.31, isabet: 78.6 } },
+           ertesi_gun: { tarih: "2026-12-10", alt_yuzde: -2.13, ust_yuzde: 2.31, isabet: 78.6 },
+           beklenen: { tarih: "2026-12-10", yuzde: 0.83, guvenilir: false, yon_dogrulugu: 50.4, yuzde_5: -1.2, guvenilir_5: false } },
   ASELS: { tarih: "2026-12-09", fiyat: 67.96, degisim_yuzde: -1.13, rsi: 74.1, rsi_sinyal: "aşırı alım" },
 };
 
@@ -96,6 +97,16 @@ describe("izleme ekranı", () => {
     const [thyao, asels] = satirlar(kok);
     expect(hucreler(thyao)[4]).toMatch(/^-%2,1 \/ \+%2,3/);
     expect(hucreler(asels)[4]).toBe("–");
+  });
+
+  it("beklenen yarınki değişimi ve güven etiketini gösterir, yoksa tire koyar", async () => {
+    const { kok } = await kur();
+    const basliklar = [...kok.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+    expect(basliklar[5]).toBe("Beklenen");
+    const [thyao, asels] = satirlar(kok);
+    expect(hucreler(thyao)[5]).toMatch(/^\+%0,8/);
+    expect(hucreler(thyao)[5]).toContain("güvenilmez");
+    expect(hucreler(asels)[5]).toBe("–");
   });
 
   it("hisse ekler ve kalıcı saklar", async () => {
