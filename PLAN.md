@@ -368,3 +368,8 @@ Yavuz'un seçimiyle yalnız önemli bulgular düzeltildi (tam liste proje hafız
 - [x] **E10 KAP** – KAP adımı yalnız kapanış çalıştırmasında (günde 1); yayınlanan `haber/*.json` bildirim özetini içermez (yalnız konu, skor ve KAP bağlantısı).
 - [x] **E13 Portföy yedeği** – Portföy ekranında "Yedeği kaydet" (iPhone paylaşım → Dosyalar) ve "Yedekten yükle" (doğrulama + onay, ya hep ya hiç).
 - [x] **E14 Uygulama güncellemesi** – `sw.js` sayfayı önce ağdan alır; önbellek adı her derlemede değişir (`web/surum_eklentisi.js`), eski önbellekler silinir. Testler: `web/tests/sw.test.js`.
+
+### BIST 100 ve Piyasa ekranı (2026-12-09, Yavuz: "yap bist 100ü", "ilk açılış ekranı piyasa")
+- [x] **B1 BIST 100 evreni** – `bist100.txt` (1 Eki–31 Ara 2026 dönemi, iki kaynakla karşılaştırıldı; her çeyrek güncellenmeli). Toplayıcı fiyat ve tahmin adımlarını `izlenecekler.txt` + `bist100.txt` ile çalıştırır; KAP haberi yalnız `izlenecekler.txt` (KAP 429). Tahminlerin çoklu test düzeltmesi hisse sayısıyla sıkılaşır.
+- [x] **B2 Piyasa verisi** – `src/piyasa_aktar.py` → `piyasa.json`: BIST 100 endeksi, dolar/TL, euro/TL, gram altın (ons × dolar ÷ 31,1035, açıklamasıyla) ve BIST 100 hisseleri; Yahoo'dan tek toplu istek, günde 4 kez, veritabanına yazılmaz.
+- [x] **B3 Piyasa ekranı** – `web/src/ekranlar/piyasa.js`: açılış ekranı (boş adres ve manifest `start_url`), göstergeler, günün yükselen/düşen 5'i, aranabilir/sıralanabilir BIST 100 listesi, saat ve kaynak etiketi.

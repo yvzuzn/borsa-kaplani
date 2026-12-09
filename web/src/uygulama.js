@@ -2,6 +2,7 @@
 // alarm kontrolü ve çevrimdışı uyarısı. Bağımlılıklar dışarıdan verilebilir (test).
 import { hisseEkraniKur } from "./ekran.js";
 import { izlemeEkraniKur } from "./ekranlar/izleme.js";
+import { piyasaEkraniKur } from "./ekranlar/piyasa.js";
 import { portfoyEkraniKur } from "./ekranlar/portfoy.js";
 import { portfoyDeposu } from "./portfoy_deposu.js";
 import { alarmEkraniKur } from "./ekranlar/alarmlar.js";
@@ -12,7 +13,7 @@ import * as veri from "./veri.js";
 import { hisseAdresi, rotaCoz } from "./yonlendirme.js";
 import { tazelikMetni } from "./tazelik.js";
 
-export const EKRANLAR = ["portfoy", "izleme", "alarmlar", "hisse", "tahmin"];
+export const EKRANLAR = ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin"];
 export const CEVRIMDISI_METNI = "Çevrimdışı – son kaydedilen veri gösteriliyor.";
 
 export function tarayiciDeposu(depolama = globalThis.localStorage) {
@@ -29,7 +30,7 @@ export function tarayiciDeposu(depolama = globalThis.localStorage) {
 export function uygulamaKur(kok, {
   depo = tarayiciDeposu(),
   kurucular = {
-    portfoy: portfoyEkraniKur, izleme: izlemeEkraniKur, alarmlar: alarmEkraniKur,
+    piyasa: piyasaEkraniKur, portfoy: portfoyEkraniKur, izleme: izlemeEkraniKur, alarmlar: alarmEkraniKur,
     hisse: hisseEkraniKur, tahmin: tahminEkraniKur,
   },
   v = veri,
@@ -46,6 +47,7 @@ export function uygulamaKur(kok, {
     ${EKRANLAR.map((e) => `<section id="${e}-ekrani" hidden></section>`).join("")}
     <p class="mesaj uygulama-hatasi" data-alan="uygulama-hatasi" role="alert" hidden></p>
     <nav class="sekmeler" aria-label="Ekranlar">
+      <a href="#/piyasa" data-sekme="piyasa">Piyasa</a>
       <a href="#/portfoy" data-sekme="portfoy">Portföy</a>
       <a href="#/izleme" data-sekme="izleme">İzleme</a>
       <a href="#/alarmlar" data-sekme="alarmlar">Alarmlar</a>
@@ -66,6 +68,7 @@ export function uygulamaKur(kok, {
   const hisseAc = (s) => { konum.hash = hisseAdresi(s); };
 
   const ayarlar = {
+    piyasa: () => ({ piyasaGetir: v.piyasaGetir, hisseAc }),
     portfoy: () => ({ depo: portfoyDeposuOlustur(), ozetGetir: v.ozetGetir, listeGetir: v.listeGetir, hisseAc }),
     izleme: () => ({ ozetGetir: v.ozetGetir, depo, hisseAc }),
     alarmlar: () => ({ alarmlar, ozetGetir: v.ozetGetir, kontrolEt: bildirim.kontrolEt }),
