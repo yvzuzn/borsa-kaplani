@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 from src.ayarlar import CIKTI_KLASORU, HAYATTA_KALAN_UYARISI, MUM_TEST_HISSELERI, UYARI
-from src.disa_aktar import IZLENECEKLER_DOSYASI, _json_yaz, _sayi, _soneksiz
+from src.disa_aktar import IZLENECEKLER_DOSYASI, _json_yaz, _sayi, _soneksiz, sicrama_sonrasi
 from src.komut import semboller_al, toplu_calistir
 from src.puanlama import gorunum, hisse_sinyali, kisa_vade_puanla
 from src.tahmin.backtest import GUVEN, ReferansModel, son_yillar, walk_forward
@@ -251,7 +251,21 @@ def main(argv=None, getirici=gunluk_veri_getir) -> int:
 
     def isle(girdi):
         sembol = sembol_normallestir(girdi)
-        veri = tahmin_verisi(getirici(sembol), sembol, hisse_sayisi=len(semboller))
+        # Düzeltilmemiş bölünme/bedelsiz sıçraması varsa yalnız sonrasındaki veri kullanılır.
+        df, sicramalar = sicrama_sonrasi(getirici(sembol))
+        try:
+            veri = tahmin_verisi(df, sembol, hisse_sayisi=len(semboller))
+        except ValueError as hata:
+            if not sicramalar:
+                raise
+            # Sıçrama sonrası temiz veri backtest'e yetmiyor: eski (bozuk veriyle üretilmiş)
+            # tahmin yayında kalmasın.
+            ad = _soneksiz(sembol)
+            (Path(args.klasor) / "tahmin" / f"{ad}.json").unlink(missing_ok=True)
+            ozete_beklenen_yaz(Path(args.klasor), ad, None)
+            return f"{ad} atlandı: {sicramalar[-1]['tarih']} sıçraması sonrası veri yetersiz ({hata})"
+        if sicramalar:
+            veri["veri_baslangici"] = sicramalar[-1]["tarih"]
         yol = Path(args.klasor) / "tahmin" / f"{veri['sembol']}.json"
         _json_yaz(yol, veri)
         ozete_beklenen_yaz(Path(args.klasor), veri["sembol"], kisa_ozet(veri["beklenen"]))
