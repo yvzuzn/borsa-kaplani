@@ -55,6 +55,22 @@ describe("hisse ekranı", () => {
     expect(metin(kok, "[data-alan=rsi-sinyal]")).toBe("Nötr");
   });
 
+  it("fiyat sınırını aşan sıçrama varsa uyarı gösterir, yoksa gizler", async () => {
+    const izfas = sahteHisse("IZFAS");
+    izfas.ozet.supheli_sicrama = [{ tarih: "2025-12-09", degisim_yuzde: 38.8 }];
+    const { kok, hazir } = kur({ hisseler: { IZFAS: izfas, THYAO: sahteHisse("THYAO") } });
+    await hazir;
+    const uyari = kok.querySelector("[data-alan=sicrama]");
+    expect(uyari.hidden).toBe(false);
+    expect(uyari.textContent).toContain("9 Ara 2025");
+    expect(uyari.textContent).toContain("+%38,8");
+    expect(uyari.textContent).toContain("güvenme");
+    kok.querySelector("#ara").value = "THYAO";
+    kok.querySelector("form").dispatchEvent(new Event("submit"));
+    await vi.waitFor(() => expect(metin(kok, "[data-alan=sembol]")).toBe("THYAO"));
+    expect(uyari.hidden).toBe(true);
+  });
+
   it("son bakılan hisseyi ve aralığı hatırlar", async () => {
     const depo = new Map([["sembol", "THYAO"], ["aralik", "3A"]]);
     const { kok, grafik, hazir } = kur({ depo });
