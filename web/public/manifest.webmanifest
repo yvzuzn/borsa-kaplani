@@ -3,7 +3,7 @@
   "short_name": "Borsa Kaplanı",
   "description": "BIST portföy, izleme ve dürüst tahmin.",
   "lang": "tr",
-  "start_url": "./#/portfoy",
+  "start_url": "./#/piyasa",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0D1620",

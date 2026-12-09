@@ -240,7 +240,7 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 
 .sekmeler {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(6, 1fr);
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background: var(--yuzey);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
@@ -250,7 +250,7 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .sekmeler a {
   display: block; padding: 14px 0 15px;
   text-align: center; text-decoration: none;
-  font-size: 14px; font-weight: 600; color: var(--soluk);
+  font-size: 13px; font-weight: 600; color: var(--soluk);
 }
 .sekmeler a[aria-current="page"] { color: var(--murekkep); box-shadow: inset 0 3px 0 var(--vurgu); }
 
@@ -535,3 +535,35 @@ body::after {
   .ust { background: var(--zemin); }
   body::after { display: none; }
 }
+
+/* --- Piyasa ekranı ------------------------------------------------------- */
+.piyasa-zaman { margin: -4px 0 0; font-size: 13px; color: var(--soluk); }
+.gostergeler { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.gosterge {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 12px 14px; background: var(--yuzey); border-radius: 14px;
+}
+.gosterge-ad { font-size: 13px; font-weight: 600; color: var(--soluk); }
+.gosterge-deger { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.gosterge-degisim { font-size: 14px; font-weight: 700; }
+.hareketliler { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+@media (min-width: 560px) { .hareketliler { grid-template-columns: 1fr 1fr; } }
+.hareketliler .kart { padding: 12px 14px; background: var(--yuzey); border-radius: 14px; }
+.hareketliler h2 { margin: 0 0 6px; font-size: 16px; }
+.hareketliler ol { margin: 0; padding: 0; list-style: none; }
+.hareketliler li {
+  display: grid; grid-template-columns: 1fr auto 72px; gap: 8px; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--izgara); cursor: pointer;
+}
+.hareketliler li:last-child { border-bottom: 0; }
+.hareketliler li a { color: inherit; text-decoration: none; font-weight: 700; }
+.hareketliler .sayi { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bolum-adi { margin: 20px 0 8px; font-size: 20px; font-weight: 800; }
+.piyasa-arac { display: flex; gap: 8px; }
+.piyasa-arac input, .piyasa-arac select {
+  padding: 10px 12px; border: 1px solid var(--cizgi); border-radius: 12px;
+  background: var(--yuzey); color: inherit; font-size: 16px;
+}
+.piyasa-arac input { flex: 1; min-width: 0; -webkit-appearance: none; appearance: none; }
+.piyasa-liste td.sembol small { display: block; }
+.gosterge, .hareketliler .kart { box-shadow: 0 0 0 1px var(--cam-kenar), var(--cam-golge); }

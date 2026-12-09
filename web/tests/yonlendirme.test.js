@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { rotaCoz, hisseAdresi } from "../src/yonlendirme.js";
 
 describe("rotaCoz", () => {
-  it("boş adreste portföy açılır", () => {
-    expect(rotaCoz("")).toEqual({ ekran: "portfoy" });
-    expect(rotaCoz("#/")).toEqual({ ekran: "portfoy" });
+  it("boş adreste Piyasa açılır (Yavuz: ilk açılış ekranı piyasa)", () => {
+    expect(rotaCoz("")).toEqual({ ekran: "piyasa" });
+    expect(rotaCoz("#/")).toEqual({ ekran: "piyasa" });
+    expect(rotaCoz("#/piyasa")).toEqual({ ekran: "piyasa" });
     expect(rotaCoz("#/portfoy")).toEqual({ ekran: "portfoy" });
   });
   it("izleme listesi adresi", () => {
@@ -15,8 +16,8 @@ describe("rotaCoz", () => {
     expect(rotaCoz("#/hisse/thyao")).toEqual({ ekran: "hisse", sembol: "THYAO" });
     expect(rotaCoz("#/hisse")).toEqual({ ekran: "hisse", sembol: null });
   });
-  it("bilinmeyen adreste portföye döner", () => {
-    expect(rotaCoz("#/bilinmeyen")).toEqual({ ekran: "portfoy" });
+  it("bilinmeyen adreste Piyasa'ya döner", () => {
+    expect(rotaCoz("#/bilinmeyen")).toEqual({ ekran: "piyasa" });
   });
   it("hisseAdresi", () => {
     expect(hisseAdresi("THYAO")).toBe("#/hisse/THYAO");

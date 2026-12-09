@@ -7,7 +7,8 @@ export function rotaCoz(hash) {
   if (parcalar[0] === "tahmin") return { ekran: "tahmin", sembol: sembolTemizle(parcalar[1] ?? "") };
   if (parcalar[0] === "izleme") return { ekran: "izleme" };
   if (parcalar[0] === "alarmlar") return { ekran: "alarmlar" };
-  return { ekran: "portfoy" };
+  if (parcalar[0] === "portfoy") return { ekran: "portfoy" };
+  return { ekran: "piyasa" }; // açılış ekranı (Yavuz, 2026-12-09)
 }
 
 export const hisseAdresi = (sembol) => `#/hisse/${sembol}`;

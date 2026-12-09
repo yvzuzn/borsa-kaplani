@@ -3,7 +3,7 @@ import { CEVRIMDISI_METNI, tarayiciDeposu, uygulamaKur } from "../src/uygulama.j
 
 function sahteKurucular() {
   const k = {};
-  for (const e of ["portfoy", "izleme", "alarmlar", "hisse", "tahmin"]) {
+  for (const e of ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin"]) {
     const ekran = { yenile: vi.fn(), ac: vi.fn(), ciz: vi.fn() };
     k[e] = vi.fn(async (kok) => { kok.textContent = `${e} ekranı`; return ekran; });
     k[e].ekran = ekran;
@@ -17,7 +17,7 @@ function kur(hash = "", ek = {}) {
   const konum = { hash };
   const pencere = new EventTarget();
   const kurucular = sahteKurucular();
-  const v = { ozetGetir: vi.fn(async () => ({})), listeGetir: vi.fn(async () => []),
+  const v = { ozetGetir: vi.fn(async () => ({})), piyasaGetir: vi.fn(async () => null), listeGetir: vi.fn(async () => []),
     hisseGetir: vi.fn(), haberGetir: vi.fn(), tahminGetir: vi.fn(),
     metaGetir: vi.fn(async () => ({ zaman: "2026-12-09T12:16:00+03:00" })) };
   const u = uygulamaKur(kok, {
@@ -30,12 +30,15 @@ function kur(hash = "", ek = {}) {
 const gorunen = (kok) => [...kok.querySelectorAll("section[id$=-ekrani]")].filter((s) => !s.hidden).map((s) => s.id);
 
 describe("uygulama iskeleti (denetim #23)", () => {
-  it("boş adreste portföyü kurar ve sekmesini işaretler", async () => {
-    const { kok, kurucular, u } = kur("");
+  it("boş adreste Piyasa ekranını kurar ve sekmesini işaretler", async () => {
+    const { kok, kurucular, u, v } = kur("");
     await u.goster();
-    expect(gorunen(kok)).toEqual(["portfoy-ekrani"]);
-    expect(kurucular.portfoy).toHaveBeenCalledTimes(1);
-    expect(kok.querySelector('[data-sekme="portfoy"]').getAttribute("aria-current")).toBe("page");
+    expect(gorunen(kok)).toEqual(["piyasa-ekrani"]);
+    expect(kurucular.piyasa).toHaveBeenCalledTimes(1);
+    expect(kurucular.piyasa.mock.calls[0][1].piyasaGetir).toBe(v.piyasaGetir);
+    expect(kok.querySelector('[data-sekme="piyasa"]').getAttribute("aria-current")).toBe("page");
+    const sekmeler = [...kok.querySelectorAll("[data-sekme]")].map((a) => a.dataset.sekme);
+    expect(sekmeler[0]).toBe("piyasa");
   });
 
   it("ekrana ikinci gelişte yeniden kurmaz, yeniler", async () => {

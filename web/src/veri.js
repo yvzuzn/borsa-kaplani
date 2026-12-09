@@ -76,3 +76,9 @@ export async function haberGetir(sembol) {
 export async function metaGetir() {
   return await jsonGetir("meta.json");
 }
+
+/** Piyasa ekranı: piyasa.json ({zaman, kaynak, gostergeler, hisseler, eksik}). Yoksa null. */
+export async function piyasaGetir() {
+  const veri = await jsonGetir("piyasa.json");
+  return veri && Array.isArray(veri.hisseler) ? veri : null;
+}
