@@ -23,6 +23,7 @@ const SABLON = `
       <thead><tr>
         <th scope="col">Hisse</th><th scope="col">Son fiyat</th><th scope="col">Günlük</th><th scope="col">RSI</th>
         <th scope="col" title="Ertesi gün için %80 olasılıklı değişim aralığı">Yarın (%80)</th>
+        <th scope="col" title="Modelin yarın için beklediği % değişim ve geçmişte tutup tutmadığı">Beklenen</th>
         <th scope="col"><span class="gizli">Çıkar</span></th>
       </tr></thead>
       <tbody></tbody>
@@ -42,19 +43,29 @@ function yarinHucresi(e) {
     (isabet ? `<small class="${e.guvenilir === false ? "eski-fiyat" : "soluk"}">${isabet}${guven}</small>` : "");
 }
 
+// Beklenen yarınki değişim; geçmişte tutmadıysa altında "güvenilmez" yazar.
+function beklenenHucresi(b) {
+  if (!b || b.yuzde === null || b.yuzde === undefined) return "–";
+  const etiket = b.guvenilir === true
+    ? `<small class="soluk">tuttu</small>`
+    : `<small class="eski-fiyat">güvenilmez</small>`;
+  return `<span data-ton="${tonu(Math.round(b.yuzde * 10))}">${yuzdeBicimle(b.yuzde)}</span>${etiket}`;
+}
+
 function satirHtml(s, eskiTarih) {
   const ton = tonu(s.degisim_yuzde);
   const eski = eskiTarih ? `<small class="eski-fiyat">${tarihBicimle(eskiTarih)} fiyatı</small>` : "";
   const ilk = `<td class="sembol"><a href="${hisseAdresi(s.sembol)}">${s.sembol}</a>${eski}</td>`;
   const cikar = `<td class="islem"><button type="button" data-cikar="${s.sembol}" aria-label="${s.sembol} hissesini listeden çıkar">Çıkar</button></td>`;
   if (!s.veriVar) {
-    return `<tr data-sembol="${s.sembol}">${ilk}<td class="veri-yok" colspan="4">Veri yok</td>${cikar}</tr>`;
+    return `<tr data-sembol="${s.sembol}">${ilk}<td class="veri-yok" colspan="5">Veri yok</td>${cikar}</tr>`;
   }
   return `<tr data-sembol="${s.sembol}">${ilk}
     <td class="sayi">${sayiBicimle(s.fiyat, 2)}</td>
     <td class="sayi" data-ton="${ton}">${yuzdeBicimle(s.degisim_yuzde)}</td>
     <td><span class="rozet" data-ton="${rsiTonu(s.rsi_sinyal)}">${RSI_YAZI[s.rsi_sinyal] ?? s.rsi_sinyal}</span></td>
     <td class="sayi yarin">${yarinHucresi(s.ertesi_gun)}</td>
+    <td class="sayi beklenen">${beklenenHucresi(s.beklenen)}</td>
     ${cikar}</tr>`;
 }
 

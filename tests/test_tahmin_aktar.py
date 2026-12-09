@@ -183,10 +183,10 @@ def test_dogrulanmamis_atr_araligi_disari_verilmez(veri):
 
 def test_tek_hissede_esik_hisse_basi_test_sayisina_bolunur(veri):
     beklenen = 0.05 / ta.HISSE_BASI_TEST
-    assert veri["coklu_test"]["esik"] == pytest.approx(beklenen)
-    assert veri["yon"]["esik"] == pytest.approx(beklenen)
-    assert veri["ertesi_gun"]["yon"]["esik"] == pytest.approx(beklenen)
-    assert veri["sinyal"]["kisa_dogrulama"]["Olumlu görünüm"]["esik"] == pytest.approx(beklenen)
+    assert veri["coklu_test"]["esik"] == pytest.approx(beklenen, abs=1e-4)  # JSON 4 basamak
+    assert veri["yon"]["esik"] == pytest.approx(beklenen, abs=1e-4)
+    assert veri["ertesi_gun"]["yon"]["esik"] == pytest.approx(beklenen, abs=1e-4)
+    assert veri["sinyal"]["kisa_dogrulama"]["Olumlu görünüm"]["esik"] == pytest.approx(beklenen, abs=1e-4)
 
 
 def test_main_esigi_hisse_sayisina_gore_duzeltir(tmp_path):
@@ -254,3 +254,30 @@ def test_arima_referansi_gecerse_arima_bandi_ve_yalniz_1_gun_dogrulanmis(monkeyp
     assert len(v["bant"]) == ta.UFUK
     assert isinstance(v["bant"][0]["guvenilir"], bool) and v["bant"][0]["ornek"] > 100
     assert all(b["guvenilir"] is False and "test edilmedi" in b["neden"] for b in v["bant"][1:])
+
+
+# --- Beklenen yüzde değişim -------------------------------------------------------------
+
+def test_beklenen_degisim_bir_ve_bes_gun_isabetiyle(veri):
+    b = veri["beklenen"]
+    assert b["model"] and b["aciklama"]
+    assert [g["ufuk"] for g in b["gunler"]] == [1, 5]
+    for g in b["gunler"]:
+        assert g["alt_yuzde"] <= g["yuzde"] <= g["ust_yuzde"]
+        assert isinstance(g["guvenilir"], bool)
+        assert g["etiket"]
+        assert g["esik"] == pytest.approx(0.05 / ta.HISSE_BASI_TEST, abs=1e-4)
+        if not g["guvenilir"]:
+            assert g["etiket"].startswith("Güvenilmez")
+
+
+def test_main_beklenen_kisa_ozetini_ozet_jsona_yazar(tmp_path):
+    df = ohlcv(600)
+    (tmp_path / "ozet.json").write_text(json.dumps({"THYAO": {"fiyat": 1.0}}), encoding="utf-8")
+    ta.main(["THYAO", "--klasor", str(tmp_path)], getirici=lambda s: df)
+    ozet = json.loads((tmp_path / "ozet.json").read_text(encoding="utf-8"))
+    assert ozet["THYAO"]["fiyat"] == 1.0
+    k = ozet["THYAO"]["beklenen"]
+    assert set(k) >= {"yuzde", "guvenilir", "tarih"}
+    v = json.loads((tmp_path / "tahmin" / "THYAO.json").read_text(encoding="utf-8"))
+    assert k["yuzde"] == pytest.approx(v["beklenen"]["gunler"][0]["yuzde"])

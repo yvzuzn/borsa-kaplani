@@ -47,6 +47,7 @@ export function izlemeSatirlari(liste, ozetler) {
       rsi: o?.rsi ?? null,
       rsi_sinyal: o?.rsi_sinyal ?? null,
       ertesi_gun: o?.ertesi_gun ?? null,
+      beklenen: o?.beklenen ?? null,
     };
   });
 }

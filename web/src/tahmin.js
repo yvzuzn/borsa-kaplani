@@ -1,5 +1,6 @@
 // Tahmin sayfasının hesap ve çizim yardımcıları (DOM'a dokunmaz).
 import { TAHMIN_GUNLERI } from "./ayarlar.js";
+import { sayiBicimle, tarihBicimle, tlBicimle, tonu, yuzdeBicimle } from "./bicim.js";
 
 export const UFUK_SECENEKLERI = TAHMIN_GUNLERI;
 
@@ -69,4 +70,26 @@ export function tahminGrafigiSvg(gecmis, bant, gun) {
   <polyline class="gecmis" data-cizim="gecmis" points="${gecmisCizgi}" />
   <polyline class="orta" data-cizim="orta" points="${orta}" />
 </svg>`;
+}
+
+/** Beklenen değişim satırının metinleri. Sayı her zaman yazılır; güvenilmezse
+ *  etiket bunu açıkça söyler (gizlenmez, süslenmez). */
+export function beklenenMetni(g) {
+  const baslik = g.ufuk === 1
+    ? `Yarın (${tarihBicimle(g.tarih)})`
+    : `${g.ufuk} iş günü sonra (${tarihBicimle(g.tarih)})`;
+  const aralikNotu = g.aralik_guvenilir === false
+    ? `Bu aralığa güvenme: geçmişte ${g.aralik_ornek} örnekte %${Math.round(g.aralik_isabeti)} tuttu (hedef %80).`
+    : `Aralık geçmişte ${g.aralik_ornek} örnekte %${Math.round(g.aralik_isabeti)} tuttu (hedef %80).`;
+  return {
+    baslik,
+    sayi: yuzdeBicimle(g.yuzde),
+    ton: tonu(Math.round(g.yuzde * 10)),
+    aralik: `%80 ihtimalle ${yuzdeBicimle(g.alt_yuzde)} ile ${yuzdeBicimle(g.ust_yuzde)} arası ` +
+      `(${tlBicimle(g.alt)} – ${tlBicimle(g.ust)})`,
+    etiket: g.etiket,
+    guven: g.guvenilir === true ? "yuksek" : "dusuk",
+    isabet: `Geçmişte yönü %${Math.round(g.yon_dogrulugu)} tuttu, ortalama hata ${sayiBicimle(g.mae, 2)} puan.`,
+    aralikNotu,
+  };
 }

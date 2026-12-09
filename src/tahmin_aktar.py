@@ -11,6 +11,7 @@ Kullanım (proje klasöründen, internet gerekir):
     python -m src.tahmin_aktar           # semboller izlenecekler.txt'den
 """
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -25,6 +26,7 @@ from src.tahmin.backtest import GUVEN, ReferansModel, son_yillar, walk_forward
 from src.tahmin.karsilastirma import karsilastir
 from src.tahmin.modeller import ArimaModel
 from src.tahmin.dogrulama import bant_isabeti, gorunum_dogrula, kapsama_hukmu
+from src.tahmin.beklenen import beklenen_ozeti, kisa_ozet
 from src.tahmin.ertesi_gun import ertesi_gun_araligi
 from src.tahmin.mum import ADLAR, formasyonlar
 from src.tahmin.yon import (
@@ -44,8 +46,9 @@ REFERANS = "Referans (yarın = bugün)"
 ARIMA = "ARIMA(1,1,1)"
 ALFA = 0.05
 # Her hisse için yapılan anlamlılık testleri: ARIMA–referans, 5 günlük yön,
-# 1 günlük yön, kısa vade görünümü. Bonferroni: eşik = ALFA / (hisse × test).
-HISSE_BASI_TEST = 4
+# 1 günlük yön, kısa vade görünümü, beklenen değişim (1 ve 5 gün × yön ve hata = 4).
+# Bonferroni: eşik = ALFA / (hisse × test).
+HISSE_BASI_TEST = 8
 KISA_VADE_UFUK = 10
 UZUN_DOGRULAMA = {
     "guvenilir": False,
@@ -177,6 +180,9 @@ def tahmin_verisi(df: pd.DataFrame, sembol: str, temel: dict | None = None,
     if ertesi is not None:
         ertesi["yon"], _ = _yon_ozeti(df, 1, esik)
 
+    # 3c) Beklenen % değişim (1 ve 5 gün), %80 aralığı ve geçmiş isabeti
+    beklenen = beklenen_ozeti(df, esik)
+
     # 4) Kural tabanlı kısa/uzun vade
     s = hisse_sinyali(sembol, df, temel)
     sinyal = {"kisa_puan": s.kisa_puan, "kisa_gorunum": s.kisa_gorunum,
@@ -209,6 +215,7 @@ def tahmin_verisi(df: pd.DataFrame, sembol: str, temel: dict | None = None,
         "gecmis": gecmis,
         "yon": yon,
         "ertesi_gun": ertesi,
+        "beklenen": beklenen,
         "backtest": {"donem": [sonuclar[REFERANS].index[0].date().isoformat(),
                                sonuclar[REFERANS].index[-1].date().isoformat()],
                      "gun_sayisi": bt_gun, "satirlar": satirlar},
@@ -220,6 +227,16 @@ def tahmin_verisi(df: pd.DataFrame, sembol: str, temel: dict | None = None,
                                f"{esik:.4f} eşiğiyle değerlendirildi (Bonferroni).")},
         "uyari": UYARI,
     })
+
+
+def ozete_beklenen_yaz(klasor: Path, sembol: str, kisa: dict | None) -> None:
+    """İzleme/Piyasa listesi için `ozet.json`'daki hissenin `beklenen` alanını günceller."""
+    yol = klasor / "ozet.json"
+    ozetler = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
+    if sembol not in ozetler:
+        return  # fiyat özeti olmayan hisseye yarım satır eklenmez
+    ozetler[sembol]["beklenen"] = _temizle(kisa)
+    _json_yaz(yol, ozetler)
 
 
 def main(argv=None, getirici=gunluk_veri_getir) -> int:
@@ -237,6 +254,7 @@ def main(argv=None, getirici=gunluk_veri_getir) -> int:
         veri = tahmin_verisi(getirici(sembol), sembol, hisse_sayisi=len(semboller))
         yol = Path(args.klasor) / "tahmin" / f"{veri['sembol']}.json"
         _json_yaz(yol, veri)
+        ozete_beklenen_yaz(Path(args.klasor), veri["sembol"], kisa_ozet(veri["beklenen"]))
         return f"{veri['sembol']} → {yol}"
 
     return toplu_calistir(semboller, isle)

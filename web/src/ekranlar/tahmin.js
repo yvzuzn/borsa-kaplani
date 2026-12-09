@@ -3,7 +3,7 @@
 // model geçmişte işe yaramadıysa bu açıkça yazılır.
 import { TAHMIN_UYARISI, VARSAYILAN_TAHMIN_GUNU } from "../ayarlar.js";
 import { htmlKac as kac, sayiBicimle, tarihBicimle, tlBicimle, tonu, yuzdeBicimle } from "../bicim.js";
-import { bantGunu, ozellikAdi, tahminGrafigiSvg, UFUK_SECENEKLERI, yonMetni } from "../tahmin.js";
+import { bantGunu, beklenenMetni, ozellikAdi, tahminGrafigiSvg, UFUK_SECENEKLERI, yonMetni } from "../tahmin.js";
 import { VeriYokHatasi } from "../veri.js";
 
 const isaretli = (n) => (n > 0 ? `+${n}` : `${n}`);
@@ -31,6 +31,12 @@ const SABLON = `
       <section class="baslik">
         <h2 data-alan="sembol">–</h2>
         <p class="tarih" data-alan="tarih"></p>
+      </section>
+
+      <section class="kart beklenen" data-alan="beklenen" hidden>
+        <h3>Beklenen değişim</h3>
+        <div data-alan="beklenen-satirlar"></div>
+        <p class="not" data-alan="beklenen-aciklama"></p>
       </section>
 
       <section class="kart" data-alan="bant-kart" data-guven="dusuk">
@@ -163,12 +169,32 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, depo, semb
     return `<li data-ton="${tonu(g.katki)}"><span class="katki">${isaretli(g.katki)}</span> ${kac(g.metin)}</li>`;
   }
 
+  function beklenenSatiri(g) {
+    const m = beklenenMetni(g);
+    return `<div class="beklenen-satir" data-guven="${m.guven}">
+      <p class="beklenen-ufuk">${kac(m.baslik)}</p>
+      <p class="beklenen-sayi" data-ton="${m.ton}">${kac(m.sayi)} <span>bekleniyor</span></p>
+      <p class="beklenen-aralik">${kac(m.aralik)}</p>
+      <p class="etiket" data-guven="${m.guven}">${kac(m.etiket)}</p>
+      <p class="not">${kac(m.isabet)} ${kac(g.neden)} ${kac(m.aralikNotu)}</p>
+    </div>`;
+  }
+
+  function beklenenCiz() {
+    const b = veri.beklenen;
+    $("beklenen").hidden = !b?.gunler?.length;
+    if (!b?.gunler?.length) return;
+    $("beklenen-satirlar").innerHTML = b.gunler.map(beklenenSatiri).join("");
+    $("beklenen-aciklama").textContent = `Model: ${b.model}. ${b.aciklama}`;
+  }
+
   function ciz() {
     $("govde").hidden = false;
     $("sembol").textContent = veri.sembol;
     $("tarih").textContent = `${tarihBicimle(veri.tarih)} kapanışı: ${tlBicimle(veri.son_kapanis)}`;
     $("model").textContent = veri.model.ad;
     $("model-not").textContent = veri.model.not;
+    beklenenCiz();
     bandiCiz();
 
     const e = veri.ertesi_gun;
