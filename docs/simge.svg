@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><radialGradient id="bg" cx="0.5" cy="0.35" r="0.8"><stop offset="0" stop-color="#4A7BEA"/><stop offset="1" stop-color="#5B2BB5"/></radialGradient></defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<path d="M150 92 L118 200 L205 150Z M362 92 L394 200 L307 150Z" fill="#F0A436"/>
+<path d="M152 118 L138 178 L186 152Z M360 118 L374 178 L326 152Z" fill="#0D1620"/>
+<path d="M256 122 L356 145 L412 248 L384 362 L256 428 L128 362 L100 248 L156 145 Z" fill="#F0A436"/>
+<polyline points="196,222 226,196 256,222 286,186 322,206" fill="none" stroke="#0D1620" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M100 248 L176 262 L106 286Z M412 248 L336 262 L406 286Z M118 322 L184 312 L132 346Z M394 322 L328 312 L380 346Z" fill="#0D1620"/>
+<path d="M182 282 Q208 262 236 286 Q208 300 182 282Z M330 282 Q304 262 276 286 Q304 300 330 282Z" fill="#0D1620"/>
+<path d="M256 300 L314 330 L304 384 L256 410 L208 384 L198 330 Z" fill="#F4F7FB"/>
+<path d="M232 318 L280 318 L256 346Z" fill="#0D1620"/>
+<path d="M256 346 L256 368 M256 368 Q240 382 226 374 M256 368 Q272 382 286 374" fill="none" stroke="#0D1620" stroke-width="7" stroke-linecap="round"/>
+</svg>
