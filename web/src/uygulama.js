@@ -1,0 +1,129 @@
+// Uygulama iskeleti: sekmeler, ekranların ilk açılışta kurulması, rota değişimi,
+// alarm kontrolü ve çevrimdışı uyarısı. Bağımlılıklar dışarıdan verilebilir (test).
+import { hisseEkraniKur } from "./ekran.js";
+import { izlemeEkraniKur } from "./ekranlar/izleme.js";
+import { portfoyEkraniKur } from "./ekranlar/portfoy.js";
+import { portfoyDeposu } from "./portfoy_deposu.js";
+import { alarmEkraniKur } from "./ekranlar/alarmlar.js";
+import { alarmDeposu } from "./alarm.js";
+import { alarmBildirimiKur } from "./alarm_bildirimi.js";
+import { tahminEkraniKur } from "./ekranlar/tahmin.js";
+import * as veri from "./veri.js";
+import { hisseAdresi, rotaCoz } from "./yonlendirme.js";
+import { tazelikMetni } from "./tazelik.js";
+
+export const EKRANLAR = ["portfoy", "izleme", "alarmlar", "hisse", "tahmin"];
+export const CEVRIMDISI_METNI = "Çevrimdışı – son kaydedilen veri gösteriliyor.";
+
+export function tarayiciDeposu(depolama = globalThis.localStorage) {
+  return {
+    oku: (k) => {
+      try { return depolama.getItem(`bk.${k}`); } catch { return null; }
+    },
+    yaz: (k, v) => {
+      try { depolama.setItem(`bk.${k}`, v); } catch { /* gizli sekme */ }
+    },
+  };
+}
+
+export function uygulamaKur(kok, {
+  depo = tarayiciDeposu(),
+  kurucular = {
+    portfoy: portfoyEkraniKur, izleme: izlemeEkraniKur, alarmlar: alarmEkraniKur,
+    hisse: hisseEkraniKur, tahmin: tahminEkraniKur,
+  },
+  v = veri,
+  grafikOlustur = null,
+  portfoyDeposuOlustur = portfoyDeposu,
+  konum = globalThis.location,
+  pencere = globalThis,
+  simdi = () => new Date(),
+} = {}) {
+  kok.innerHTML = `
+    <p class="cevrimdisi" data-alan="cevrimdisi" role="status" hidden>${CEVRIMDISI_METNI}</p>
+    <p class="eski-veri" data-alan="eski-veri" role="status" hidden></p>
+    <div id="alarm-bildirimi"></div>
+    ${EKRANLAR.map((e) => `<section id="${e}-ekrani" hidden></section>`).join("")}
+    <p class="mesaj uygulama-hatasi" data-alan="uygulama-hatasi" role="alert" hidden></p>
+    <nav class="sekmeler" aria-label="Ekranlar">
+      <a href="#/portfoy" data-sekme="portfoy">Portföy</a>
+      <a href="#/izleme" data-sekme="izleme">İzleme</a>
+      <a href="#/alarmlar" data-sekme="alarmlar">Alarmlar</a>
+      <a href="#/hisse" data-sekme="hisse">Grafik</a>
+      <a href="#/tahmin" data-sekme="tahmin">Tahmin</a>
+    </nav>`;
+  const bolum = (e) => kok.querySelector(`#${e}-ekrani`);
+  const hataAlani = kok.querySelector('[data-alan="uygulama-hatasi"]');
+
+  const alarmlar = alarmDeposu(depo);
+  // Ekran kurulumu sürerken ikinci rota değişimi aynı ekranı iki kez kurmasın:
+  // kurulum sözü (promise) saklanır.
+  const kurulumlar = {};
+  const bildirim = alarmBildirimiKur(kok.querySelector("#alarm-bildirimi"), {
+    alarmlar, ozetGetir: v.ozetGetir,
+    degisti: () => kurulumlar.alarmlar?.then((e) => e?.ciz?.()),
+  });
+  const hisseAc = (s) => { konum.hash = hisseAdresi(s); };
+
+  const ayarlar = {
+    portfoy: () => ({ depo: portfoyDeposuOlustur(), ozetGetir: v.ozetGetir, listeGetir: v.listeGetir, hisseAc }),
+    izleme: () => ({ ozetGetir: v.ozetGetir, depo, hisseAc }),
+    alarmlar: () => ({ alarmlar, ozetGetir: v.ozetGetir, kontrolEt: bildirim.kontrolEt }),
+    hisse: (rota) => ({
+      listeGetir: v.listeGetir, hisseGetir: v.hisseGetir, haberGetir: v.haberGetir,
+      grafikOlustur, depo, sembol: rota.sembol,
+    }),
+    tahmin: (rota) => ({ listeGetir: v.listeGetir, tahminGetir: v.tahminGetir, depo, sembol: rota.sembol }),
+  };
+
+  async function guncelle(ekran, rota) {
+    const e = await kurulumlar[ekran];
+    if (ekran === "hisse" || ekran === "tahmin") {
+      if (rota.sembol) await e?.ac?.(rota.sembol);
+    } else {
+      await e?.yenile?.();
+    }
+  }
+
+  // Her ekran açılışında: toplayıcı durduysa üstte "veriler eski" uyarısı.
+  const eskiAlani = kok.querySelector('[data-alan="eski-veri"]');
+  async function tazelikKontrol() {
+    if (typeof v.metaGetir !== "function") return;
+    let meta = null;
+    try { meta = await v.metaGetir(); } catch { meta = null; }
+    const m = tazelikMetni(meta, simdi());
+    eskiAlani.textContent = m ?? "";
+    eskiAlani.hidden = !m;
+  }
+
+  async function goster() {
+    const tazelik = tazelikKontrol();
+    const rota = rotaCoz(konum.hash);
+    for (const e of EKRANLAR) bolum(e).hidden = rota.ekran !== e;
+    kok.querySelectorAll("[data-sekme]").forEach((a) => {
+      if (a.dataset.sekme === rota.ekran) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    pencere.scrollTo?.(0, 0);
+    hataAlani.hidden = true;
+    try {
+      if (!kurulumlar[rota.ekran]) {
+        kurulumlar[rota.ekran] = kurucular[rota.ekran](bolum(rota.ekran), ayarlar[rota.ekran](rota));
+        kurulumlar[rota.ekran].catch(() => { delete kurulumlar[rota.ekran]; });
+        await kurulumlar[rota.ekran];
+      } else {
+        await guncelle(rota.ekran, rota);
+      }
+    } catch (hata) {
+      hataAlani.textContent = `Ekran açılamadı: ${hata?.message ?? hata}. Sayfayı yenilemeyi dene.`;
+      hataAlani.hidden = false;
+    }
+    await tazelik;
+  }
+
+  const cevrimdisiAlani = kok.querySelector('[data-alan="cevrimdisi"]');
+  pencere.addEventListener("bk-cevrimdisi", (e) => { cevrimdisiAlani.hidden = !e.detail; });
+  pencere.addEventListener("hashchange", goster);
+
+  return { goster, bildirim, kurulumlar };
+}

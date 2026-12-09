@@ -1,0 +1,118 @@
+# Günde 4 kez veri toplar, web uygulamasını derler ve Cloudflare Pages'e yayınlar.
+# Gerekli depo gizli anahtarları (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# Saatler UTC'dir (İstanbul = UTC+3): 10:15, 12:15, 15:15, 18:45.
+name: Toplayıcı
+
+on:
+  schedule:
+    - cron: "15 7 * * 1-5"   # açılış
+    - cron: "15 9 * * 1-5"   # öğle
+    - cron: "15 12 * * 1-5"  # öğleden sonra
+    - cron: "45 15 * * 1-5"  # kapanış (18:45; yarım mum kaydedilmesin diye 18:30 sonrası)
+  workflow_dispatch:
+    inputs:
+      tur:
+        description: "Çalıştırma türü"
+        type: choice
+        options: [kapanis, acilis, ogle, ogleden_sonra]
+        default: kapanis
+
+concurrency:
+  group: toplayici
+  cancel-in-progress: false
+
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Çalıştırma türü
+        id: tur
+        run: |
+          case "${{ github.event.schedule }}" in
+            "15 7 * * 1-5")  echo "tur=acilis" >> "$GITHUB_OUTPUT" ;;
+            "15 9 * * 1-5")  echo "tur=ogle" >> "$GITHUB_OUTPUT" ;;
+            "15 12 * * 1-5") echo "tur=ogleden_sonra" >> "$GITHUB_OUTPUT" ;;
+            "45 15 * * 1-5") echo "tur=kapanis" >> "$GITHUB_OUTPUT" ;;
+            *)               echo "tur=${{ inputs.tur || 'kapanis' }}" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Python paketleri (torch yalnız CPU)
+        run: pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+
+      # Önceki çalıştırmanın veritabanı, model önbelleği VE yayınlanan JSON'ları
+      # (tahminler dahil) geri gelir: gün içi çalıştırmalar tahmin üretmese de
+      # akşamki tahminler sitede kalır; o gün alınamayan hisse eski tarihiyle kalır.
+      - name: Önceki veriyi geri yükle
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/
+            web/public/veri/
+            ~/.cache/huggingface
+          key: veri-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: veri-
+
+      # Tek bir hissenin hatası işi durdurmaz; hata en sonda işi kırmızı bitirir.
+      - name: Topla
+        id: topla
+        continue-on-error: true
+        run: python -m src.toplayici --tur ${{ steps.tur.outputs.tur }}
+
+      # Toplayıcı çöktüyse ya da veri yazamadıysa burada durulur: iyi site boşla değişmez.
+      - name: Yayın kontrolü
+        id: kontrol
+        run: python -m src.yayin_kontrol --klasor web/public/veri
+
+      - name: Veriyi önbelleğe kaydet
+        if: steps.kontrol.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/
+            web/public/veri/
+            ~/.cache/huggingface
+          key: veri-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Web testleri ve derleme
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      # İlk yayında Pages projesi yoksa oluşturur; varsa hata verir ve geçilir.
+      - name: Cloudflare Pages projesini hazırla
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create borsa-kaplani --production-branch=main
+
+      - name: Cloudflare Pages'e yayınla
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy web/dist --project-name=borsa-kaplani --branch=main
+
+      - name: Toplayıcı hatasını bildir
+        if: steps.topla.outcome == 'failure'
+        run: |
+          echo "::error::Toplayıcıda en az bir adım ya da hisse hata verdi; site yine de güncellendi. Günlüğe bak."
+          exit 1

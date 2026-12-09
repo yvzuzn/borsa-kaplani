@@ -1,0 +1,7 @@
+# Toplayıcının veri üreteceği hisseler (her satıra bir sembol).
+# Telefondaki izleme listesine eklediğin hisseleri buraya da yaz.
+THYAO
+ASELS
+GARAN
+BIMAS
+EREGL

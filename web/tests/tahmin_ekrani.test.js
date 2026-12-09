@@ -1,0 +1,274 @@
+import { describe, expect, it, vi } from "vitest";
+import { tahminEkraniKur } from "../src/ekranlar/tahmin.js";
+import { VeriYokHatasi } from "../src/veri.js";
+
+function bellekDepo() {
+  const m = new Map();
+  return { oku: (k) => m.get(k) ?? null, yaz: (k, v) => m.set(k, v) };
+}
+
+function ornek({ anlamli = false, gecen = false, yuzdeGuvenilir = true } = {}) {
+  return {
+    sembol: "THYAO", tarih: "2026-12-09", son_kapanis: 300,
+    model: gecen
+      ? { ad: "ARIMA(1,1,1)", referansi_gecen_var: true, not: "ARIMA geçmişte iyi çıktı." }
+      : { ad: "Referans (yarın = bugün)", referansi_gecen_var: false,
+          not: "Hiçbir model 'yarın = bugün' tahminini geçemedi." },
+    bant: Array.from({ length: 20 }, (_, i) => ({
+      gun: i + 1, tarih: `2026-12-${10 + i}`, orta: 300, alt: 300 - 2 * (i + 1), ust: 300 + 2 * (i + 1),
+    })),
+    gecmis: Array.from({ length: 60 }, (_, i) => ({ tarih: `t${i}`, kapanis: 280 + i / 3 })),
+    yon: {
+      ufuk: 5, olasilik: 0.58, anlamli, olasilik_guvenilir: yuzdeGuvenilir,
+      olasilik_hukmu: yuzdeGuvenilir ? "Söylediği yüzdeler geçmişte gerçekleşenle uyuştu."
+        : "Yüzde gösterilmiyor: geçmişte söylediği yüzdeler gerçekleşenden ortalama 12,0 puan saptı.",
+      dogruluk: 53.4, p_degeri: 0.31, hep_cogunluk_dogrulugu: 50.2,
+      hukum: anlamli ? "%50'yi anlamlı şekilde GEÇTİ" : "%50'yi anlamlı şekilde GEÇEMEDİ (p = 0,31).",
+      onemli_ozellikler: [{ ad: "sma200_uzaklik", pay: 13.9 }, { ad: "macd_oran", pay: 11.9 }],
+    },
+    backtest: {
+      donem: ["2024-12-10", "2026-12-09"], gun_sayisi: 502,
+      satirlar: [
+        { model: "Referans (yarın = bugün)", mae: 4.37, mape: 1.47, yon_dogrulugu: null,
+          aralik_isabeti: 78.7, mae_farki: 0, sonuc: "Kıyas çizgisi" },
+        { model: "ARIMA(1,1,1)", mae: 4.38, mape: 1.47, yon_dogrulugu: 51, aralik_isabeti: 84.7,
+          mae_farki: 0.02, sonuc: "Referansı geçemedi" },
+      ],
+    },
+    sinyal: {
+      kisa_puan: 42, kisa_gorunum: "Olumlu görünüm", uzun_puan: -60, uzun_gorunum: "Olumsuz görünüm",
+      aralik_5g: [290, 310],
+      gerekceler: [
+        { vade: "kisa", katki: 25, metin: "MACD son 3 günde sinyal çizgisini yukarı kesti." },
+        { vade: "kisa", katki: 0, metin: "RSI 46: nötr bölgede." },
+        { vade: "uzun", katki: -25, metin: "50 günlük ortalama 200 günlüğün altında (düşüş eğilimi)." },
+      ],
+    },
+    mum: { formasyonlar: ["Çekiç"], not: "Mum formasyonları ... puana katılmaz." },
+    uyari: "Bu bir yatırım tavsiyesi değildir.",
+  };
+}
+
+async function kur(veri = ornek(), ekstra = {}) {
+  const kok = document.createElement("section");
+  const tahminGetir = vi.fn(async () => veri);
+  const ekran = await tahminEkraniKur(kok, {
+    listeGetir: async () => ["ASELS", "THYAO"], tahminGetir, depo: bellekDepo(), sembol: "THYAO", ...ekstra,
+  });
+  return { kok, ekran, tahminGetir };
+}
+
+const metin = (kok, alan) => kok.querySelector(`[data-alan="${alan}"]`)?.textContent ?? "";
+
+describe("Tahmin ekranı", () => {
+  it("yön olasılığını yazar", async () => {
+    const { kok } = await kur();
+    expect(metin(kok, "yon")).toContain("%58 yükseliş olasılığı");
+  });
+
+  it("yüzde doğrulanmadıysa yüzdeyi göstermez, nedenini yazar", async () => {
+    const { kok } = await kur(ornek({ yuzdeGuvenilir: false }));
+    expect(metin(kok, "yon")).not.toContain("%58");
+    expect(metin(kok, "yon")).toContain("Yön: yükseliş");
+    expect(metin(kok, "yon-guven")).toContain("Yüzde gösterilmiyor");
+  });
+
+  it("model geçmişte anlamlı değilse olasılığa güvenilmemesini açıkça yazar", async () => {
+    const { kok } = await kur(ornek({ anlamli: false }));
+    expect(metin(kok, "yon-guven")).toContain("güvenme");
+    expect(metin(kok, "yon-guven")).toContain("GEÇEMEDİ");
+    expect(kok.querySelector('[data-alan="yon"]').dataset.guven).toBe("dusuk");
+  });
+
+  it("hiçbir model referansı geçemediyse en iyi modelin referans olduğunu söyler", async () => {
+    const { kok } = await kur();
+    expect(metin(kok, "model")).toContain("Referans (yarın = bugün)");
+    expect(metin(kok, "model-not")).toContain("geçemedi");
+  });
+
+  it("bant grafiği ve seçilen günün aralığı; gün seçimi değiştirir", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector('[data-alan="grafik"] svg')).not.toBeNull();
+    expect(metin(kok, "aralik")).toMatch(/10 iş günü sonra/); // varsayılan 10
+    kok.querySelector('[data-gun="20"]').click();
+    expect(metin(kok, "aralik")).toMatch(/20 iş günü sonra/);
+    expect(metin(kok, "aralik")).toContain("260,00");
+    expect(metin(kok, "aralik")).toContain("340,00");
+    expect(kok.querySelector('[data-gun="20"]').getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("backtest tablosu her model için bir satır", async () => {
+    const { kok } = await kur();
+    const satirlar = kok.querySelectorAll('[data-alan="backtest"] tbody tr');
+    expect(satirlar).toHaveLength(2);
+    expect(satirlar[1].textContent).toContain("Referansı geçemedi");
+    expect(metin(kok, "backtest-donem")).toContain("502");
+  });
+
+  it("kısa ve uzun vade görünümü ile gerekçeler", async () => {
+    const { kok } = await kur();
+    expect(metin(kok, "kisa")).toContain("Olumlu görünüm");
+    expect(metin(kok, "kisa")).toContain("+42");
+    expect(metin(kok, "uzun")).toContain("Olumsuz görünüm");
+    expect(kok.querySelectorAll('[data-alan="kisa-gerekceler"] li')).toHaveLength(2);
+    expect(metin(kok, "kisa-gerekceler")).toContain("MACD");
+  });
+
+  it("mum formasyonunu bilgi olarak gösterir", async () => {
+    const { kok } = await kur();
+    expect(metin(kok, "mum")).toContain("Çekiç");
+    expect(metin(kok, "mum")).toContain("puana katılmaz");
+  });
+
+  it("sayfanın en altında yatırım tavsiyesi uyarısı", async () => {
+    const { kok } = await kur();
+    const son = kok.querySelector("main").lastElementChild;
+    expect(son.textContent).toContain("Bu bir yatırım tavsiyesi değildir");
+  });
+
+  it("hiçbir yerde AL / SAT dili yok", async () => {
+    const { kok } = await kur();
+    expect(kok.textContent).not.toMatch(/\b(AL|SAT)\b/);
+  });
+
+  it("veri yoksa açıklayıcı mesaj", async () => {
+    const { kok } = await kur(null, {
+      tahminGetir: async (s) => { throw new VeriYokHatasi(s); },
+    });
+    expect(metin(kok, "mesaj")).toContain("tahmin verisi yok");
+  });
+
+  it("hisse seçici listedeki hisseleri sunar ve seçince yükler", async () => {
+    const { kok, tahminGetir } = await kur();
+    const secici = kok.querySelector("select");
+    expect([...secici.options].map((o) => o.value)).toEqual(["ASELS", "THYAO"]);
+    secici.value = "ASELS";
+    secici.dispatchEvent(new Event("change"));
+    await Promise.resolve(); await Promise.resolve();
+    expect(tahminGetir).toHaveBeenLastCalledWith("ASELS");
+  });
+});
+
+describe("Tahmin ekranı: ertesi gün kartı", () => {
+  const ertesi = (anlamli = false) => ({
+    tarih: "2026-12-10", alt_yuzde: -2.13, ust_yuzde: 2.31, alt: 293.61, ust: 306.93,
+    isabet: 78.6, gun_sayisi: 500,
+    yon: { ufuk: 1, olasilik: 0.54, anlamli, dogruluk: 51.2, p_degeri: 0.4,
+           hep_cogunluk_dogrulugu: 51.0, hukum: "%50'yi anlamlı şekilde GEÇEMEDİ (p = 0,40)." },
+  });
+
+  it("yüzde aralığını, TL karşılığını ve geçmiş isabetini gösterir", async () => {
+    const { kok } = await kur({ ...ornek(), ertesi_gun: ertesi() });
+    const m = metin(kok, "ertesi");
+    expect(m).toContain("-%2,1");
+    expect(m).toContain("+%2,3");
+    expect(m).toContain("293,61");
+    expect(m).toContain("%79");
+    expect(m).toContain("500");
+  });
+
+  it("anlamsız 1 günlük yön olasılığını soluk ve uyarıyla gösterir", async () => {
+    const { kok } = await kur({ ...ornek(), ertesi_gun: ertesi(false) });
+    const kart = kok.querySelector('[data-alan="ertesi"]');
+    expect(kart.dataset.guven).toBe("dusuk");
+    expect(kart.textContent).toContain("Yön: yükseliş (1 iş günü sonra)");
+    expect(kart.textContent).not.toContain("%54");
+    expect(kart.textContent).toContain("Bu olasılığa güvenme");
+  });
+
+  it("ertesi gün verisi yoksa kart gizlenir", async () => {
+    const { kok } = await kur(ornek());
+    expect(kok.querySelector('[data-alan="ertesi"]').hidden).toBe(true);
+  });
+
+  it("AL/SAT dili kullanmaz", async () => {
+    const { kok } = await kur({ ...ornek(), ertesi_gun: ertesi() });
+    expect(metin(kok, "ertesi")).not.toMatch(/\b(AL|SAT)\b/);
+  });
+});
+
+
+describe("Tahmin ekranı: doğrulanmamış sayılar işaretlenir (denetim #3–#5)", () => {
+  const bantli = (guvenilir, neden = "") => ({
+    ...ornek(),
+    bant: ornek().bant.map((b) => ({ ...b, isabet: guvenilir ? 79.5 : 70.0, ornek: 100, guvenilir, neden })),
+  });
+
+  it("bant geçmişte tuttuysa isabeti yazar", async () => {
+    const { kok } = await kur(bantli(true));
+    expect(metin(kok, "aralik-guven")).toContain("100 örnekte %80 tuttu");
+    expect(kok.querySelector('[data-alan="bant-kart"]').dataset.guven).toBe("yuksek");
+  });
+
+  it("bant tutmadıysa güvenme der ve nedenini yazar", async () => {
+    const { kok } = await kur(bantli(false, "aralık olması gerekenden dar"));
+    expect(metin(kok, "aralik-guven")).toContain("Bu aralığa güvenme");
+    expect(metin(kok, "aralik-guven")).toContain("olması gerekenden dar");
+    expect(kok.querySelector('[data-alan="bant-kart"]').dataset.guven).toBe("dusuk");
+  });
+
+  it("eski dosyada doğrulama yoksa doğrulanmadı der", async () => {
+    const { kok } = await kur(ornek());
+    expect(metin(kok, "aralik-guven")).toContain("doğrulanmadı");
+  });
+
+  it("ertesi gün aralığı tutmadıysa güvenme der", async () => {
+    const e = { tarih: "2026-12-10", alt_yuzde: -2, ust_yuzde: 2, alt: 294, ust: 306,
+      isabet: 75, gun_sayisi: 500, guvenilir: false, neden: "aralık olması gerekenden dar" };
+    const { kok } = await kur({ ...ornek(), ertesi_gun: e });
+    expect(metin(kok, "ertesi-isabet")).toContain("Bu aralığa güvenme");
+  });
+
+  const dogrulamali = (guvenilir) => {
+    const v = ornek();
+    v.sinyal.kisa_dogrulama = {
+      ufuk: 10, toplam_ornek: 110,
+      "Olumlu görünüm": { ornek: 30, isabet: 53.3, taban: 52.0, guvenilir, p_degeri: 0.5 },
+      "Olumsuz görünüm": { ornek: 25, isabet: 50.0, taban: 48.0, guvenilir: false, p_degeri: 0.5 },
+    };
+    v.sinyal.uzun_dogrulama = { guvenilir: false, neden: "Uzun vade geçmişte test edilmedi." };
+    return v;
+  };
+
+  it("kısa vade görünümünün geçmiş başarısını yazar, tutmadıysa güvenme der", async () => {
+    const { kok } = await kur(dogrulamali(false));
+    const m = metin(kok, "kisa-dogrulama");
+    expect(m).toContain("30 kez");
+    expect(m).toContain("%53");
+    expect(m).toContain("%52");
+    expect(m).toContain("güvenme");
+    expect(kok.querySelector('[data-alan="kisa"]').dataset.guven).toBe("dusuk");
+  });
+
+  it("kısa vade görünümü geçmişte tuttuysa güvenilir yazar", async () => {
+    const { kok } = await kur(dogrulamali(true));
+    expect(metin(kok, "kisa-dogrulama")).not.toContain("güvenme");
+    expect(kok.querySelector('[data-alan="kisa"]').dataset.guven).toBe("yuksek");
+  });
+
+  it("uzun vade test edilmediğini söyler", async () => {
+    const { kok } = await kur(dogrulamali(false));
+    expect(metin(kok, "uzun-dogrulama")).toContain("test edilmedi");
+    expect(kok.querySelector('[data-alan="uzun"]').dataset.guven).toBe("dusuk");
+  });
+
+  it("çoklu test düzeltmesini açıklar", async () => {
+    const v = { ...ornek(), coklu_test: { test_sayisi: 20, esik: 0.0025, not: "20 anlamlılık testi yapıldı" } };
+    const { kok } = await kur(v);
+    expect(metin(kok, "coklu-test")).toContain("20 anlamlılık testi");
+  });
+});
+
+describe("Tahmin ekranı: eski biçimli dosya (denetim #28)", () => {
+  it("alan eksikse İngilizce hata yerine Türkçe açıklama", async () => {
+    const { kok } = await kur({ sembol: "THYAO", tarih: "2026-12-09" });
+    expect(metin(kok, "mesaj")).toContain("eski ya da eksik");
+  });
+
+  it("seçilen gün bantta yoksa bunu söyler", async () => {
+    const v = ornek();
+    v.bant = v.bant.slice(0, 5);
+    const { kok } = await kur(v);
+    expect(metin(kok, "aralik")).toContain("10 gün için aralık yok");
+  });
+});

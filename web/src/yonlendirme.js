@@ -1,0 +1,14 @@
+// Adres çubuğundaki # kısmına göre hangi ekranın açılacağı.
+import { sembolTemizle } from "./hesap.js";
+
+export function rotaCoz(hash) {
+  const parcalar = (hash ?? "").replace(/^#\/?/, "").split("/");
+  if (parcalar[0] === "hisse") return { ekran: "hisse", sembol: sembolTemizle(parcalar[1] ?? "") };
+  if (parcalar[0] === "tahmin") return { ekran: "tahmin", sembol: sembolTemizle(parcalar[1] ?? "") };
+  if (parcalar[0] === "izleme") return { ekran: "izleme" };
+  if (parcalar[0] === "alarmlar") return { ekran: "alarmlar" };
+  return { ekran: "portfoy" };
+}
+
+export const hisseAdresi = (sembol) => `#/hisse/${sembol}`;
+export const tahminAdresi = (sembol) => `#/tahmin/${sembol}`;

@@ -1,0 +1,78 @@
+// Yayınlanan JSON dosyalarını okur.
+import { VERI_KOKU } from "./ayarlar.js";
+
+export class VeriYokHatasi extends Error {
+  constructor(sembol) {
+    super(`${sembol} için veri yok.`);
+    this.sembol = sembol;
+  }
+}
+
+export class BaglantiHatasi extends Error {}
+
+export class OzetOkunamadiHatasi extends Error {
+  constructor() {
+    super("Fiyat özeti (ozet.json) bulunamadı ya da bozuk; fiyatlar gösterilemiyor.");
+  }
+}
+
+// Service worker ağ yokken son kaydedilen veriyi "x-bk-onbellek: 1" başlığıyla verir.
+let cevrimdisi = false;
+export const cevrimdisiMi = () => cevrimdisi;
+function cevrimdisiAyarla(deger) {
+  if (deger === cevrimdisi) return;
+  cevrimdisi = deger;
+  globalThis.dispatchEvent?.(new CustomEvent("bk-cevrimdisi", { detail: deger }));
+}
+
+async function jsonGetir(yol) {
+  let cevap;
+  try {
+    cevap = await fetch(`${VERI_KOKU}/${yol}`, { cache: "no-cache" });
+  } catch {
+    throw new BaglantiHatasi("Veri alınamadı. İnternet bağlantını kontrol et.");
+  }
+  cevrimdisiAyarla(cevap.headers?.get?.("x-bk-onbellek") === "1");
+  if (cevap.status === 404) return null;
+  if (!cevap.ok) throw new BaglantiHatasi(`Veri alınamadı (hata ${cevap.status}).`);
+  try {
+    return await cevap.json();
+  } catch {
+    return null; // Vite geliştirme sunucusu olmayan dosyada index.html döndürür
+  }
+}
+
+export async function listeGetir() {
+  return (await jsonGetir("liste.json")) ?? [];
+}
+
+export async function hisseGetir(sembol) {
+  const veri = await jsonGetir(`hisse/${sembol}.json`);
+  if (!veri) throw new VeriYokHatasi(sembol);
+  return veri;
+}
+
+/** Her hissenin son özeti: { THYAO: {tarih, fiyat, degisim_yuzde, rsi, rsi_sinyal}, ... }
+ *  Dosya yoksa ya da bozuksa hata: boş özet "fiyat 0" gibi yanlış okunmasın. */
+export async function ozetGetir() {
+  const ozet = await jsonGetir("ozet.json");
+  if (!ozet || typeof ozet !== "object") throw new OzetOkunamadiHatasi();
+  return ozet;
+}
+
+/** Tahmin sayfası verisi: tahmin/<SEMBOL>.json (python -m src.tahmin_aktar üretir). */
+export async function tahminGetir(sembol) {
+  const veri = await jsonGetir(`tahmin/${sembol}.json`);
+  if (!veri) throw new VeriYokHatasi(sembol);
+  return veri;
+}
+
+/** KAP bildirim duygusu: haber/<SEMBOL>.json (python -m src.haber_aktar üretir). Yoksa null. */
+export async function haberGetir(sembol) {
+  return await jsonGetir(`haber/${sembol}.json`);
+}
+
+/** Son toplayıcı çalışması: meta.json ({zaman, tur, adimlar}). Yoksa null. */
+export async function metaGetir() {
+  return await jsonGetir("meta.json");
+}

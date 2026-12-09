@@ -1,0 +1,57 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Proje
+
+Borsa takip, teknik analiz ve fiyat tahmini uygulaması. Odak piyasa BIST; sonuçlar kısa vadeli ve uzun vadeli olarak iki ayrı başlıkta sunulur. Kullanıcıyla iletişim ve arayüz metinleri Türkçe.
+
+## Teknoloji
+
+- Python 3.11+
+- Arayüz: iPhone için web uygulaması (PWA) – `web/` altında Vite + saf JavaScript, test Vitest. Yayın Cloudflare Pages (ücretsiz).
+- Toplayıcı: Python, GitHub Actions'ta günde 4 kez çalışır, sonuçları JSON olarak yayınlar. Ücretli hizmet kullanılmaz.
+- Veritabanı: SQLite (dosya `data/` altında, standart `sqlite3` modülü)
+- Veri kaynağı: yfinance. BIST hisseleri `.IS` sonekiyle yazılır (ör. `THYAO.IS`, `ASELS.IS`). Sembolü kullanıcıdan alırken soneki eksikse ekle.
+- Test: pytest
+
+## Klasör yapısı
+
+- `src/` uygulama kodu
+- `tests/` pytest testleri
+- `data/` SQLite veritabanı ve yerel veri (git'e girmez)
+- `web/` PWA arayüzü, `web/tests/` Vitest testleri
+- Tasarım: `docs/tasarim.md`, plan: `PLAN.md`
+
+## Komutlar
+
+```bash
+# Sanal ortam (her zaman venv içinde çalış)
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+# Testler
+pytest                             # tümü
+pytest tests/test_dosya.py         # tek dosya
+pytest tests/test_dosya.py::test_adi   # tek test
+pytest -k "anahtar_kelime"         # isimle filtre
+
+# Toplayıcıyı elle çalıştır
+python -m src.toplayici --tur kapanis
+
+# Hisse ekranı için JSON üret (internet gerekir) → web/public/veri/
+python -m src.disa_aktar THYAO ASELS GARAN
+python -m src.disa_aktar           # semboller izlenecekler.txt'den
+
+# Web arayüzü
+cd web && npm ci && npm run dev    # npm test ile Vitest
+```
+
+## Çalışma kuralları
+
+- **Önce test:** Her yeni özellikte önce `tests/` altına başarısız olan testi yaz, sonra kodu yaz ve testi geçir.
+- **Bağımlılıklar:** Yeni paket eklendiğinde `requirements.txt` dosyasını güncelle. Global kurulum yapma, venv kullan.
+- **Gizli bilgiler:** API anahtarları yalnızca `.env` dosyasında (yerelde) ve GitHub Actions gizli değişkenlerinde durur. Python kodu şu an hiçbir anahtar okumuyor; `python-dotenv` gerekince eklenir. `.env` git'e girmez; gerekirse anahtar adlarını (değersiz) `.env.example` içinde belgele.
+- **Testlerde ağ yok:** yfinance çağrılarını testlerde mock'la; testler internet bağlantısına bağlı olmamalı.
+- **PLAN.md:** Her aşama bitince `PLAN.md` içindeki ilgili maddeyi `- [x]` olarak işaretle.

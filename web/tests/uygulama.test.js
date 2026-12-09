@@ -1,0 +1,151 @@
+import { describe, expect, it, vi } from "vitest";
+import { CEVRIMDISI_METNI, tarayiciDeposu, uygulamaKur } from "../src/uygulama.js";
+
+function sahteKurucular() {
+  const k = {};
+  for (const e of ["portfoy", "izleme", "alarmlar", "hisse", "tahmin"]) {
+    const ekran = { yenile: vi.fn(), ac: vi.fn(), ciz: vi.fn() };
+    k[e] = vi.fn(async (kok) => { kok.textContent = `${e} ekranı`; return ekran; });
+    k[e].ekran = ekran;
+  }
+  return k;
+}
+
+function kur(hash = "", ek = {}) {
+  document.body.innerHTML = '<div id="u"></div>';
+  const kok = document.getElementById("u");
+  const konum = { hash };
+  const pencere = new EventTarget();
+  const kurucular = sahteKurucular();
+  const v = { ozetGetir: vi.fn(async () => ({})), listeGetir: vi.fn(async () => []),
+    hisseGetir: vi.fn(), haberGetir: vi.fn(), tahminGetir: vi.fn(),
+    metaGetir: vi.fn(async () => ({ zaman: "2026-12-09T12:16:00+03:00" })) };
+  const u = uygulamaKur(kok, {
+    depo: { oku: () => null, yaz: () => {} }, kurucular, v, konum, pencere,
+    portfoyDeposuOlustur: () => ({}), simdi: () => new Date("2026-12-09T13:00:00+03:00"), ...ek,
+  });
+  return { kok, konum, pencere, kurucular, u, v };
+}
+
+const gorunen = (kok) => [...kok.querySelectorAll("section[id$=-ekrani]")].filter((s) => !s.hidden).map((s) => s.id);
+
+describe("uygulama iskeleti (denetim #23)", () => {
+  it("boş adreste portföyü kurar ve sekmesini işaretler", async () => {
+    const { kok, kurucular, u } = kur("");
+    await u.goster();
+    expect(gorunen(kok)).toEqual(["portfoy-ekrani"]);
+    expect(kurucular.portfoy).toHaveBeenCalledTimes(1);
+    expect(kok.querySelector('[data-sekme="portfoy"]').getAttribute("aria-current")).toBe("page");
+  });
+
+  it("ekrana ikinci gelişte yeniden kurmaz, yeniler", async () => {
+    const { konum, kurucular, u } = kur("#/izleme");
+    await u.goster();
+    konum.hash = "#/portfoy";
+    await u.goster();
+    konum.hash = "#/izleme";
+    await u.goster();
+    expect(kurucular.izleme).toHaveBeenCalledTimes(1);
+    expect(kurucular.izleme.ekran.yenile).toHaveBeenCalledTimes(1);
+  });
+
+  it("art arda iki rota değişiminde ekran iki kez kurulmaz", async () => {
+    const { kurucular, u } = kur("#/tahmin/THYAO");
+    await Promise.all([u.goster(), u.goster()]);
+    expect(kurucular.tahmin).toHaveBeenCalledTimes(1);
+  });
+
+  it("hisse ekranında sembol değişince o hisseyi açar", async () => {
+    const { konum, kurucular, u } = kur("#/hisse/THYAO");
+    await u.goster();
+    konum.hash = "#/hisse/ASELS";
+    await u.goster();
+    expect(kurucular.hisse.ekran.ac).toHaveBeenCalledWith("ASELS");
+  });
+
+  it("ekran kurulamazsa hata mesajı gösterir, sonra yeniden dener", async () => {
+    const { kok, kurucular, u } = kur("#/izleme");
+    kurucular.izleme.mockRejectedValueOnce(new Error("bozuk"));
+    await u.goster();
+    expect(kok.querySelector('[data-alan="uygulama-hatasi"]').textContent).toContain("bozuk");
+    await u.goster();
+    expect(kurucular.izleme).toHaveBeenCalledTimes(2);
+    expect(kok.querySelector('[data-alan="uygulama-hatasi"]').hidden).toBe(true);
+  });
+
+  it("çevrimdışı olayında uyarı gösterir, çevrimiçinde gizler (#16)", () => {
+    const { kok, pencere } = kur();
+    const alan = kok.querySelector('[data-alan="cevrimdisi"]');
+    expect(alan.hidden).toBe(true);
+    pencere.dispatchEvent(new CustomEvent("bk-cevrimdisi", { detail: true }));
+    expect(alan.hidden).toBe(false);
+    expect(alan.textContent).toBe(CEVRIMDISI_METNI);
+    pencere.dispatchEvent(new CustomEvent("bk-cevrimdisi", { detail: false }));
+    expect(alan.hidden).toBe(true);
+  });
+
+  it("hashchange olayında ekran değişir", async () => {
+    const { kok, konum, pencere } = kur("");
+    konum.hash = "#/alarmlar";
+    pencere.dispatchEvent(new Event("hashchange"));
+    await vi.waitFor(() => expect(gorunen(kok)).toEqual(["alarmlar-ekrani"]));
+  });
+});
+
+describe("tarayıcı deposu", () => {
+  it("bk. önekiyle yazar ve okur; depolama hata verirse sessiz kalır", () => {
+    const m = new Map();
+    const d = tarayiciDeposu({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) });
+    d.yaz("a", "1");
+    expect(m.get("bk.a")).toBe("1");
+    expect(d.oku("a")).toBe("1");
+    const bozuk = tarayiciDeposu({ getItem: () => { throw new Error("x"); }, setItem: () => { throw new Error("x"); } });
+    expect(bozuk.oku("a")).toBeNull();
+    expect(() => bozuk.yaz("a", "1")).not.toThrow();
+  });
+});
+
+describe("PWA dosyaları (denetim #16)", () => {
+  it("manifest, ikonlar ve service worker yayın klasöründe, index.html bağlıyor", async () => {
+    const { readFileSync, existsSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const yol = (p) => resolve(process.cwd(), p);
+    const html = readFileSync(yol("index.html"), "utf8");
+    expect(html).toContain('rel="manifest"');
+    expect(html).toContain('rel="apple-touch-icon"');
+    const manifest = JSON.parse(readFileSync(yol("public/manifest.webmanifest"), "utf8"));
+    expect(manifest.display).toBe("standalone");
+    for (const i of manifest.icons) expect(existsSync(yol(`public/${i.src}`))).toBe(true);
+    expect(existsSync(yol("public/apple-touch-icon.png"))).toBe(true);
+    expect(readFileSync(yol("public/sw.js"), "utf8")).toContain("x-bk-onbellek");
+  });
+});
+
+describe("eski veri uyarısı (denetim 2 #4)", () => {
+  const uyari = (kok) => kok.querySelector('[data-alan="eski-veri"]');
+
+  it("veri güncelse uyarı gizli", async () => {
+    const { kok, u } = kur("#/izleme");
+    await u.goster();
+    expect(uyari(kok).hidden).toBe(true);
+  });
+
+  it("güncelleme durduysa her ekranda üstte uyarı görünür", async () => {
+    const { kok, konum, u, v } = kur("#/tahmin/THYAO");
+    v.metaGetir.mockResolvedValue({ zaman: "2026-12-04T18:47:00+03:00" });
+    await u.goster();
+    expect(uyari(kok).hidden).toBe(false);
+    expect(uyari(kok).textContent).toContain("eski");
+    konum.hash = "#/alarmlar";
+    await u.goster();
+    expect(uyari(kok).hidden).toBe(false);
+  });
+
+  it("güncelleme bilgisi alınamazsa ekran yine açılır, uyarı bilinmediğini söyler", async () => {
+    const { kok, kurucular, u, v } = kur("#/portfoy");
+    v.metaGetir.mockRejectedValue(new Error("ağ yok"));
+    await u.goster();
+    expect(kurucular.portfoy).toHaveBeenCalledTimes(1);
+    expect(uyari(kok).textContent).toContain("bilinmiyor");
+  });
+});

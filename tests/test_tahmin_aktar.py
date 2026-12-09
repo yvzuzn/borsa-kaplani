@@ -1,0 +1,256 @@
+"""Tahmin sayfası JSON üretimi (src/tahmin_aktar.py). Ağ yok."""
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from src import tahmin_aktar as ta
+
+
+def ohlcv(n=600, tohum=11):
+    rng = np.random.default_rng(tohum)
+    k = 100 * np.exp(np.cumsum(rng.normal(0, 0.02, n)))
+    a = k * np.exp(rng.normal(0, 0.005, n))
+    return pd.DataFrame({
+        "acilis": a, "en_yuksek": np.maximum(a, k) * 1.01, "en_dusuk": np.minimum(a, k) * 0.99,
+        "kapanis": k, "hacim": rng.integers(1e5, 1e6, n).astype(float),
+    }, index=pd.Index(pd.bdate_range("2024-07-01", periods=n).date, name="tarih"))
+
+
+@pytest.fixture(scope="module")
+def veri():
+    return ta.tahmin_verisi(ohlcv(), "thyao.is")
+
+
+# --- Referans bant ----------------------------------------------------------------
+
+def test_referans_bandi_gecmis_degisimlerin_yuzdeliklerinden():
+    # Her gün tam %1 artan seride h gün sonrası değişim hep 1.01^h − 1 → bant tek çizgi.
+    k = 100 * 1.01 ** np.arange(300)
+    df = pd.DataFrame({"kapanis": k}, index=pd.bdate_range("2025-01-01", periods=300))
+    bant = ta.referans_bandi(df, ufuk=3)
+    son = k[-1]
+    assert [b["orta"] for b in bant] == pytest.approx([son] * 3)
+    assert [b["alt"] for b in bant] == pytest.approx([son * 1.01 ** h for h in (1, 2, 3)])
+    assert [b["ust"] for b in bant] == pytest.approx([son * 1.01 ** h for h in (1, 2, 3)])
+
+
+def test_bant_tarihleri_sonraki_is_gunleri():
+    df = pd.DataFrame({"kapanis": np.linspace(100, 110, 300)},
+                      index=pd.bdate_range("2025-01-01", periods=300))
+    bant = ta.referans_bandi(df, ufuk=3)
+    son = df.index[-1]
+    beklenen = [(son + pd.offsets.BDay(h)).date().isoformat() for h in (1, 2, 3)]
+    assert [b["tarih"] for b in bant] == beklenen
+    assert [b["gun"] for b in bant] == [1, 2, 3]
+
+
+# --- Bütün dosya ------------------------------------------------------------------
+
+def test_dosya_alanlari(veri):
+    assert veri["sembol"] == "THYAO"
+    for alan in ("tarih", "son_kapanis", "model", "bant", "gecmis", "yon", "backtest",
+                 "sinyal", "mum", "uyari"):
+        assert alan in veri
+    assert veri["uyari"] == "Bu bir yatırım tavsiyesi değildir."
+
+
+def test_bant_20_gun_ve_genisleyen(veri):
+    bant = veri["bant"]
+    assert len(bant) == 20
+    assert all(b["alt"] <= b["orta"] <= b["ust"] for b in bant)
+    assert (bant[-1]["ust"] - bant[-1]["alt"]) > (bant[0]["ust"] - bant[0]["alt"])
+
+
+def test_en_iyi_model_referansi_gecemediyse_referans_ve_durust_not(veri):
+    m = veri["model"]
+    assert m["ad"] in ("Referans (yarın = bugün)", "ARIMA(1,1,1)")
+    if m["ad"].startswith("Referans"):
+        assert m["referansi_gecen_var"] is False
+        assert "geçemedi" in m["not"]
+
+
+def test_backtest_tablosu_satirlari(veri):
+    bt = veri["backtest"]
+    adlar = [s["model"] for s in bt["satirlar"]]
+    assert adlar[0].startswith("Referans") and "ARIMA(1,1,1)" in adlar
+    for s in bt["satirlar"]:
+        assert set(s) >= {"model", "mae", "mape", "yon_dogrulugu", "aralik_isabeti", "sonuc"}
+    assert bt["gun_sayisi"] > 100
+
+
+def test_yon_olasiligi_ve_guvenilirlik(veri):
+    y = veri["yon"]
+    assert 0 <= y["olasilik"] <= 1
+    assert y["ufuk"] == 5
+    assert isinstance(y["anlamli"], bool)
+    assert y["hukum"]
+    assert set(y) >= {"dogruluk", "p_degeri", "hep_cogunluk_dogrulugu"}
+    # Denetim 2 #3: yüzdenin kendisi de doğrulanır.
+    assert isinstance(y["olasilik_guvenilir"], bool)
+    assert y["olasilik_hukmu"]
+
+
+def test_sinyal_ve_gerekceler(veri):
+    s = veri["sinyal"]
+    assert s["kisa_gorunum"] in ("Olumlu görünüm", "Nötr", "Olumsuz görünüm")
+    assert {g["vade"] for g in s["gerekceler"]} == {"kisa", "uzun"}
+
+
+def test_mum_bilgisi_puana_katilmadigini_soyler(veri):
+    m = veri["mum"]
+    assert "formasyonlar" in m and isinstance(m["formasyonlar"], list)
+    assert "puana katılmaz" in m["not"]
+
+
+def test_gecmis_son_60_kapanis(veri):
+    assert len(veri["gecmis"]) == 60
+    assert veri["gecmis"][-1]["kapanis"] == pytest.approx(veri["son_kapanis"])
+
+
+def test_json_gecerli_nan_yok(veri):
+    metin = json.dumps(veri, ensure_ascii=False, allow_nan=False)
+    assert "NaN" not in metin
+
+
+def test_main_dosya_yazar_ve_hatali_hisseyi_atlar(tmp_path):
+    df = ohlcv(400)
+
+    def getirici(sembol):
+        if sembol == "BOZUK.IS":
+            from src.veri import BosVeriHatasi
+            raise BosVeriHatasi("yok")
+        return df
+
+    kod = ta.main(["THYAO", "BOZUK", "--klasor", str(tmp_path)], getirici=getirici)
+    assert kod == 1
+    yol = tmp_path / "tahmin" / "THYAO.json"
+    assert yol.exists()
+    assert json.loads(yol.read_text(encoding="utf-8"))["sembol"] == "THYAO"
+    assert not (tmp_path / "tahmin" / "BOZUK.json").exists()
+
+
+# --- Ertesi gün -------------------------------------------------------------------
+
+def test_ertesi_gun_araligi_isabeti_ve_1_gunluk_yon(veri):
+    e = veri["ertesi_gun"]
+    assert e["alt_yuzde"] < 0 < e["ust_yuzde"]
+    assert e["alt"] < veri["son_kapanis"] < e["ust"]
+    assert 0 <= e["isabet"] <= 100 and e["gun_sayisi"] > 0
+    y = e["yon"]
+    assert y["ufuk"] == 1
+    assert 0 <= y["olasilik"] <= 1
+    assert isinstance(y["olasilik_guvenilir"], bool)
+    assert isinstance(y["anlamli"], bool)
+    assert "GEÇEMEDİ" in y["hukum"] or "GEÇTİ" in y["hukum"] or "İŞE YARAMIYOR" in y["hukum"]
+
+
+# --- Denetim #4: gösterilen her aralık/görünüm doğrulanmış ya da işaretli -------------
+
+def test_bant_her_gun_icin_gecmis_isabeti_ve_guvenilirlik_tasir(veri):
+    for b in veri["bant"]:
+        assert set(b) >= {"isabet", "ornek", "guvenilir", "neden"}
+        assert isinstance(b["guvenilir"], bool)
+        if not b["guvenilir"]:
+            assert b["neden"]
+
+
+def test_ertesi_gun_araligi_kapsama_hukmu_tasir(veri):
+    e = veri["ertesi_gun"]
+    assert isinstance(e["guvenilir"], bool)
+    assert "neden" in e
+
+
+def test_kisa_vade_gorunumu_gecmiste_dogrulanir(veri):
+    d = veri["sinyal"]["kisa_dogrulama"]
+    assert d["ufuk"] == 10
+    for g in ("Olumlu görünüm", "Olumsuz görünüm"):
+        assert set(d[g]) >= {"ornek", "isabet", "taban", "guvenilir", "p_degeri"}
+
+
+def test_uzun_vade_gorunumu_dogrulanmadi_diye_isaretli(veri):
+    u = veri["sinyal"]["uzun_dogrulama"]
+    assert u["guvenilir"] is False
+    assert "test edilmedi" in u["neden"]
+
+
+def test_dogrulanmamis_atr_araligi_disari_verilmez(veri):
+    assert "aralik_5g" not in veri["sinyal"]
+
+
+# --- Denetim #5: çoklu test düzeltmesi -------------------------------------------------
+
+def test_tek_hissede_esik_hisse_basi_test_sayisina_bolunur(veri):
+    beklenen = 0.05 / ta.HISSE_BASI_TEST
+    assert veri["coklu_test"]["esik"] == pytest.approx(beklenen)
+    assert veri["yon"]["esik"] == pytest.approx(beklenen)
+    assert veri["ertesi_gun"]["yon"]["esik"] == pytest.approx(beklenen)
+    assert veri["sinyal"]["kisa_dogrulama"]["Olumlu görünüm"]["esik"] == pytest.approx(beklenen)
+
+
+def test_main_esigi_hisse_sayisina_gore_duzeltir(tmp_path):
+    df = ohlcv(400)
+    ta.main(["THYAO", "ASELS", "GARAN", "--klasor", str(tmp_path)], getirici=lambda s: df)
+    v = json.loads((tmp_path / "tahmin" / "THYAO.json").read_text(encoding="utf-8"))
+    assert v["coklu_test"]["test_sayisi"] == 3 * ta.HISSE_BASI_TEST
+    assert v["coklu_test"]["esik"] == pytest.approx(0.05 / (3 * ta.HISSE_BASI_TEST), abs=1e-4)  # JSON 4 basamak
+
+
+# --- Denetim #12 ve #13 ----------------------------------------------------------------
+
+def test_backtest_satirlarinda_aralik_kapsama_hukmu(veri):
+    for s in veri["backtest"]["satirlar"]:
+        assert isinstance(s["aralik_guvenilir"], bool)
+
+
+def test_mum_notu_test_listesini_ve_hayatta_kalan_yanliligini_soyler(veri):
+    from src.ayarlar import MUM_TEST_HISSELERI
+    n = veri["mum"]["not"]
+    assert f"{len(MUM_TEST_HISSELERI)} " in n
+    assert "hayatta kalan" in n
+    assert "bu hisse o testte vardı" in n  # THYAO listede
+
+
+def test_listede_olmayan_hissede_mum_notu_bunu_soyler():
+    v = ta.tahmin_verisi(ohlcv(), "ZZZZ")
+    assert "bu hisse o testte yoktu" in v["mum"]["not"]
+
+
+# --- Denetim #19 -------------------------------------------------------------------------
+
+def test_main_sembol_dosyasi_yoksa_kod_2(tmp_path, capsys):
+    kod = ta.main(["--klasor", str(tmp_path), "--dosya", str(tmp_path / "yok.txt")], getirici=lambda s: None)
+    assert kod == 2
+    assert "bulunamadı" in capsys.readouterr().err
+
+
+def test_main_bir_hissede_beklenmeyen_hata_digerlerini_durdurmaz(tmp_path, capsys):
+    df = ohlcv(400)
+
+    def getirici(sembol):
+        if sembol == "ASELS.IS":
+            raise np.linalg.LinAlgError("tekil matris")
+        return df
+
+    kod = ta.main(["ASELS", "THYAO", "--klasor", str(tmp_path)], getirici=getirici)
+    assert kod == 1
+    assert (tmp_path / "tahmin" / "THYAO.json").exists()
+    assert "tekil matris" in capsys.readouterr().err
+
+
+def test_arima_referansi_gecerse_arima_bandi_ve_yalniz_1_gun_dogrulanmis(monkeypatch):
+    # Denetim #25: bu dal gerçek veride hiç çalışmamıştı.
+    gercek = ta.karsilastir
+
+    def gecmis_gibi(sonuclar, referans, esik):
+        t = gercek(sonuclar, referans=referans, esik=esik)
+        t.loc[ta.ARIMA, "Sonuç"] = "Referansı geçti"
+        return t
+
+    monkeypatch.setattr(ta, "karsilastir", gecmis_gibi)
+    v = ta.tahmin_verisi(ohlcv(), "THYAO")
+    assert v["model"]["ad"] == ta.ARIMA and v["model"]["referansi_gecen_var"] is True
+    assert len(v["bant"]) == ta.UFUK
+    assert isinstance(v["bant"][0]["guvenilir"], bool) and v["bant"][0]["ornek"] > 100
+    assert all(b["guvenilir"] is False and "test edilmedi" in b["neden"] for b in v["bant"][1:])

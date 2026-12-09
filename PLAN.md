@@ -1,0 +1,368 @@
+# Borsa Kaplanı – Uygulama Planı (Sürüm 2: iPhone web uygulaması)
+
+> **Uygulayıcı için:** Bu planı görev görev uygula (superpowers:executing-plans veya superpowers:subagent-driven-development). Her görev bittiğinde başındaki `- [ ]` işaretini `- [x]` yap (CLAUDE.md kuralı). **Yavuz "başla" diyene kadar kod yazılmaz.**
+
+**Amaç:** Borsa İstanbul hisselerini izleyen, teknik göstergelerle yorumlayan, her hisse için kısa ve uzun vadeli görünüm veren, portföy kâr/zararını gösteren ve iPhone 15'te uygulama gibi çalışan ücretsiz bir web uygulaması (PWA).
+
+**Mimari:** Python toplayıcı GitHub Actions'ta günde 4 kez çalışır. yfinance'tan veri çeker, göstergeleri ve puanları hesaplar, sonuçları JSON dosyaları olarak üretir ve web uygulamasıyla birlikte Cloudflare Pages'e yayınlar. Web uygulaması (Vite + saf JavaScript) bu JSON'ları okur. Portföy yalnızca telefonda (IndexedDB) saklanır.
+
+**Teknoloji:** Python 3.11+, pandas, yfinance, SQLite, pytest · Node 20+, Vite, Vitest + jsdom, lightweight-charts, vite-plugin-pwa · GitHub Actions, Cloudflare Pages (hepsi ücretsiz katman).
+
+**Tasarım:** [docs/tasarim.md](docs/tasarim.md) (sürüm 2) – her görevde bu belge esas alınır.
+
+**Görev boyutu:** Her görev yaklaşık 30 dakikalıktır ve TDD sırasıyla yapılır: önce başarısız test, sonra kod, sonra testlerin geçtiğinin görülmesi, sonra commit.
+
+## Genel kurallar (her görev için geçerli)
+
+- Hiçbir parça ücretli bir hizmete bağlı olamaz.
+- Klasörler: `src/` Python, `tests/` pytest, `web/` PWA, `web/tests/` Vitest, `data/` yerel veri (git'e girmez), `.github/workflows/`.
+- BIST sembolleri Python tarafında `.IS` sonekiyle tutulur (`THYAO.IS`). JSON'da ve ekranda soneksiz gösterilir (`THYAO`).
+- Testlerde ağ yok: Python'da yfinance, web'de `fetch` mock'lanır.
+- Yeni paket eklenirse `requirements.txt` veya `web/package.json` güncellenir. Python yalnızca venv içinde çalışır.
+- Ekrandaki tüm metinler Türkçedir. Sayılar Türkçe biçimde gösterilir (`1.234,56 TL`, `+%8,9`).
+- Her ekranın altında şu metin bulunur: **"Bu uygulamadaki yorum ve tahminler bilgilendirme amaçlıdır, yatırım tavsiyesi değildir."**
+- Görünüm dili: "Olumlu görünüm / Nötr / Olumsuz görünüm". "AL" veya "SAT" kullanılmaz.
+- Eşikler ve ağırlıklar Python'da yalnızca `src/ayarlar.py`, web'de yalnızca `web/src/ayarlar.js` içinde tanımlanır.
+- Portföy verisi hiçbir ağ isteğinde gönderilmez.
+
+## İnceleme odağı (testlerde kolayca kaçabilecek durumlar)
+
+1. **yfinance'ın boş veya eksik veri döndürmesi.** Beklenen: o hisse atlanır, `meta.json`'da sayılır, toplayıcı çökmez. Hepsi boşsa önceki yayın bozulmaz. → Görev 1.6, 1.8, 1.10.
+2. **200 günden kısa geçmiş.** Beklenen: SMA200 kuralları "yetersiz veri" gerekçesi üretir, puana katılmaz. → Görev 2.4, 5.2, 5.3.
+3. **Telefon çevrimdışı veya veri alınamıyor.** Beklenen: son kayıtlı veri ve "Çevrimdışı – son veri: SS:DD" gösterilir, uygulama boş ekran vermez. → Görev 3.2, 3.5.
+4. **Aynı hisseden birden fazla alım ve hatalı girişler** (adet 0/negatif, fiyat 0, listede olmayan sembol, `thyao` gibi küçük harf). Beklenen: ortalama maliyetle birleştirilir, geçersiz giriş açıklayıcı hatayla reddedilir. → Görev 4.1, 4.2.
+5. **Bedelsiz/bölünme ve listeden çıkan hisse.** Beklenen: göstergeler düzeltilmiş fiyatla hesaplanır. Bölünme olan hissede portföyde "adetini kontrol et" uyarısı gösterilir. Listeden çıkan hissede "fiyat bulunamadı" yazar, toplam bozulmaz. → Görev 1.6, 4.2, 4.3.
+
+---
+
+## Aşama 1 – Veri katmanı (Python toplayıcı)
+
+> **Not (2026-12-09):** Yavuz'un isteğiyle tek hisse için veri katmanı `src/veri.py` olarak yazıldı (38 test geçiyor): `sembol_normallestir`, `yfinance_indir` (yfinance → Türkçe OHLCV kolonları), `gunluk_veri_getir` (`data/borsa.db`'ye kayıt, aynı gün tekrar istekte internete çıkmadan okuma, eksik günleri artımlı indirme) ve `GecersizSembolHatasi` / `BaglantiHatasi` / `BosVeriHatasi`. Bu iş 1.2, 1.4, 1.5 ve 1.6'nın bir kısmını karşılar ama dosya ve fonksiyon adları plandakinden farklı olduğu için o maddeler işaretlenmedi; toplu çekme (1.6–1.8) yapılırken bu modül temel alınabilir.
+
+- [x] **1.1 Proje iskeleti ve ayarlar**
+  - Dosyalar: `src/__init__.py`, `src/ayarlar.py`, `tests/conftest.py`, `pytest.ini` (`pythonpath = .`), `requirements.txt` (streamlit çıkarılır)
+  - Yapılacak: `ayarlar.py` içinde `VERITABANI_YOLU`, `HISSE_LISTESI_YOLU`, `CIKTI_KLASORU = Path("web/public/veri")`, `GECMIS_YIL = 2`, `ESIK_OLUMLU = 30`, `ESIK_OLUMSUZ = -30`, `MIN_GUNLUK_HACIM_TL = 1_000_000`, `GUNCELLEME_TURLERI = ("acilis","ogle","ogleden_sonra","kapanis")` tanımlanır.
+  - Test: `tests/test_ayarlar.py` `ESIK_OLUMSUZ < 0 < ESIK_OLUMLU` olduğunu ve `requirements.txt` içinde `streamlit` bulunmadığını doğrular. `pytest` geçer.
+
+- [ ] **1.2 Hisse listesi ve sembol düzeltme**
+  - Dosyalar: `src/hisse_listesi.py`, `data/bist_hisseler.ornek.csv` (THYAO, ASELS, GARAN, BIMAS, EREGL), `tests/test_hisse_listesi.py`
+  - Yapılacak: `sembol_normallestir(girdi: str) -> str` ve `hisse_listesi_oku(yol: Path) -> list[tuple[str, str]]` yazılır.
+  - Test: `"thyao"`, `" THYAO "`, `"THYAO.IS"` ve `"thyao.is"` girişlerinin hepsi `"THYAO.IS"` döndürür. Boş girişte `ValueError` atılır. Örnek CSV'den 5 kayıt döner.
+
+- [ ] **1.3 Tam BIST hisse listesi**
+  - Dosyalar: `src/data_kaynak/bist_hisseler.csv` (depoda tutulur, Actions okur), `README.md`
+  - Yapılacak: Borsa İstanbul / KAP pay listesinden sembol ve şirket adı derlenir. Kaynak ve tarih README'ye yazılır.
+  - Test: 400'den fazla kayıt vardır, tekrar eden sembol yoktur ve THYAO, ASELS, GARAN, BIMAS, EREGL listededir.
+
+- [ ] **1.4 Veritabanı şeması**
+  - Dosyalar: `src/veritabani.py`, `tests/test_veritabani.py`
+  - Yapılacak: `baglan(yol) -> sqlite3.Connection` ve `sema_olustur(conn) -> None` yazılır. Tablolar: `hisseler`, `gunluk_fiyat` (PK sembol+tarih), `anlik_fiyat`, `guncelleme_kaydi`.
+  - Test: `:memory:` üzerinde iki kez çağrılınca hata vermez ve 4 tablo listelenir.
+
+- [ ] **1.5 Fiyat okuma/yazma**
+  - Dosyalar: `src/veritabani.py`, `tests/test_veritabani.py`
+  - Yapılacak: `gunluk_fiyat_yaz(conn, sembol, df) -> int` (upsert), `gunluk_fiyat_oku(conn, sembol) -> pd.DataFrame`, `son_tarih(conn, sembol) -> date | None`, `anlik_fiyat_yaz(conn, df) -> int`, `son_anlik_fiyatlar(conn) -> pd.DataFrame`, `guncelleme_kaydet(conn, tur, basarili, hatali, not_="")` yazılır.
+  - Test: 3 günlük veri yazılıp okununca aynı değerler döner. Aynı gün tekrar yazılınca satır sayısı artmaz. Boş DataFrame yazınca 0 döner. Kaydı olmayan sembolde `son_tarih` `None` döner.
+
+- [ ] **1.6 yfinance sarmalayıcı**
+  - Dosyalar: `src/veri_kaynagi.py`, `tests/test_veri_kaynagi.py`
+  - Yapılacak: `gunluk_veri_cek(semboller, baslangic) -> dict[str, pd.DataFrame]` (`auto_adjust=True`, Türkçe kolonlar, boş/NaN hisse çıkarılır), `anlik_fiyat_cek(semboller) -> pd.DataFrame`, `temel_veri_cek(sembol) -> dict` (`{"fk": float|None, "pddd": float|None}`), `son_bolunme_var_mi(sembol, gun=30) -> bool` yazılır.
+  - Test: `monkeypatch` ile sahte `yf.download`; tamamen NaN olan sembol sonuçta yoktur, kolonlar Türkçedir. `info` hata verince `temel_veri_cek` `None` değerler döner.
+
+- [ ] **1.7 Toplayıcı: geçmiş ve artımlı veri**
+  - Dosyalar: `src/toplayici.py`, `tests/test_toplayici.py`
+  - Yapılacak: `@dataclass GuncellemeSonucu(basarili, hatali, hatali_semboller)` ve `gunluk_veri_guncelle(conn, kaynak, semboller, bugun) -> GuncellemeSonucu` yazılır. Veritabanı boşsa (önbellek silinmişse) 2 yıl geriden başlanır, değilse `son_tarih + 1`'den başlanır. Semboller 50'lik gruplarla çekilir.
+  - Test: Sahte kaynakla; boş veritabanında başlangıç 2 yıl öncesidir. 120 sembol 3 çağrıya bölünür. Veri döndürmeyen sembol `hatali_semboller` içindedir.
+
+- [ ] **1.8 Toplayıcı: gün içi çalışma ve komut satırı**
+  - Dosyalar: `src/toplayici.py`, `tests/test_toplayici.py`
+  - Yapılacak: `gun_ici_guncelle(conn, kaynak, semboller) -> GuncellemeSonucu` ve `main(argv=None) -> int` (`--tur acilis|ogle|ogleden_sonra|kapanis`) yazılır. Hiç veri gelmezse "veri yok" kaydedilir ve çıkış kodu 0 olur.
+  - Test: `main(["--tur","ogle"])` sahte kaynakla 0 döner ve `anlik_fiyat`'a yazar. Tüm semboller boşken not "veri yok" olur. Geçersiz `--tur` sıfır olmayan bir kod döndürür.
+
+- [ ] **1.9 JSON dışa aktarma (puansız ilk hali)**
+  - Dosyalar: `src/disa_aktar.py`, `tests/test_disa_aktar.py`
+  - Yapılacak: `meta_yaz(klasor, sonuc: GuncellemeSonucu, tur: str, zaman: datetime) -> Path`, `ozet_yaz(klasor, conn, hisseler) -> Path` (sembol, ad, fiyat, degisim_yuzde, hacim_tl, dusuk_likidite) ve `hisse_dosyalari_yaz(klasor, conn, hisseler) -> int` (`hisse/<SEMBOL>.json`, son 252 gün) yazılır. Dosyalar önce geçici adla yazılıp sonra yeniden adlandırılır. Hiçbir hisse başarılı değilse `ozet.json` değiştirilmez.
+  - Test: `tmp_path`'e 5 hisse yazılınca `ozet.json` 5 satır, `hisse/` 5 dosya içerir. Semboller soneksizdir (`THYAO`). JSON'da NaN yerine `null` vardır. Başarı sayısı 0 iken var olan `ozet.json`'un içeriği değişmez. Zaman Türkiye saatiyle (`+03:00`) yazılır.
+
+- [ ] **1.10 GitHub Actions zamanlanmış çalıştırma ve yayın**
+  - Dosyalar: `.github/workflows/toplayici.yml`, `README.md` (gizli anahtarların kurulumu: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`)
+  - Yapılacak: Cron satırları: hafta içi `15 7 * * 1-5` (açılış), `15 9 * * 1-5` (öğle), `15 12 * * 1-5` (öğleden sonra), `30 15 * * 1-5` (kapanış); bir de `workflow_dispatch` (elle çalıştırma). Adımlar: Python kurulumu → `data/borsa.db`'yi `actions/cache` ile geri yükleme → `python -m src.toplayici --tur <tur>` → `web` derlemesi (`npm ci && npm run build`) → `wrangler pages deploy web/dist` → önbelleği kaydetme. Tür, tetikleyen cron satırından belirlenir.
+  - Test: `actionlint` hatasız geçer. GitHub'da "Run workflow" ile elle çalıştırılır, yayın adresinde `veri/meta.json` güncel zamanı gösterir. Sonuç PLAN.md'ye tarihle not edilir.
+
+## Aşama 2 – Teknik göstergeler (Python)
+
+> **Not (2026-12-09):** Yavuz'un isteğiyle göstergeler plandaki Series imzası yerine **DataFrame alıp kolon eklenmiş yeni DataFrame döndüren** fonksiyonlar olarak yazıldı (girdi değişmez, `kapanis` kolonu okunur): `sma(df, n)`→`sma{n}`, `ema(df, n)`→`ema{n}`, `rsi(df, 14)`→`rsi14` (Wilder, ilk ortalama basit ortalama; ilk 14 satır NaN), `macd(df, 12, 26, 9)`→`macd, macd_sinyal, macd_hist`, `bollinger(df, 20, 2)`→`bb_orta, bb_ust, bb_alt` (ddof=0). Ek olarak `rsi_sinyali(df)`→`rsi_sinyal` ("aşırı satım" <30, "aşırı alım" >70, "nötr", "yetersiz veri"; eşikler `src/ayarlar.py`). Veri periyottan kısaysa hata verilmez, kolonlar NaN olur. Dış gösterge kütüphanesi yok. `betikler/son_rsi_macd.py` gerçek veriyle son 5 günü yazdırır.
+
+- [x] **2.1 Hareketli ortalamalar ve RSI**
+  - Dosyalar: `src/gostergeler.py`, `tests/test_gostergeler.py`
+  - Yapılacak: `sma(seri, n) -> pd.Series` ve `rsi(kapanis, periyot=14) -> pd.Series` (Wilder: `ewm(alpha=1/periyot, adjust=False)`) yazılır.
+  - Test: `sma([1..10], 5)` son değeri 8'dir. Sürekli artan seride RSI > 95, azalanda < 5 olur. İlk 13 değer NaN'dir.
+
+- [x] **2.2 MACD ve Bollinger**
+  - Dosyalar: `src/gostergeler.py`, `tests/test_gostergeler.py`
+  - Yapılacak: `macd(kapanis, 12, 26, 9) -> DataFrame[macd, sinyal, histogram]` ve `bollinger(kapanis, 20, 2) -> DataFrame[orta, ust, alt]` yazılır.
+  - Test: Sabit seride MACD = 0 ve bant genişliği 0'dır. `histogram == macd - sinyal` ve `ust - orta == orta - alt` olur.
+
+- [ ] **2.3 ATR, hacim ortalaması, 52 haftalık zirve/dip**
+  - Dosyalar: `src/gostergeler.py`, `tests/test_gostergeler.py`
+  - Yapılacak: `atr(df, 14) -> pd.Series`, `hacim_ortalamasi(hacim, 20) -> pd.Series` ve `zirve_dip_52h(df) -> tuple[float, float]` (son 252 gün) yazılır.
+  - Test: Yüksek-düşük farkı hep 2 ve boşluksuz seride ATR 2'dir. 300 günlük seride zirve/dip yalnızca son 252 günden hesaplanır.
+
+- [ ] **2.4 Tüm göstergeleri tek tabloda toplama**
+  - Dosyalar: `src/gostergeler.py`, `tests/test_gostergeler.py`
+  - Yapılacak: `tum_gostergeler(df) -> pd.DataFrame` yazılır. Eklenen kolonlar: `sma20, sma50, sma200, rsi14, macd, macd_sinyal, macd_hist, bb_orta, bb_ust, bb_alt, atr14, hacim_ort20`.
+  - Test: 300 günde son satır NaN içermez. 100 günde `sma200` NaN olur ama hata verilmez. Girdi tablosu değişmez.
+
+## Aşama 3 – Arayüz (iPhone web uygulaması)
+
+> **Not (2026-12-09):** Yavuz Streamlit ekranı istedi, sorulunca "telefona uygun şekilde devam et" dedi; istenen özellikler PWA'da yapıldı. `src/disa_aktar.py` (`hisse_verisi_olustur`, `hisse_dosyasi_yaz`, `python -m src.disa_aktar THYAO ASELS`) mevcut `gunluk_veri_getir` ve `gostergeler` fonksiyonlarıyla `web/public/veri/hisse/<SEMBOL>.json` ve `liste.json` üretir (1.9'un bir kısmı; meta/özet dosyaları henüz yok). `web/` tek hisse ekranı: arama + öneriler, **1A/3A/1Y/5Y** (Yavuz'un isteği, 6A yerine 5Y; bu yüzden `GECMIS_YIL = 5`), özet şerit (son fiyat, günlük %, RSI + sinyal), lightweight-charts v5 ile tek grafikte üç panel: mum + SMA20/50 + Bollinger, RSI(14) 30/70 çizgili, MACD + sinyal + histogram. Koyu/açık tema telefona göre otomatik. Son hisse ve aralık `localStorage`'da. 3.4 bu ekranla büyük ölçüde karşılandı (SMA200 çizgisi ve sekme/yönlendirme yok), işaretlenmedi. Vitest: 25 test.
+
+- [x] **3.1 Web iskeleti ve biçimlendirme**
+  - Dosyalar: `web/package.json`, `web/vite.config.js`, `web/index.html`, `web/src/main.js`, `web/src/ayarlar.js`, `web/src/bicim.js`, `web/tests/bicim.test.js`
+  - Yapılacak: Vite + Vitest (jsdom) kurulur. `tlBicimle(sayi) -> string` ve `yuzdeBicimle(sayi) -> string` (`Intl.NumberFormat("tr-TR")`) yazılır. `index.html` içinde `viewport-fit=cover` ve iPhone güvenli alan boşlukları (`env(safe-area-inset-*)`) tanımlanır.
+  - Test: `tlBicimle(1234.5) === "1.234,50 TL"`, `yuzdeBicimle(8.94) === "+%8,9"`, `yuzdeBicimle(-3.21) === "-%3,2"` ve `tlBicimle(null) === "–"` olur. `npm test` geçer.
+
+- [ ] **3.2 Veri yükleyici ve çevrimdışı yedek**
+  - Dosyalar: `web/src/veri.js`, `web/tests/veri.test.js`
+  - Yapılacak: `metaGetir()`, `ozetGetir()` ve `hisseGetir(sembol)` yazılır. Hepsi `Promise<{veri, cevrimdisi: boolean}>` döndürür. Başarılı cevap `localStorage`'a kopyalanır. Ağ hatasında son kopya `cevrimdisi: true` ile döner. Kopya da yoksa anlaşılır bir hata fırlatılır.
+  - Test: `fetch` mock'lanır. Başarılı çağrıdan sonra ağ hatası verilince aynı veri `cevrimdisi: true` ile döner. Hiç kopya yokken hata mesajında "Veri alınamadı" geçer.
+
+- [ ] **3.3 Ekran çatısı: sekmeler, başlık, uyarı, Yenile**
+  - Dosyalar: `web/src/ekranlar/cati.js`, `web/src/yonlendirme.js`, `web/tests/cati.test.js`
+  - Yapılacak: Altta "Portföy · Keşif" sekme çubuğu ve `#/portfoy`, `#/kesif`, `#/hisse/THYAO` adresleri kurulur. Üstte "Son güncelleme SS:DD (≈15 dk gecikmeli)" ve "⟳ Yenile" butonu yer alır. Çevrimdışıyken "Çevrimdışı – son veri: SS:DD" yazar. Her ekranın altında uyarı metni bulunur.
+  - Test: jsdom'da sahte meta ile başlıkta saat görünür. `#/kesif`'e geçince Keşif sekmesi seçili olur. Her ekranda uyarı metni bulunur. Yenile butonu `metaGetir`'i tekrar çağırır.
+
+- [ ] **3.4 Hisse detayı: grafik**
+  - Dosyalar: `web/src/ekranlar/hisse.js`, `web/src/grafik.js`, `web/tests/hisse.test.js`
+  - Yapılacak: `lightweight-charts` ile mum grafik ve SMA20/50/200 çizgileri çizilir. 1A/3A/6A/1Y aralık düğmeleri eklenir. Başlıkta fiyat ve değişim yer alır. Puan alanı bu görevde "hesaplanmadı" yazar. Grafik ayrı bir modülde tutulur, testte mock'lanır.
+  - Test: Sahte `THYAO.json` ile başlıkta "THYAO" ve fiyat görünür. "3A" seçilince grafiğe yaklaşık 63 günlük veri verilir. Olmayan sembolde "Bu hisse için veri yok" yazar.
+
+- [ ] **3.5 PWA: kurulabilirlik ve otomatik güncelleme**
+  - Dosyalar: `web/vite.config.js` (`vite-plugin-pwa`, `registerType: "autoUpdate"`), `web/public/ikonlar/` (180×180 `apple-touch-icon` dahil), `web/src/kurulum_ipucu.js`, `web/tests/kurulum_ipucu.test.js`
+  - Yapılacak: Manifest (ad "Borsa Kaplanı", `display: "standalone"`, tema rengi) ve service worker (uygulama dosyaları önbellekte, `veri/*.json` için "önce ağ") eklenir. Yeni sürüm gelince "Yeni sürüm yüklendi" bildirimi gösterilir. Safari'de ana ekrana eklenmemişse bir kez "Paylaş → Ana Ekrana Ekle" ipucu gösterilir.
+  - Test: `npm run build` sonrası `dist/manifest.webmanifest` ve `dist/sw.js` vardır. `kurulumIpucuGoster({standalone: true})` false, `({standalone: false, dahaOnceGosterildi: false})` true döner.
+
+- [ ] **3.6 İlk yayın ve iPhone'da açma**
+  - Dosyalar: `README.md` (Cloudflare Pages kurulumu)
+  - Yapılacak: Cloudflare Pages projesi oluşturulur, Görev 1.10'daki çalıştırma ile ilk yayın yapılır. Claude, Yavuz'a iPhone'da kurulum adımlarını yazar.
+  - Test: Elle doğrulama: iPhone 15 Safari'de adres açılır, ana ekrana eklenir, ikondan tam ekran açılır ve uçak modunda son veriyle açılır. Sonuç PLAN.md'ye not edilir.
+
+## Aşama 4 – Takip özellikleri
+
+- [x] **4.0 İzleme listesi** (Yavuz'un isteğiyle eklendi, 2026-12-09)
+  - Dosyalar: `web/src/izleme.js`, `web/src/ekranlar/izleme.js`, `web/src/yonlendirme.js`, `web/src/main.js` (alt sekmeler: İzleme listesi · Grafik), `src/disa_aktar.py` (`ozet.json`, `sembol_dosyasi_oku`), `izlenecekler.txt`
+  - Yapılan: Liste **telefonda** (`localStorage`, anahtar `bk.izleme`) saklanır; Yavuz SQLite yerine bunu seçti, çünkü SQLite telefondan yazılamaz (sunucu gerekir). Ekle/çıkar, tabloda son fiyat, günlük % ve RSI sinyali (`ozet.json`'dan; verisi olmayan hisse "Veri yok"). Satıra dokununca `#/hisse/<SEMBOL>` grafik ekranı açılır. Toplayıcının veri üreteceği hisseler `izlenecekler.txt`'de; `python -m src.disa_aktar` argümansız bu dosyayı okur.
+  - Test: `web/tests/izleme.test.js`, `web/tests/yonlendirme.test.js`, `tests/test_disa_aktar.py` (özet + sembol dosyası).
+
+- [x] **4.1 Portföy deposu (telefonda)**
+  - Dosyalar: `web/src/portfoy_deposu.js`, `web/tests/portfoy_deposu.test.js` (`fake-indexeddb`)
+  - Yapılacak: `ekle({sembol, adet, alisFiyati, alisTarihi}, gecerliSemboller) -> Promise<id>`, `sil(id)` ve `listele() -> Promise<Kayit[]>` yazılır. Sembol büyük harfe çevrilir, `.IS` soneki atılır. `adet <= 0`, `alisFiyati <= 0` veya listede olmayan sembol için Türkçe mesajlı hata fırlatılır.
+  - Test: `"thyao"` ile eklenen kayıt `THYAO` olarak saklanır. `adet: 0` ve `"XXXXX"` reddedilir. Silinen kayıt listede görünmez. Hiçbir `fetch` çağrısı yapılmaz.
+
+- [x] **4.2 Kâr/zarar hesabı**
+  - Dosyalar: `web/src/portfoy.js`, `web/tests/portfoy.test.js`
+  - Yapılacak: `portfoyOzeti(kayitlar, ozet) -> Satir[]` (sembol, adet, ortMaliyet, guncel, deger, kzTl, kzYuzde, agirlik, bolunmeUyarisi) ve `toplam(satirlar) -> {deger, maliyet, kzTl, kzYuzde, fiyatsizlar}` yazılır.
+  - Test: THYAO 100 × 280 ve 100 × 300 → `ortMaliyet 290`. Güncel fiyat 301,5'te `kzTl 2300` ve `kzYuzde ≈ 3,97`. Ağırlıkların toplamı 1'dir. Fiyatı olmayan hisse toplamda atlanır ve `fiyatsizlar` listesine girer.
+
+- [x] **4.0b Alarmlar** (Yavuz'un isteğiyle eklendi, 2026-12-09)
+  - Dosyalar: `web/src/alarm.js`, `web/src/alarm_bildirimi.js`, `web/src/ekranlar/alarmlar.js`, `web/tests/alarm.test.js`, `web/tests/alarm_ekrani.test.js`
+  - Yapılan: "THYAO fiyatı 300 TL üstüne çıkarsa", "ASELS RSI 30 altına düşerse" gibi alarmlar (ölçü: fiyat/RSI, yön: üstüne/altına, eşik dahil değil). Telefonda (`localStorage`, `bk.alarmlar`) saklanır. Uygulama açıkken 5 dakikada bir ve uygulamaya her dönüşte `ozet.json` ile kontrol edilir; tetiklenen alarm bir kez tetiklenir, hangi sekmede olunursa olunsun üstte "Tamam" ile kapatılan uyarı olarak görünür. "Yeniden kur" ve "Sil" vardır. E-posta/Telegram/anlık bildirim yok (Yavuz: şimdilik yalnız ekranda).
+
+> **Not (2026-12-09, 4.1–4.3):** Yavuz'un isteğiyle kayıtlar **işlem** olarak tutulur: `{tur: "alis"|"satis", sembol, adet, fiyat, tarih}` (satış eklendi). Ortalama maliyet yöntemi: satış ortalamayı değiştirmez, satılan adet ortalamadan düşülür, fark "satışlardan gerçekleşen K/Z" olur; eldekinden fazla satış ve satışı geçersiz bırakacak alış silme reddedilir. `portfoyOzeti(islemler, ozetler) -> {satirlar, toplam}` (plandaki iki fonksiyon tek çağrıda). Ekran: toplam kartı, dağılım (sıralı yatay çubuklar, tek renk), hisse tablosu (satıra dokununca grafik), işlem formu (Alış/Satış, Türkçe virgüllü fiyat), işlem geçmişi ve Sil düğmesi (sola kaydırma yerine). Alt sekmeler: Portföy (varsayılan) · İzleme · Grafik. 4.3'te eksik: kısa/uzun görünüm (Aşama 5 puanları gerekir) ve bölünme uyarısı.
+
+- [ ] **4.3 Portföy ekranı**
+  - Dosyalar: `web/src/ekranlar/portfoy.js`, `web/tests/portfoy_ekrani.test.js`
+  - Yapılacak: Toplam değer ve kâr/zarar kartı, hisse listesi (fiyat, K/Z %, kısa/uzun görünüm), "+ Hisse ekle" formu (sembol, adet, alış fiyatı, tarih) ve sola kaydırınca silme eklenir. Bölünme uyarısı ve "fiyat bulunamadı" etiketi gösterilir. Satıra dokununca hisse detayı açılır.
+  - Test: jsdom'da form `thyao`, 10, 280 ile gönderilince listede THYAO görünür. Adet 0 girilince hata mesajı çıkar ve kayıt eklenmez.
+
+- [ ] **4.4 Günün en çok yükselenleri**
+  - Dosyalar: `web/src/tarama.js`, `web/tests/tarama.test.js`, `web/src/ekranlar/portfoy.js`
+  - Yapılacak: `enCokYukselenler(ozet, n, semboller?) -> Satir[]` yazılır. Portföy ekranına "Portföyümde (ilk 5)" ve "Tüm BIST (ilk 10)" sekmeleri eklenir.
+  - Test: 20 satırlık veride ilk 10 azalan sıradadır. `semboller` verilince yalnızca onlar döner. `n` satır sayısından büyükse olan kadar satır döner.
+
+- [ ] **4.5 Keşif filtreleri**
+  - Dosyalar: `web/src/tarama.js`, `web/tests/tarama.test.js`
+  - Yapılacak: `dusukFiyatEsigi(fiyatlar, dilim = DUSUK_FIYAT_DILIMI) -> number` (doğrusal ara değerli yüzdelik) ve `kesifFiltrele(ozet, {fiyatMin, fiyatMax, sadeceDusukFiyat, minHacimTl, gorunum, arama}) -> Satir[]` yazılır. Varsayılanda fiyat sınırı yoktur ve `minHacimTl` ayardaki değerdir.
+  - Test: 1–100 arası 100 fiyatta eşik 25,75'tir. Varsayılan çağrı hacim filtresi dışında hiçbir hisseyi elemez (sabit 20 TL sınırı olmadığı doğrulanır). `minHacimTl: 0` iken düşük hacimliler `dusukLikidite: true` ile görünür. `arama: "türk"` "Türk Hava Yolları"nı bulur (Türkçe büyük/küçük harf duyarsız).
+
+- [ ] **4.6 Keşif ekranı**
+  - Dosyalar: `web/src/ekranlar/kesif.js`, `web/tests/kesif_ekrani.test.js`
+  - Yapılacak: Arama kutusu, filtre paneli (fiyat aralığı, "Düşük fiyatlı", minimum hacim anahtarı varsayılan açık, görünüm) ve sıralama (puan / günlük değişim) eklenir. Liste uzunsa ilk 50 satır gösterilir, "daha fazla" ile devamı gelir. "⚠ düşük likidite" etiketi gösterilir.
+  - Test: jsdom'da "Düşük fiyatlı" seçilince satır sayısı azalır. Hacim anahtarı kapatılınca etiketli satırlar görünür. Satıra dokununca adres `#/hisse/<SEMBOL>` olur.
+
+- [ ] **4.7 Portföy yedeği: dışa ve içe aktar**
+  - Dosyalar: `web/src/yedek.js`, `web/tests/yedek.test.js`, `web/src/ekranlar/portfoy.js`
+  - Yapılacak: `disaAktar() -> Blob` (`{surum: 1, kayitlar: [...]}`) ve `iceAktar(dosyaMetni) -> Promise<{eklenen, atlanan}>` yazılır. Bozuk veya yanlış sürümlü dosya reddedilir.
+  - Test: Dışa aktarılan dosya içe aktarılınca aynı kayıtlar oluşur. Aynı dosya iki kez içe aktarılınca kayıtlar çoğalmaz. Geçersiz JSON'da "Yedek dosyası okunamadı" hatası alınır.
+
+## Aşama 5 – Tahmin modelleri (kural tabanlı puanlama, Python)
+
+- [x] **5.0 Walk-forward backtest ve referans model** (Yavuz'un isteğiyle eklendi, 2026-12-09)
+  - Dosyalar: `src/tahmin/backtest.py`, `tests/test_backtest.py`, `betikler/backtest_referans.py`
+  - Yapılan: `walk_forward(df, model, egitim_gun=250, adim=20)` (model son N günle eğitilir, sonraki günleri birer gün ileriye tahmin eder, pencere `adim` gün kayar), `ReferansModel` (yarınki kapanış = bugünkü kapanış), `metrikler()` → MAE, MAPE, yön doğruluğu. Modeller `egit(egitim)` / `tahmin_et(gecmis) -> float` arayüzüne uyar.
+  - Test: 11 test; sızıntı testleri modelin tahmin gününü ve sonrasını hiç görmediğini, gelecekteki veriyi bozmanın geçmiş tahminleri değiştirmediğini ve modelin aldığı tabloyu bozmasının asıl veriyi etkilemediğini doğrular.
+
+- [x] **5.0b ARIMA ve Prophet modelleri, referansla karşılaştırma** (Yavuz'un isteğiyle eklendi, 2026-12-09)
+  - Dosyalar: `src/tahmin/modeller.py`, `src/tahmin/karsilastirma.py`, `src/tahmin/backtest.py` (arayüz `fit()` / `predict() -> Tahmin(deger, alt, ust)` oldu), `tests/test_modeller.py`, `tests/test_karsilastirma.py`, `betikler/model_karsilastir.py`, `requirements.txt` (statsmodels, prophet)
+  - Yapılan: `ArimaModel(order=(1,1,1))` predict'te yeniden eğitmeden son günleri süzer; `ProphetModel` bir sonraki iş gününü tahmin eder. Her model %80 güven aralığı döndürür (referansta eğitim penceresindeki günlük değişimlerin %10–%90 dilimi). `karsilastir()` MAE farkını ve Diebold–Mariano tarzı t testini kullanır: MAE düşük ve fark anlamlıysa "Referansı geçti", değilse "geçemedi" yazar.
+  - Test: 15 yeni test; ARIMA aralığı rastgele yürüyüşte ~%80 tutar, Prophet doğrusal eğilimi doğru uzatır, ortalamada azıcık iyi ama dalgalı model "geçti" sayılmaz.
+  - Sonuç (THYAO, son 2 yıl): ARIMA ve Prophet referansı geçemedi → `docs/sonuclar/2026-12-09-thyao-model-karsilastirma.md`.
+
+- [x] **5.0c LightGBM ile 5 günlük yön olasılığı** (Yavuz'un isteğiyle eklendi, 2026-12-09)
+  - Dosyalar: `src/tahmin/ozellikler.py`, `src/tahmin/yon.py`, `tests/test_ozellikler.py`, `tests/test_yon.py`, `betikler/yon_tahmini.py`, `requirements.txt` (lightgbm)
+  - Yapılan: Özellikler (Aşama 2 göstergeleri: RSI14, MACD/hist oranı, Bollinger konumu, SMA20/50/200 uzaklığı; 1/5/10/20 günlük getiri, 20 günlük oynaklık, hacim değişimi ve hacim/20 gün ortalaması) yalnızca geçmişten hesaplanır. Hedef: 5 iş günü sonraki kapanış > bugünkü. `walk_forward_yon` eğitimden son 5 satırı atar (etiketi henüz kesinleşmemiş satırlar). `yon_degerlendir` %50'ye karşı tek yönlü binom testi yapar; örtüşen 5 günlük pencereler için örnek sayısı 5'e bölünür. Ayrıca "hep aynı yönü söylemek" kıyası ve özellik önemleri (gain, %) verilir.
+  - Test: 16 yeni test; özelliklerin geleceği görmediği (kesik veriyle aynı sonuç), eğitim etiketlerinin tahmin gününden önce kesinleştiği ve geleceği bozmanın geçmiş olasılıkları değiştirmediği doğrulanır. Rastgele yürüyüşte betik "%50'yi anlamlı şekilde GEÇEMEDİ" der.
+  - Sonuç (THYAO, son 2 yıl): doğruluk %53,4, p = 0,31 → %50'yi anlamlı şekilde geçemedi → `docs/sonuclar/2026-12-09-thyao-lightgbm-yon.md`.
+
+- [x] **5.0d Mum formasyonları ve BIST geçmiş başarısı** (Yavuz'un isteğiyle eklendi, 2026-12-09)
+  - Dosyalar: `src/tahmin/mum.py`, `tests/test_mum.py`, `betikler/mum_testi.py`
+  - Yapılan: Doji, çekiç, asılı adam, ters çekiç, kayan yıldız, yutan boğa/ayı tanınır (trend bağlamı: önceki kapanış 5 gün öncesine göre). `formasyon_ozeti` isabeti aynı verideki rastgele günle kıyaslar, binom testi + Bonferroni uygular.
+  - Test: 12 test (her formasyon elle kurulmuş mumlarla, geleceğe bakmama, özet hesapları).
+  - Sonuç (20 BIST hissesi, 5 yıl): hiçbir formasyon anlamlı değil → `docs/sonuclar/2026-12-09-mum-formasyonlari.md`. Formasyonlar puana katılmaz, yalnızca bilgi olarak gösterilir.
+
+- [x] **5.0e Tahmin sayfası** (Yavuz'un isteğiyle eklendi, 2026-12-09)
+  - Dosyalar: `src/tahmin_aktar.py`, `tests/test_tahmin_aktar.py`, `web/src/tahmin.js`, `web/src/ekranlar/tahmin.js`, `web/tests/tahmin.test.js`, `web/tests/tahmin_ekrani.test.js`, `web/src/main.js`, `web/src/veri.js`, `web/src/yonlendirme.js`, `web/src/stil.css`
+  - Yapılan: 5. sekme "Tahmin". Seçilen hisse için 5/10/20 günlük tahmin, %80 güven bandı (SVG), LightGBM yön olasılığı (anlamsızsa "güvenme" uyarısıyla soluk), kısa/uzun vade puanı gerekçeleriyle, son mum formasyonları (bilgi amaçlı), backtest tablosu ve en altta "Bu bir yatırım tavsiyesi değildir". En iyi model referansı geçmediyse bu açıkça yazılır ve bant referans modelden çizilir.
+  - Kısmen karşılananlar: 5.5'in sinyal kısmı `tahmin/<SYM>.json` içinde, 5.6'nın gerekçe listesi Tahmin sayfasında. `ozet.json` rozetleri ve Actions'a bağlama hâlâ açık.
+
+- [x] **5.0f Ertesi gün kartı** (Yavuz'un isteğiyle eklendi, 2026-12-09)
+  - Dosyalar: `src/tahmin/ertesi_gun.py`, `src/tahmin_aktar.py`, `src/disa_aktar.py`, `web/src/ekranlar/tahmin.js`, `web/src/ekranlar/izleme.js`, ilgili testler
+  - Yapılan: Son 250 günlük getirilerin %10/%90 dilimiyle yarın için %80 aralık; walk-forward isabet (son 500 gün). 1 günlük LightGBM yön olasılığı, anlamsızsa "güvenme" uyarısı. İzleme listesinde "Yarın (%80)" sütunu.
+  - Sonuç (5 hisse): aralık isabeti %75,0–%82,0 (hedef %80). 1 günlük yön hiçbir hissede %50'yi anlamlı geçmedi → `docs/sonuclar/2026-12-09-ertesi-gun-ve-birlesik-mum.md`.
+
+- [x] **5.0g Birleşik mum analizi** (Yavuz'un isteğiyle eklendi, 2026-12-09)
+  - Dosyalar: `src/tahmin/mum_birlesik.py`, `src/tahmin/ozellikler.py` (MUM_OZELLIKLERI), `src/tahmin/yon.py` (yon_karsilastir), `betikler/mum_birlesik_testi.py`, ilgili testler
+  - Yapılan: Formasyon + hacim teyidi / destek-direnç / trend / RSI / MACD kombinasyonları, iki aşamalı test (keşif Bonferroni + ayrı doğrulama dönemi). Mum özellikleri LightGBM'e eklendi ve eski modelle kıyaslandı.
+  - Sonuç: 32 kombinasyonun hiçbiri iki aşamayı geçmedi. Mum özellikleri LightGBM'i hiçbir hissede anlamlı iyileştirmedi. Ücretsiz geçmiş F/K yok (yfinance ~6 çeyrek) → F/K yalnız güncel bilgi olarak gösterilebilir, testlenemez.
+
+> **Not (2026-12-09):** 5.1–5.4 `src/puanlama.py` içinde yazıldı. Plandan farkı: `kisa_vade_puanla(df)` ve `uzun_vade_puanla(df, temel)` gösterge tablosu yerine ham OHLCV tablosu alır, göstergeleri kendisi hesaplar. Ağırlıklar `src/ayarlar.py` → `AGIRLIKLAR`. ATR için `gostergeler.atr(df, 14)` eklendi (2.3'ün ATR kısmı). Mum formasyonları puana katılmaz (5.0d sonucu).
+
+- [x] **5.1 Puan veri yapıları ve görünüm eşikleri**
+  - Dosyalar: `src/puanlama.py`, `src/ayarlar.py` (`AGIRLIKLAR`), `tests/test_puanlama.py`
+  - Yapılacak: `@dataclass Gerekce(vade, katki: int, metin)`, `@dataclass Sinyal(sembol, kisa_puan, kisa_gorunum, uzun_puan, uzun_gorunum, gerekceler, aralik_alt, aralik_ust)` ve `gorunum(puan) -> str` yazılır. Puan −100 ile +100 arasına kırpılır.
+  - Test: `gorunum(30) == "Olumlu görünüm"`, `gorunum(29) == "Nötr"`, `gorunum(-30) == "Olumsuz görünüm"`. 150 puan 100'e kırpılır.
+
+- [x] **5.2 Kısa vade puanlaması**
+  - Dosyalar: `src/puanlama.py`, `tests/test_puanlama.py`
+  - Yapılacak: `kisa_vade_puanla(g) -> tuple[int, list[Gerekce]]` yazılır. Kurallar: RSI bölgesi (<30 / >70), son 3 günde MACD kesişimi, fiyatın SMA20'ye göre konumu, Bollinger bandındaki yeri, hacim / 20 günlük ortalama. NaN gösterge için "yetersiz veri" gerekçesi üretilir, katkısı 0 olur.
+  - Test: "Yükseliş" fikstüründe puan ≥ 30 olur ve gerekçede "MACD" geçer. "Düşüş" fikstüründe puan ≤ −30 olur. 30 günlük veride hata verilmez. Hiçbir gerekçede "AL" veya "SAT" geçmez.
+
+- [x] **5.3 Uzun vade puanlaması**
+  - Dosyalar: `src/puanlama.py`, `tests/test_puanlama.py`
+  - Yapılacak: `uzun_vade_puanla(g, temel: dict | None) -> tuple[int, list[Gerekce]]` yazılır. Kurallar: SMA50/SMA200, fiyatın SMA200'e göre konumu, 6/12 aylık getiri, 52 haftalık zirveye uzaklık, varsa F/K ve PD/DD.
+  - Test: Altın kesişim fikstüründe puan > 0 olur ve "50 günlük ortalama 200 günlüğün üstünde" gerekçesi bulunur. 150 günlük veride SMA200 kuralları "yetersiz veri" olur. `temel=None` iken "temel veri yok" gerekçesi bulunur.
+
+- [x] **5.4 Beklenen aralık ve hisse sinyali**
+  - Dosyalar: `src/puanlama.py`, `tests/test_puanlama.py`
+  - Yapılacak: `beklenen_aralik(g, gun=5) -> tuple[float, float]` (son kapanış ± ATR14 × √gun) ve `hisse_sinyali(sembol, df, temel) -> Sinyal` yazılır.
+  - Test: Kapanış 100 ve ATR 2 iken 5 günlük aralık yaklaşık (95,53 ; 104,47) olur. `hisse_sinyali` tüm alanları dolu bir `Sinyal` döndürür.
+
+- [ ] **5.5 Puanların JSON'a eklenmesi**
+  - Dosyalar: `src/disa_aktar.py`, `src/toplayici.py`, `tests/test_disa_aktar.py`, `tests/test_toplayici.py`
+  - Yapılacak: `kapanis` çalışmasında her hisse için `hisse_sinyali` hesaplanır. `ozet.json`'a `kisa_puan, kisa_gorunum, uzun_puan, uzun_gorunum`, hisse dosyasına `gerekceler`, `aralik` ve `bolunme_var` eklenir. Gün içi çalışmalar son kapanış puanlarını korur. Tek hissedeki hata yalnızca onu atlar.
+  - Test: Sahte kaynakla `main(["--tur","kapanis"])` sonrası 5 hissenin hepsinde puan alanları doludur. `--tur ogle` sonrası puanlar önceki kapanıştakiyle aynıdır. Bir hissede hata fırlatılınca diğer 4'ü yine yazılır.
+
+- [ ] **5.6 Puanların ekranda gösterilmesi**
+  - Dosyalar: `web/src/ekranlar/hisse.js`, `web/src/ekranlar/portfoy.js`, `web/src/ekranlar/kesif.js`, ilgili testler
+  - Yapılacak: Hisse detayında "Kısa vade: … (+42)", 5 günlük aralık ve +/− işaretli gerekçe listesi; aynı yapıda uzun vade gösterilir. Portföy ve keşif satırlarına görünüm rozetleri eklenir.
+  - Test: Sahte JSON ile detay ekranında "Kısa vade" ve "Uzun vade" başlıkları ile en az bir gerekçe bulunur. Ekranın hiçbir yerinde "AL" veya "SAT" geçmez.
+
+- [ ] **5.7 Geçmişe dönük doğruluk ölçümü**
+  - Dosyalar: `src/geriye_test.py`, `tests/test_geriye_test.py`, `src/disa_aktar.py`
+  - Yapılacak: `geriye_test(df, ileri_gun=5) -> dict` yazılır. Her görünüm için isabet oranı ve ortalama getiri hesaplanır, hisse JSON'una `geriye_test` alanı olarak eklenir ve detay ekranında "Geçmişte isabet: %58" şeklinde gösterilir.
+  - Test: Sürekli yükselen seride "Olumlu görünüm" isabeti %90'ın üstündedir. Son günü değiştirmek önceki günlerin puanını değiştirmez (geleceğe bakma yok).
+
+## Aşama 6 – Haber ve duygu analizi (2. sürüm kapsamı)
+
+> **Not (2026-12-09):** Yavuz kaynak olarak KAP sitesini seçti (günde 1 kez, ≤1 istek/2 sn, kişisel kullanım). Plandan farklı yazıldı: `src/haberler.py` (KAP istemcisi + SQLite), `src/duygu.py` (onerayhan/bert_finance_BIST100_turkish), `src/haber_aktar.py` (→ `haber/<SYM>.json`), `src/tahmin/ozellikler.py` (duygu özellikleri), `web/src/haber.js` (hisse ekranında KAP kartı). Bulut testleri geçiyor. Gerçek KAP ve model denemesi Yavuz'un isteğiyle atlandı ("kullanırken ben test ederim"); duygunun tahmine katkısı backtestle henüz ölçülmedi, bu yüzden puana katılmadı. 6.1, 6.2, 6.4 kod olarak tamam; 6.3 KAP zaten hisse bazlı verdiği için gerekmedi; 6.5'in ekran kısmı tamam, puana katkı kısmı açık.
+
+> Tasarım belgesi haberleri 2. sürüme bırakmıştı. Bu aşamaya başlamadan önce 6.1 ile tasarıma bir ek yazılır ve Yavuz'un onayı alınır. Ücretsiz olma şartı burada da geçerlidir.
+
+- [x] **6.1 Haber kaynağı kararı ve tasarım eki**
+  - Dosyalar: `docs/tasarim.md` (yeni bölüm)
+  - Yapılacak: Ücretsiz kaynaklar (KAP bildirimleri, Türkçe ekonomi sitelerinin RSS akışları, Google News RSS) erişim, kullanım koşulları ve güncellik açısından karşılaştırılır. Duygu yöntemi seçilir: sözlük tabanlı (hafif) ya da hazır Türkçe BERT modeli (GitHub Actions'ta yavaş ve ağır). Karar Yavuz'a sunulur.
+  - Test: Tasarım ekinde seçilen kaynak, yöntem ve gerekçe yazılıdır, Yavuz'un onayı not edilmiştir.
+
+- [x] **6.2 Haber toplama**
+  - Dosyalar: `src/haberler.py`, `requirements.txt` (`feedparser`), `tests/test_haberler.py`, `tests/veri/ornek_rss.xml`
+  - Yapılacak: `@dataclass Haber(baslik, ozet, kaynak, tarih, baglanti)` ve `haber_cek(url) -> list[Haber]` yazılır. Veritabanına `haber` tablosu eklenir (bağlantıya göre tekil).
+  - Test: Örnek RSS'ten beklenen sayıda haber döner. Aynı haber iki kez yazılınca tek satır kalır. Ağ çağrısı yapılmaz.
+
+- [x] **6.3 Haberi hisseyle eşleştirme**
+  - Dosyalar: `src/haberler.py`, `tests/test_haberler.py`
+  - Yapılacak: `hisse_ile_eslestir(haber, hisseler) -> list[str]` yazılır. Sembol veya şirket adının kısa hali eşleşir. Türkçe İ/i ve ı/I farkı tolere edilir.
+  - Test: "THY'nin yolcu sayısı arttı" → `["THYAO.IS"]`. "türk hava yolları" eşleşir. "Garanti süresi uzatıldı" GARAN ile eşleşmez.
+
+- [x] **6.4 Duygu puanı**
+  - Dosyalar: `src/duygu.py`, `src/data_kaynak/duygu_sozlugu.csv`, `tests/test_duygu.py`
+  - Yapılacak: `duygu_puani(metin) -> float` (−1 ile +1 arası) yazılır. Olumsuzlama ("artmadı", "değil") ele alınır.
+  - Test: "Net kâr yüzde 40 arttı" > 0, "Zarar açıkladı" < 0, "Genel kurul tarihi açıklandı" ≈ 0. "kâr artmadı" puanı "kâr arttı" puanından küçüktür.
+
+- [ ] **6.5 Haberlerin puana ve ekrana eklenmesi**
+  - Dosyalar: `src/puanlama.py`, `src/disa_aktar.py`, `web/src/ekranlar/hisse.js`, ilgili testler
+  - Yapılacak: Son 7 günün haber duygusu kısa vade puanına `AGIRLIKLAR["haber"]` kadar katkı yapar ve gerekçe üretir. Hisse JSON'una son 10 haber eklenir. Detay ekranında haber listesi gösterilir.
+  - Test: Haber yokken puan Aşama 5 ile aynıdır. 3 olumlu haberle puan artar ve gerekçe görünür. jsdom'da detay ekranında haber başlığı bulunur.
+
+## Aşama 7 – Son kontrol
+
+- [ ] **7.1 Tüm testler ve kapsam**
+  - Yapılacak: `pytest --cov=src` (`pytest-cov` eklenir) ve `npm test -- --coverage` çalıştırılır. Python'da `gostergeler`, `puanlama`, `disa_aktar` için; web'de `portfoy`, `tarama`, `bicim` için kapsam %90'ın üstünde olmalıdır.
+  - Test: İki test takımı da ağ kapalıyken geçer ve kapsam hedefleri sağlanır.
+
+- [ ] **7.2 Gerçek veriyle uçtan uca çalıştırma**
+  - Yapılacak: Önbellek boşken GitHub'da "Run workflow" ile `kapanis` çalıştırılır. Süre, hatalı hisse sayısı ve aylık dakika tahmini not edilir.
+  - Test: Çalıştırma 15 dakikadan kısa sürer, hatalı hisse oranı %5'in altında kalır, aylık tahmin 2000 dakikanın altındadır. Bir sonraki zamanlanmış çalıştırma kendiliğinden gerçekleşir. Sonuçlar PLAN.md'ye not edilir.
+
+- [ ] **7.3 iPhone 15'te deneme**
+  - Yapılacak: Claude, Yavuz'a kurulum adımlarını yazar. Yavuz telefonda dener: ana ekrana ekleme, portföye 2 hisse ekleme, kâr/zararı görme, keşifte "Düşük fiyatlı" filtresi, hisse detayı, uçak modunda açma, yedeği dışa aktarma.
+  - Test: Her adımın sonucu PLAN.md'deki kontrol listesine işlenir. Ekran taşması veya çentik/alt çubuk çakışması olmaz.
+
+- [ ] **7.4 Tasarıma uygunluk kontrolü**
+  - Yapılacak: `docs/tasarim.md` madde madde gezilir: 3 ilk sürüm özelliği, günde 4 güncelleme, sabit 20 TL sınırının olmaması, likidite uyarısı, her ekranda uyarı metni, "AL/SAT" dilinin olmaması, portföyün telefondan çıkmaması, sıfır maliyet.
+  - Test: Her madde için test adı veya elle kontrol sonucu yazılmış bir kontrol listesi PLAN.md sonuna eklenir. Eksik madde kalmaz.
+
+- [ ] **7.5 README ve teslim**
+  - Dosyalar: `README.md`
+  - Yapılacak: Geliştirme kurulumu (venv, `npm ci`), GitHub ve Cloudflare hesap ayarları, gizli anahtarlar, hisse listesini güncelleme ve iPhone'a kurulum adımları yazılır.
+  - Test: README adımları temiz bir klasörde baştan izlenir ve uygulama yayına çıkar (elle doğrulama).
+
+## Denetim düzeltmeleri (2026-12-09)
+
+Yavuz'un seçimiyle yalnız önemli bulgular düzeltildi (tam liste proje hafızasında, denetim-2026-12-09).
+
+- [x] **D1 Yarım mum** – `src/veri.py`: 18:30'dan önce bugünün mumu kaydedilmez, kapanıştan sonra gün yeniden indirilir; her indirmede son 7 gün tekrar indirilir.
+- [x] **D2 Bölünme/bedelsiz** – `src/veri.py`: tekrar indirilen eski günlerin kapanışı %0,1'den fazla değiştiyse tüm geçmiş baştan indirilir. Boş hacim artık çökertmez.
+- [x] **D3 Yön anlamlılığı** – `src/tahmin/yon.py`: test %50'ye değil "hep çoğunluk yönünü söyle" tabanına karşı.
+- [x] **D4 Doğrulanmamış sayılar** – `src/tahmin/dogrulama.py`: 1–20 günlük bandın ve ertesi gün aralığının geçmiş kapsaması (iki yönlü binom), kısa vade görünümünün 10 günlük geçmiş başarısı; uzun vade "test edilmedi" işaretli; doğrulanmamış ATR aralığı (aralik_5g) kaldırıldı. Ekranda tutmayan her sayı "güvenme" diye soluk gösterilir.
+- [x] **D5 Çoklu test** – `src/tahmin_aktar.py`: Bonferroni, eşik = 0,05 / (4 × hisse sayısı); JSON'da `coklu_test`.
+- [x] **D6 Fiyat tarihleri** – Portföy ve izleme ekranı fiyatların hangi günün kapanışı olduğunu, eski kalan hisseyi ve günlerdir güncellenmeyen veriyi yazar.
+- [x] **D7 "1.000" adet** – adet "1.000" → 1000; fiyatta "1.234" belirsiz sayılıp reddedilir.
+- [x] **D8 Fiyat verisi yok** – Portföy 0 TL yerine "–" ve hata mesajı gösterir.
+- [x] **D11 Komisyon** – İşlem formunda isteğe bağlı "Komisyon + BSMV (TL)": alışta maliyete eklenir, satışta gelirden düşülür.
+- [x] **D14 Portföy kayıt hatası** – IndexedDB açılamazsa ekranda mesaj, bağlantı yeniden denenir, `navigator.storage.persist()` istenir.
+
+### Denetim düzeltmeleri – kalanlar (2026-12-09, Yavuz: "hepsini yap")
+
+- [x] **D9 DM testi** – `karsilastirma.py`: Newey–West (HAC) varyans + HLN küçük örnek düzeltmesi.
+- [x] **D10 Mum olayları** – Aynı hissede `ufuk` gün içinde tekrar eden olay tek sayılır, aynı gün birçok hissedeki olay tek gözlem; birleşik mumda doğrulama eşiği de Bonferroni'li. Eski sonuç tablosu bilgisayarda yeniden çalıştırılmalı.
+- [x] **D12 Aralık kalibrasyonu** – backtest satırlarında `aralik_guvenilir`; ertesi gün aralığı kapsama testi `ertesi_gun.py` içinde.
+- [x] **D13 Hayatta kalan yanlılığı** – Test listesi `ayarlar.MUM_TEST_HISSELERI`; not hissenin o testte olup olmadığını ve yanlılık uyarısını yazar.
+- [x] **D15 Toplayıcı** – `src/toplayici.py` (`--tur`, adım başına hata yalıtımı, `meta.json`) ve `.github/workflows/toplayici.yml` (4 cron, Cloudflare Pages yayını, actionlint temiz). Plan 1.7/1.8/1.10 bu yolla karşılandı; plandaki `GuncellemeSonucu`/50'lik grup tasarımı yerine mevcut `disa_aktar`/`haber_aktar`/`tahmin_aktar` adımları çağrılıyor. İlk gerçek çalıştırma repo kurulunca yapılacak.
+- [x] **D16 PWA** – `web/public/manifest.webmanifest`, `sw.js` (veri için önce ağ, çevrimdışıysa önbellek + "Çevrimdışı" şeridi), ikonlar. Plan 3.5'teki kurulum ipucu ve "yeni sürüm" bildirimi yapılmadı.
+- [x] **D17 Duygu etiketleri** – Model etiketleri `config.id2label`'dan okunur; belirsizse `EtiketHatasi`, gerekirse `ayarlar.DUYGU_ETIKETLERI` elle verilir.
+- [x] **D19 CLI hataları** – `src/komut.py`: bir hissenin hatası diğerlerini durdurmaz.
+- [x] **D20–D21** – Alarmda tarih kapanışı yazar; izleme listesinde ertesi gün aralığının geçmiş isabeti ve "güvenme" etiketi.
+- [x] **D22 Tatiller** – `src/takvim.py` (`holidays.Turkey`): ertesi gün, bant günleri, Prophet ve KAP günü tatilleri atlar.
+- [x] **D23–D25 Testler** – web `veri.js`/`grafik.js`/`uygulama.js`, `betikler/`, puanlama dalları, `kap_istegi`, ARIMA-geçti dalı.
+- [x] **D26–D29** – Ortak `IST`/`UYARI`/eşikler `ayarlar.py`'de, yön özeti tek fonksiyon; haber veritabanı bağlantıları kapanıyor; `requirements.txt` koddaki kütüphanelerle test ediliyor; Prophet genel rastgele durumu bozmuyor; az veride anlaşılır hata; bozuk alarm/portföy kayıtları HTML'e sızmıyor; `.yedek-*/` `.gitignore`'da.
+- Bilerek yapılmayan: F/K ve PD/DD puana katılmıyor (ücretsiz geçmiş veri yok, backtest edilemiyor) → ekranda "temel veri yok" kalır.
+
+
+### İkinci denetim düzeltmeleri (2026-12-09, Yavuz: "en gerekliler")
+- [x] **E1 Gün içi yayında tahminler kaybolmasın** – İş akışı `data/` ile birlikte `web/public/veri/`'yi de önbellekten geri yükler (`actions/cache/restore` + `save`); akşamki tahminler gün içi yayınlarda kalır, o gün alınamayan hisse eski tarihiyle kalır. Tek hisse hatası önbelleğin kaydedilmesini engellemez (`continue-on-error`), iş en sonda yine kırmızı biter.
+- [x] **E2 Çöken çalışma yayınlanmasın** – `src/yayin_kontrol.py`: `meta.json` bu çalıştırmada yazılmış ve `ozet.json` dolu değilse derleme/yayın yapılmaz; `if: always()` kaldırıldı. Testler: `tests/test_yayin_kontrol.py`, `tests/test_is_akisi.py`.
+- [x] **E3 Yüzde doğrulaması** – `yon.olasilik_kalibrasyonu`: Brier skoru taban orandan iyi VE kalibrasyon hatası ≤ 5 puan değilse ekranda "%62" yerine yalnız "Yön: yükseliş" ve nedeni yazılır (`olasilik_guvenilir`, `olasilik_hukmu`).
+- [x] **E4 Eski veri uyarısı** – `web/src/tazelik.js` + `meta.json`: güncelleme bir iş günü kaçırılınca her ekranın üstünde "Veriler eski" şeridi.
+- [x] **E10 KAP** – KAP adımı yalnız kapanış çalıştırmasında (günde 1); yayınlanan `haber/*.json` bildirim özetini içermez (yalnız konu, skor ve KAP bağlantısı).
+- [x] **E13 Portföy yedeği** – Portföy ekranında "Yedeği kaydet" (iPhone paylaşım → Dosyalar) ve "Yedekten yükle" (doğrulama + onay, ya hep ya hiç).
+- [x] **E14 Uygulama güncellemesi** – `sw.js` sayfayı önce ağdan alır; önbellek adı her derlemede değişir (`web/surum_eklentisi.js`), eski önbellekler silinir. Testler: `web/tests/sw.test.js`.

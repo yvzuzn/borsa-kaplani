@@ -1,0 +1,22 @@
+# Veri
+yfinance
+pandas
+numpy
+requests
+holidays
+
+# Tahmin modelleri ve istatistik
+statsmodels
+prophet
+lightgbm
+scipy
+
+# Haber duygu modeli (torch, transformers'ın arka ucu)
+transformers
+torch
+
+# Test
+pytest
+
+# Not: python-dotenv kaldırıldı; Python kodu hiçbir anahtar okumuyor.
+# Cloudflare anahtarları yalnız GitHub Actions gizli değişkenlerinde (.env.example'a bak).

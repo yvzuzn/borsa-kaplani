@@ -1,0 +1,87 @@
+"""betikler/ altındaki deney betiklerinin hesap fonksiyonları (denetim #24).
+
+docs/sonuclar içindeki sayılar bu fonksiyonlardan çıkar; ağ olmadan sentetik veriyle
+çalıştıkları ve beklenen biçimde sonuç döndürdükleri sınanır.
+"""
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+KOK = Path(__file__).resolve().parents[1]
+
+
+def betik(ad):
+    spec = importlib.util.spec_from_file_location(f"betik_{ad}", KOK / "betikler" / f"{ad}.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def ohlcv(n=800, tohum=3):
+    rng = np.random.default_rng(tohum)
+    k = 100 * np.exp(np.cumsum(rng.normal(0.0003, 0.02, n)))
+    a = k * np.exp(rng.normal(0, 0.006, n))
+    return pd.DataFrame({
+        "acilis": a, "en_yuksek": np.maximum(a, k) * 1.012, "en_dusuk": np.minimum(a, k) * 0.988,
+        "kapanis": k, "hacim": rng.integers(1e5, 1e6, n).astype(float),
+    }, index=pd.Index(pd.bdate_range("2023-01-02", periods=n).date, name="tarih"))
+
+
+def test_backtest_referans_sonuc_tablosu():
+    t = betik("backtest_referans").sonuc_tablosu(ohlcv())
+    assert not t.empty
+
+
+def test_model_karsilastir_tablosu_ve_donemi(capsys):
+    m = betik("model_karsilastir")
+    m.MODELLER = {k: v for k, v in m.MODELLER.items() if "Prophet" not in k}  # hız için
+    t = m.karsilastirma_yap(ohlcv())
+    assert t.index[0] == "Referans"
+    bas, son, gun = t.attrs["aralik"]
+    assert gun > 100 and bas < son
+    m.yazdir("THYAO", t)
+    assert "yatırım tavsiyesi değildir" in capsys.readouterr().out
+
+
+def test_yon_tahmini_raporu(capsys):
+    m = betik("yon_tahmini")
+    sonuc, d, onemler, olasilik, gun = m.yon_raporu(ohlcv())
+    assert 0 <= olasilik <= 1
+    assert {"dogruluk", "p_degeri", "anlamli"} <= set(d)
+    m.yazdir("THYAO", sonuc, d, onemler, olasilik, gun)
+    assert "çoğunluğa karşı" in capsys.readouterr().out
+
+
+def test_mum_testi_raporu(capsys):
+    m = betik("mum_testi")
+    oz = m.mum_raporu({"A": ohlcv(tohum=1), "B": ohlcv(tohum=2)})
+    assert list(oz.columns) == ["Olay", "İsabet (%)", "Herhangi bir gün (%)", "Ort. getiri (%)",
+                                "p değeri", "Sonuç"]
+    m.yazdir(oz, ["A", "B"])
+    assert "hayatta kalan" in capsys.readouterr().out
+
+
+def test_mum_birlesik_raporlari():
+    m = betik("mum_birlesik_testi")
+    oz, bolme, bas, son = m.kombinasyon_raporu({"A": ohlcv(tohum=1), "B": ohlcv(tohum=2)})
+    assert bas < bolme < son
+    assert "dogrulama_esigi" in oz.attrs
+    k, onemler = m.lightgbm_kiyas(ohlcv(), ufuk=5)
+    assert len(onemler) > 0
+
+
+def test_haber_backtest_calistir():
+    m = betik("haber_backtest")
+    df = ohlcv()
+    gunler = pd.to_datetime(pd.Index(df.index[::7]))
+    gunluk = pd.DataFrame({"ortalama": np.linspace(-0.5, 0.5, len(gunler)), "adet": 1},
+                          index=pd.Index(gunler.date, name="tarih"))
+    s = m.calistir(df, gunluk)
+    assert set(s) == {"Fiyat özellikleri", "Fiyat + haber duygusu"}
+
+
+def test_duygu_modeli_dene_sinif_esigi():
+    m = betik("duygu_modeli_dene")
+    assert [m.sinif(x) for x in (-0.5, -0.1, 0.0, 0.19, 0.3)] == [-1, 0, 0, 0, 1]

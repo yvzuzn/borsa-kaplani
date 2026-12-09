@@ -1,0 +1,246 @@
+"""Tahmin sayfası için JSON üretimi → `<klasor>/tahmin/<SEMBOL>.json`.
+
+Dosyada: en iyi modelin 1–20 iş günlük tahmin bandı (%80), 5 günlük yön
+olasılığı ve bu modelin geçmişte ne kadar tuttuğu, modellerin backtest
+tablosu, kısa/uzun vade puanları ve gerekçeleri, son günün mum formasyonu.
+"En iyi model": referansı ("yarın = bugün") istatistiksel olarak geçen model;
+hiçbiri geçemezse referansın kendisi ve bunu açıkça söyleyen bir not.
+
+Kullanım (proje klasöründen, internet gerekir):
+    python -m src.tahmin_aktar THYAO ASELS
+    python -m src.tahmin_aktar           # semboller izlenecekler.txt'den
+"""
+import argparse
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from src.ayarlar import CIKTI_KLASORU, HAYATTA_KALAN_UYARISI, MUM_TEST_HISSELERI, UYARI
+from src.disa_aktar import IZLENECEKLER_DOSYASI, _json_yaz, _sayi, _soneksiz
+from src.komut import semboller_al, toplu_calistir
+from src.puanlama import gorunum, hisse_sinyali, kisa_vade_puanla
+from src.tahmin.backtest import GUVEN, ReferansModel, son_yillar, walk_forward
+from src.tahmin.karsilastirma import karsilastir
+from src.tahmin.modeller import ArimaModel
+from src.tahmin.dogrulama import bant_isabeti, gorunum_dogrula, kapsama_hukmu
+from src.tahmin.ertesi_gun import ertesi_gun_araligi
+from src.tahmin.mum import ADLAR, formasyonlar
+from src.tahmin.yon import (
+    LightGBMYonModel, guncel_olasilik, kalibrasyon_hukmu, olasilik_kalibrasyonu, walk_forward_yon,
+    yon_degerlendir, yon_hukmu,
+)
+from src.takvim import sonraki_is_gunleri
+from src.veri import gunluk_veri_getir, sembol_normallestir
+
+UFUK = 20
+YON_UFUK = 5
+EGITIM_GUN = 250
+ADIM = 20
+BACKTEST_YIL = 2
+GECMIS_GUN = 60
+REFERANS = "Referans (yarın = bugün)"
+ARIMA = "ARIMA(1,1,1)"
+ALFA = 0.05
+# Her hisse için yapılan anlamlılık testleri: ARIMA–referans, 5 günlük yön,
+# 1 günlük yön, kısa vade görünümü. Bonferroni: eşik = ALFA / (hisse × test).
+HISSE_BASI_TEST = 4
+KISA_VADE_UFUK = 10
+UZUN_DOGRULAMA = {
+    "guvenilir": False,
+    "neden": ("Uzun vade (3–12 ay) görünümü geçmişte test edilmedi: 5 yıllık veride bu "
+              "uzunlukta yeterli bağımsız örnek yok. Bilgi olarak göster, güvenme."),
+}
+
+
+def _is_gunleri(son, ufuk):
+    return [g.isoformat() for g in sonraki_is_gunleri(son, ufuk)]
+
+
+def referans_bandi(df: pd.DataFrame, ufuk: int = UFUK, pencere: int = EGITIM_GUN) -> list[dict]:
+    """Orta çizgi bugünkü kapanış; h gün için %80 bant, son `pencere` gündeki
+    h günlük yüzde değişimlerin %10 ve %90 dilimleri."""
+    k = df["kapanis"].astype(float)
+    son = float(k.iloc[-1])
+    kuyruk = (1 - GUVEN) / 2
+    bant = []
+    for h, tarih in zip(range(1, ufuk + 1), _is_gunleri(df.index[-1], ufuk)):
+        degisim = (k / k.shift(h) - 1).iloc[-pencere:].dropna()
+        alt_q, ust_q = degisim.quantile([kuyruk, 1 - kuyruk])
+        bant.append({"gun": h, "tarih": tarih, "orta": son,
+                     "alt": son * (1 + alt_q), "ust": son * (1 + ust_q)})
+    return bant
+
+
+def _arima_bandi(df: pd.DataFrame, ufuk: int = UFUK, bir_gun_isabeti: dict | None = None
+                 ) -> list[dict]:
+    """ARIMA bandı. Yalnız 1 gün sonrası walk-forward ile test edildi; sonraki günler
+    geçmişte test edilmediği için güvenilmez işaretlenir."""
+    model = ArimaModel()
+    model.fit(df.iloc[-EGITIM_GUN:])
+    yol = model.ileri(df, ufuk)
+    test_edilmedi = {"isabet": None, "ornek": 0, "guvenilir": False,
+                     "neden": "ARIMA'nın çok günlük bandı geçmişte test edilmedi."}
+    return [{"gun": h, "tarih": t, "orta": p.deger, "alt": p.alt, "ust": p.ust,
+             **(bir_gun_isabeti if h == 1 and bir_gun_isabeti else test_edilmedi)}
+            for h, (t, p) in enumerate(zip(_is_gunleri(df.index[-1], ufuk), yol), start=1)]
+
+
+def _isabet_alanlari(h: dict) -> dict:
+    return {k: h[k] for k in ("isabet", "ornek", "guvenilir", "neden")}
+
+
+def _son_yil(s: pd.DataFrame) -> pd.DataFrame:
+    return son_yillar(s, BACKTEST_YIL)
+
+
+def _temizle(x):
+    """JSON için: NaN → None, numpy sayıları → float/int/bool."""
+    if isinstance(x, dict):
+        return {k: _temizle(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_temizle(v) for v in x]
+    if isinstance(x, (bool, np.bool_)):
+        return bool(x)
+    if isinstance(x, (int, np.integer)):
+        return int(x)
+    if isinstance(x, (float, np.floating)):
+        return _sayi(x)
+    return x
+
+
+def _yon_ozeti(df: pd.DataFrame, ufuk: int, esik: float) -> tuple[dict, pd.DataFrame]:
+    """`ufuk` günlük yön: güncel olasılık + son yılların walk-forward başarısı."""
+    sonuc = _son_yil(walk_forward_yon(df, LightGBMYonModel(), EGITIM_GUN, ADIM, ufuk))
+    d = yon_degerlendir(sonuc, ufuk, esik=esik)
+    k = olasilik_kalibrasyonu(sonuc)
+    olasilik, _ = guncel_olasilik(df, LightGBMYonModel(), EGITIM_GUN, ufuk)
+    return {"ufuk": ufuk, "olasilik": olasilik, "anlamli": d["anlamli"],
+            "olasilik_guvenilir": k["guvenilir"], "kalibrasyon_hatasi": k["kalibrasyon_hatasi"],
+            "olasilik_hukmu": kalibrasyon_hukmu(k),
+            "dogruluk": d["dogruluk"], "p_degeri": d["p_degeri"], "esik": esik,
+            "hep_cogunluk_dogrulugu": d["hep_cogunluk_dogrulugu"],
+            "hukum": yon_hukmu(d)}, sonuc
+
+
+def tahmin_verisi(df: pd.DataFrame, sembol: str, temel: dict | None = None,
+                  hisse_sayisi: int = 1) -> dict:
+    """`hisse_sayisi`: aynı çalıştırmada test edilen hisse sayısı (çoklu test düzeltmesi)."""
+    test_sayisi = HISSE_BASI_TEST * max(1, hisse_sayisi)
+    esik = ALFA / test_sayisi
+    sembol = _soneksiz(sembol)
+    df = df.copy()
+    df.index = pd.to_datetime(df.index)
+
+    # 1) Modellerin backtest'i (son 2 yıl, aynı walk-forward ayarları)
+    sonuclar = {
+        REFERANS: _son_yil(walk_forward(df, ReferansModel(), EGITIM_GUN, ADIM)),
+        ARIMA: _son_yil(walk_forward(df, ArimaModel(), EGITIM_GUN, ADIM)),
+    }
+    tablo = karsilastir(sonuclar, referans=REFERANS, esik=esik)
+    gecen = [ad for ad, s in tablo["Sonuç"].items() if s == "Referansı geçti"]
+    satirlar = [{
+        "model": ad, "mae": r["MAE (TL)"], "mape": r["MAPE (%)"],
+        "yon_dogrulugu": None if ad == REFERANS else r["Yön doğruluğu (%)"],
+        "aralik_isabeti": r["%80 aralık isabeti (%)"], "mae_farki": r["MAE farkı (%)"],
+        "aralik_guvenilir": kapsama_hukmu(round(r["%80 aralık isabeti (%)"] * len(sonuclar[ad]) / 100),
+                                          len(sonuclar[ad]))["guvenilir"],
+        "sonuc": r["Sonuç"],
+    } for ad, r in tablo.iterrows()]
+
+    # 2) En iyi model ve bandı
+    if ARIMA in gecen:
+        model = {"ad": ARIMA, "referansi_gecen_var": True,
+                 "not": "ARIMA geçmişte 'yarın = bugün' tahmininden anlamlı biçimde iyi çıktı."}
+        arima_1g = sonuclar[ARIMA]
+        icinde = int(((arima_1g["gercek"] >= arima_1g["alt"])
+                      & (arima_1g["gercek"] <= arima_1g["ust"])).sum())
+        bant = _arima_bandi(df, bir_gun_isabeti=_isabet_alanlari(
+            kapsama_hukmu(icinde, len(arima_1g))))
+    else:
+        model = {"ad": REFERANS, "referansi_gecen_var": False,
+                 "not": ("Hiçbir model 'yarın = bugün' tahminini geçemedi. Bu yüzden orta çizgi "
+                         "bugünkü fiyat; bant, son 1 yıldaki fiyat oynaklığından hesaplanan "
+                         "%80 olasılıklı aralık.")}
+        bant = referans_bandi(df)
+        isabetler = bant_isabeti(df, [b["gun"] for b in bant], pencere=EGITIM_GUN)
+        bant = [{**b, **_isabet_alanlari(h)} for b, h in zip(bant, isabetler)]
+
+    # 3) Yön olasılığı (LightGBM, 5 gün) ve geçmiş başarısı
+    yon, yon_sonuc = _yon_ozeti(df, YON_UFUK, esik)
+    onem = yon_sonuc.attrs.get("ozellik_onemleri", pd.Series(dtype=float)).head(5)
+    yon["onemli_ozellikler"] = [{"ad": a, "pay": v} for a, v in onem.items()]
+
+    # 3b) Ertesi gün: %80 yüzde aralığı + geçmiş isabeti, 1 günlük yön olasılığı
+    ertesi = ertesi_gun_araligi(df)
+    if ertesi is not None:
+        ertesi["yon"], _ = _yon_ozeti(df, 1, esik)
+
+    # 4) Kural tabanlı kısa/uzun vade
+    s = hisse_sinyali(sembol, df, temel)
+    sinyal = {"kisa_puan": s.kisa_puan, "kisa_gorunum": s.kisa_gorunum,
+              "uzun_puan": s.uzun_puan, "uzun_gorunum": s.uzun_gorunum,
+              "kisa_dogrulama": gorunum_dogrula(
+                  df, lambda d: gorunum(kisa_vade_puanla(d)[0]), ufuk=KISA_VADE_UFUK,
+                  baslangic=60, esik=esik),
+              "uzun_dogrulama": UZUN_DOGRULAMA,
+              "gerekceler": [{"vade": g.vade, "katki": g.katki, "metin": g.metin}
+                             for g in s.gerekceler]}
+
+    # 5) Son günün mum formasyonu (bilgi amaçlı)
+    son_f = formasyonlar(df).iloc[-1]
+    bu_hisse = ("bu hisse o testte vardı" if sembol in MUM_TEST_HISSELERI
+                else "bu hisse o testte yoktu, kendi verisinde ayrıca test edilmedi")
+    mum = {"formasyonlar": [ADLAR[a] for a, var in son_f.items() if var],
+           "not": (f"Mum formasyonları {len(MUM_TEST_HISSELERI)} büyük BIST hissesinin 5 yıllık "
+                   f"verisinde rastgele bir günden anlamlı biçimde iyi çıkmadı ({bu_hisse}); "
+                   f"bilgi olarak gösterilir, puana katılmaz. {HAYATTA_KALAN_UYARISI}")}
+
+    gecmis = [{"tarih": t.date().isoformat(), "kapanis": v}
+              for t, v in df["kapanis"].iloc[-GECMIS_GUN:].items()]
+    bt_gun = len(sonuclar[REFERANS])
+    return _temizle({
+        "sembol": sembol,
+        "tarih": df.index[-1].date().isoformat(),
+        "son_kapanis": float(df["kapanis"].iloc[-1]),
+        "model": model,
+        "bant": bant,
+        "gecmis": gecmis,
+        "yon": yon,
+        "ertesi_gun": ertesi,
+        "backtest": {"donem": [sonuclar[REFERANS].index[0].date().isoformat(),
+                               sonuclar[REFERANS].index[-1].date().isoformat()],
+                     "gun_sayisi": bt_gun, "satirlar": satirlar},
+        "sinyal": sinyal,
+        "mum": mum,
+        "coklu_test": {"test_sayisi": test_sayisi, "esik": esik,
+                       "not": (f"Bu çalıştırmada {test_sayisi} anlamlılık testi yapıldı; şans eseri "
+                               f"'geçti' çıkmasın diye her test %{ALFA * 100:g} yerine "
+                               f"{esik:.4f} eşiğiyle değerlendirildi (Bonferroni).")},
+        "uyari": UYARI,
+    })
+
+
+def main(argv=None, getirici=gunluk_veri_getir) -> int:
+    ayrac = argparse.ArgumentParser(description="Tahmin sayfası için JSON dosyaları üretir.")
+    ayrac.add_argument("semboller", nargs="*")
+    ayrac.add_argument("--klasor", default=str(CIKTI_KLASORU))
+    ayrac.add_argument("--dosya", default=str(IZLENECEKLER_DOSYASI))
+    args = ayrac.parse_args(argv)
+    semboller = semboller_al(args.semboller, args.dosya, "python -m src.tahmin_aktar THYAO")
+    if semboller is None:
+        return 2
+
+    def isle(girdi):
+        sembol = sembol_normallestir(girdi)
+        veri = tahmin_verisi(getirici(sembol), sembol, hisse_sayisi=len(semboller))
+        yol = Path(args.klasor) / "tahmin" / f"{veri['sembol']}.json"
+        _json_yaz(yol, veri)
+        return f"{veri['sembol']} → {yol}"
+
+    return toplu_calistir(semboller, isle)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,40 @@
+# Gizli bilgiler
+.env
+.env.*
+!.env.example
+
+# Sanal ortam
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Veri ve veritabanı
+data/*
+!data/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# Web
+web/node_modules/
+web/dist/
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Toplayıcının ürettiği veri (yerelde ve Actions'ta üretilir)
+web/public/veri/
+
+# Elle alınan yedek klasörleri
+.yedek-*/

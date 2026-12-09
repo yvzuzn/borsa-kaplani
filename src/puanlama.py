@@ -1,0 +1,224 @@
+"""Kural tabanlı, açıklanabilir kısa ve uzun vade puanlaması.
+
+Her kural puana + veya − katkı yapar ve bir gerekçe cümlesi üretir. Gösterge
+hesaplanamıyorsa (yetersiz geçmiş) "yetersiz veri" gerekçesi yazılır, katkısı 0.
+Dilde "AL" / "SAT" kullanılmaz; sonuç "Olumlu görünüm / Nötr / Olumsuz görünüm".
+"""
+import math
+from dataclasses import dataclass, field
+
+import pandas as pd
+
+from src import gostergeler as g
+from src.ayarlar import (
+    AGIRLIKLAR, ESIK_OLUMLU, ESIK_OLUMSUZ, GETIRI_ESIK, HACIM_KAT, RSI_ASIRI_ALIM,
+    RSI_ASIRI_SATIM,
+)
+
+
+@dataclass
+class Gerekce:
+    vade: str      # "kisa" | "uzun"
+    katki: int
+    metin: str
+
+
+@dataclass
+class Sinyal:
+    sembol: str
+    kisa_puan: int
+    kisa_gorunum: str
+    uzun_puan: int
+    uzun_gorunum: str
+    gerekceler: list = field(default_factory=list)
+    aralik_alt: float = math.nan
+    aralik_ust: float = math.nan
+
+
+def kirp(puan: float) -> int:
+    return int(max(-100, min(100, round(puan))))
+
+
+def gorunum(puan: float) -> str:
+    if puan >= ESIK_OLUMLU:
+        return "Olumlu görünüm"
+    if puan <= ESIK_OLUMSUZ:
+        return "Olumsuz görünüm"
+    return "Nötr"
+
+
+def _bos(x) -> bool:
+    return x is None or (isinstance(x, float) and math.isnan(x)) or pd.isna(x)
+
+
+def _yuzde(x: float) -> str:
+    return f"%{x * 100:+.1f}".replace(".", ",")
+
+
+def _fark(x: float) -> str:
+    """'üstünde/altında' ile birlikte kullanılacak işaretsiz yüzde."""
+    return f"%{abs(x) * 100:.1f}".replace(".", ",")
+
+
+# --- Kısa vade ------------------------------------------------------------------
+
+def kisa_vade_puanla(df: pd.DataFrame) -> tuple[int, list[Gerekce]]:
+    a = AGIRLIKLAR["kisa"]
+    t = g.bollinger(g.sma(g.macd(g.rsi(df)), 20))
+    son = t.iloc[-1]
+    k = son["kapanis"]
+    G = []
+
+    def ekle(katki, metin):
+        G.append(Gerekce("kisa", int(katki), metin))
+
+    # RSI
+    if _bos(son["rsi14"]):
+        ekle(0, "RSI: yetersiz veri (en az 15 gün gerekir).")
+    elif son["rsi14"] < RSI_ASIRI_SATIM:
+        ekle(a["rsi"], f"RSI {son['rsi14']:.0f}: aşırı satım bölgesinde, tepki yükselişi olası.")
+    elif son["rsi14"] > RSI_ASIRI_ALIM:
+        ekle(-a["rsi"], f"RSI {son['rsi14']:.0f}: aşırı alım bölgesinde, geri çekilme olası.")
+    else:
+        ekle(0, f"RSI {son['rsi14']:.0f}: nötr bölgede.")
+
+    # MACD
+    fark = (t["macd"] - t["macd_sinyal"]).iloc[-4:]
+    if fark.isna().any():
+        ekle(0, "MACD: yetersiz veri (en az 37 gün gerekir).")
+    else:
+        isaret = (fark > 0).astype(int).diff().iloc[1:]
+        if (isaret == 1).any():
+            ekle(a["macd"], "MACD son 3 günde sinyal çizgisini yukarı kesti.")
+        elif (isaret == -1).any():
+            ekle(-a["macd"], "MACD son 3 günde sinyal çizgisini aşağı kesti.")
+        elif fark.iloc[-1] > 0:
+            ekle(a["macd"] // 2, "MACD sinyal çizgisinin üstünde.")
+        else:
+            ekle(-(a["macd"] // 2), "MACD sinyal çizgisinin altında.")
+
+    # SMA20
+    if _bos(son["sma20"]):
+        ekle(0, "20 günlük ortalama: yetersiz veri.")
+    elif k > son["sma20"]:
+        ekle(a["sma20"], f"Fiyat 20 günlük ortalamanın {_fark(k / son['sma20'] - 1)} üstünde.")
+    else:
+        ekle(-a["sma20"], f"Fiyat 20 günlük ortalamanın {_fark(k / son['sma20'] - 1)} altında.")
+
+    # Bollinger
+    bant = son["bb_ust"] - son["bb_alt"]
+    if _bos(bant):
+        ekle(0, "Bollinger bandı: yetersiz veri.")
+    elif bant <= 0:
+        ekle(0, "Bollinger bandı: fiyat hareketsiz.")
+    else:
+        konum = (k - son["bb_alt"]) / bant
+        if konum <= 0.1:
+            ekle(a["bollinger"], "Fiyat Bollinger alt bandına yakın.")
+        elif konum >= 0.9:
+            ekle(-a["bollinger"], "Fiyat Bollinger üst bandına yakın.")
+        else:
+            ekle(0, "Fiyat Bollinger bandının ortasında.")
+
+    # Hacim
+    ort = df["hacim"].rolling(20, min_periods=20).mean().iloc[-1]
+    if _bos(ort) or len(df) < 21:
+        ekle(0, "Hacim: yetersiz veri.")
+    elif ort > 0 and df["hacim"].iloc[-1] >= HACIM_KAT * ort:
+        yon = 1 if k >= df["kapanis"].iloc[-2] else -1
+        kat = df["hacim"].iloc[-1] / ort
+        ekle(yon * a["hacim"],
+             f"Hacim 20 günlük ortalamanın {kat:.1f} katı; günün "
+             f"{'yükselişini' if yon > 0 else 'düşüşünü'} destekliyor.")
+    else:
+        ekle(0, "Hacim olağan seviyede.")
+
+    return kirp(sum(x.katki for x in G)), G
+
+
+# --- Uzun vade ------------------------------------------------------------------
+
+def uzun_vade_puanla(df: pd.DataFrame, temel: dict | None) -> tuple[int, list[Gerekce]]:
+    a = AGIRLIKLAR["uzun"]
+    t = g.sma(g.sma(df, 50), 200)
+    son = t.iloc[-1]
+    k = son["kapanis"]
+    G = []
+
+    def ekle(katki, metin):
+        G.append(Gerekce("uzun", int(katki), metin))
+
+    if _bos(son["sma50"]) or _bos(son["sma200"]):
+        ekle(0, "50/200 günlük ortalama karşılaştırması: yetersiz veri (en az 200 gün gerekir).")
+    elif son["sma50"] > son["sma200"]:
+        ekle(a["sma50_200"], "50 günlük ortalama 200 günlüğün üstünde (yükseliş eğilimi).")
+    else:
+        ekle(-a["sma50_200"], "50 günlük ortalama 200 günlüğün altında (düşüş eğilimi).")
+
+    if _bos(son["sma200"]):
+        ekle(0, "Fiyatın 200 günlük ortalamaya göre konumu: yetersiz veri.")
+    elif k > son["sma200"]:
+        ekle(a["sma200"], f"Fiyat 200 günlük ortalamanın {_fark(k / son['sma200'] - 1)} üstünde.")
+    else:
+        ekle(-a["sma200"], f"Fiyat 200 günlük ortalamanın {_fark(k / son['sma200'] - 1)} altında.")
+
+    for gun, anahtar, ad in ((126, "getiri_6a", "6 aylık"), (252, "getiri_12a", "12 aylık")):
+        if len(df) <= gun:
+            ekle(0, f"{ad} getiri: yetersiz veri.")
+            continue
+        r = k / df["kapanis"].iloc[-1 - gun] - 1
+        if r > GETIRI_ESIK:
+            ekle(a[anahtar], f"{ad} getiri {_yuzde(r)}.")
+        elif r < -GETIRI_ESIK:
+            ekle(-a[anahtar], f"{ad} getiri {_yuzde(r)}.")
+        else:
+            ekle(0, f"{ad} getiri {_yuzde(r)} (belirgin değil).")
+
+    zirve = df["en_yuksek"].iloc[-252:].max()
+    uzaklik = k / zirve - 1
+    if uzaklik >= -0.05:
+        ekle(a["zirve"], f"52 haftalık zirveye yakın ({_yuzde(uzaklik)}).")
+    elif uzaklik <= -0.30:
+        ekle(-a["zirve"], f"52 haftalık zirvenin çok altında ({_yuzde(uzaklik)}).")
+    else:
+        ekle(0, f"52 haftalık zirveye uzaklık {_yuzde(uzaklik)}.")
+
+    if not temel or all(_bos(temel.get(x)) for x in ("fk", "pddd")):
+        ekle(0, "F/K ve PD/DD: temel veri yok.")
+    else:
+        fk, pddd = temel.get("fk"), temel.get("pddd")
+        if not _bos(fk):
+            if 0 < fk < 10:
+                ekle(a["fk"], f"F/K {fk:.1f}: düşük (ucuz) değerleme.")
+            elif fk > 25 or fk <= 0:
+                ekle(-a["fk"], f"F/K {fk:.1f}: yüksek değerleme ya da zarar.")
+            else:
+                ekle(0, f"F/K {fk:.1f}: olağan.")
+        if not _bos(pddd):
+            if pddd < 1:
+                ekle(a["pddd"], f"PD/DD {pddd:.2f}: defter değerinin altında.")
+            elif pddd > 4:
+                ekle(-a["pddd"], f"PD/DD {pddd:.2f}: yüksek.")
+            else:
+                ekle(0, f"PD/DD {pddd:.2f}: olağan.")
+
+    return kirp(sum(x.katki for x in G)), G
+
+
+# --- Aralık ve sinyal -----------------------------------------------------------
+
+def beklenen_aralik(df: pd.DataFrame, gun: int = 5) -> tuple[float, float]:
+    """Son kapanış ± ATR14 × √gun."""
+    atr = g.atr(df, 14)["atr14"].iloc[-1]
+    k = float(df["kapanis"].iloc[-1])
+    if _bos(atr):
+        return math.nan, math.nan
+    yayilim = float(atr) * math.sqrt(gun)
+    return k - yayilim, k + yayilim
+
+
+def hisse_sinyali(sembol: str, df: pd.DataFrame, temel: dict | None) -> Sinyal:
+    kp, kg = kisa_vade_puanla(df)
+    up, ug = uzun_vade_puanla(df, temel)
+    alt, ust = beklenen_aralik(df, 5)
+    return Sinyal(sembol, kp, gorunum(kp), up, gorunum(up), kg + ug, alt, ust)

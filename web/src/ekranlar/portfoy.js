@@ -1,0 +1,298 @@
+// Portföy ekranı: toplam, dağılım, eldeki hisseler, işlem formu ve geçmişi.
+import { htmlKac, sayiBicimle, tarihBicimle, tlBicimle, tonu, yuzdeBicimle } from "../bicim.js";
+import { portfoyOzeti, PortfoyHatasi } from "../portfoy.js";
+import { bugunIstanbul } from "../portfoy_deposu.js";
+import { hisseAdresi } from "../yonlendirme.js";
+import { UYARI_METNI } from "../ayarlar.js";
+
+const isaretliTl = (x) => (x === null ? "–" : `${x > 0 ? "+" : ""}${tlBicimle(x)}`);
+const isaretliSayi = (x) => (x === null ? "–" : `${x > 0 ? "+" : ""}${sayiBicimle(x, 2)}`);
+// Hafta sonu + resmi tatil payı: bundan eski kapanış "güncellenmedi" sayılır.
+const ESKI_VERI_GUN = 4;
+const ton = tonu;
+
+const SABLON = `
+  <header class="ust ust-duz">
+    <p class="marka">Borsa Kaplanı</p>
+    <h1 class="ekran-adi">Portföy</h1>
+  </header>
+  <main class="icerik">
+    <section class="toplam" aria-label="Portföy toplamı">
+      <p class="toplam-etiket">Güncel değer</p>
+      <p class="toplam-deger" data-alan="toplam-deger">–</p>
+      <dl class="toplam-alt">
+        <div><dt>Kâr/zarar</dt><dd data-alan="toplam-kz">–</dd></div>
+        <div><dt>Satışlardan gerçekleşen</dt><dd data-alan="gerceklesen">–</dd></div>
+      </dl>
+      <p class="not" data-alan="fiyat-tarihi" hidden></p>
+      <p class="not" data-alan="fiyatsiz" hidden></p>
+    </section>
+
+    <p class="bos" data-alan="bos" hidden>Portföyün boş. Aşağıdan ilk alışını gir.</p>
+
+    <section data-alan="dagilim-bolum" hidden>
+      <h2>Dağılım</h2>
+      <ol class="dagilim" data-alan="dagilim"></ol>
+    </section>
+
+    <section data-alan="hisseler-bolum" hidden>
+      <h2>Hisseler</h2>
+      <table class="izleme portfoy" data-alan="hisseler">
+        <thead><tr><th scope="col">Hisse</th><th scope="col">Değer</th><th scope="col">K/Z</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>İşlem ekle</h2>
+      <form class="islem-formu" autocomplete="off" novalidate>
+        <fieldset class="tur-secimi">
+          <legend class="gizli">İşlem türü</legend>
+          <label><input type="radio" name="tur" value="alis" checked /><span>Alış</span></label>
+          <label><input type="radio" name="tur" value="satis" /><span>Satış</span></label>
+        </fieldset>
+        <label class="alan alan-genis">Hisse
+          <input name="sembol" type="text" list="portfoy-semboller" placeholder="THYAO"
+            autocapitalize="characters" autocorrect="off" spellcheck="false" /></label>
+        <datalist id="portfoy-semboller"></datalist>
+        <label class="alan">Adet<input name="adet" type="text" inputmode="numeric" placeholder="100" /></label>
+        <label class="alan">Fiyat (TL)<input name="fiyat" type="text" inputmode="decimal" placeholder="280,50" /></label>
+        <label class="alan alan-genis">Komisyon + BSMV (TL)<input name="komisyon" type="text" inputmode="decimal"
+          placeholder="isteğe bağlı, ör. 12,40" /></label>
+        <label class="alan alan-genis">Tarih<input name="tarih" type="date" /></label>
+        <button type="submit" class="kaydet">Kaydet</button>
+        <p class="form-mesaj" data-alan="form-mesaj" role="status"></p>
+      </form>
+    </section>
+
+    <section data-alan="islemler-bolum" hidden>
+      <h2>İşlemler</h2>
+      <ul class="islemler" data-alan="islemler"></ul>
+    </section>
+
+    <section class="yedek">
+      <h2>Yedek</h2>
+      <p class="not">İşlemlerin yalnız bu telefonda. Ara sıra yedeği Dosyalar'a kaydet; telefon
+        değişirse ya da kayıtlar silinirse oradan geri yükleyebilirsin.</p>
+      <div class="yedek-dugmeleri">
+        <button type="button" data-alan="yedek-indir">Yedeği kaydet</button>
+        <label class="dugme">Yedekten yükle
+          <input type="file" accept="application/json,.json" data-alan="yedek-dosya" hidden /></label>
+      </div>
+      <p class="form-mesaj" data-alan="yedek-mesaj" role="status"></p>
+      <button type="button" class="tehlikeli" data-alan="yedek-onay" hidden>Evet, yedeği yükle</button>
+    </section>
+
+    <p class="uyari">Portföy bilgilerin yalnızca bu telefonda saklanır; Safari sekmesi ile Ana Ekran
+      uygulaması ayrı kayıt tutar. Uygulamayı hep Ana Ekran'dan aç. ${UYARI_METNI}</p>
+  </main>
+`;
+
+export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisseAc, bugun = bugunIstanbul }) {
+  kok.innerHTML = SABLON;
+  const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
+  const form = kok.querySelector("form");
+  const alan = (ad) => form.querySelector(`[name="${ad}"]`);
+  alan("tarih").value = bugun();
+
+  let ozetler = {};
+  let semboller = [];
+
+  function formMesaji(metin, hata = false) {
+    $("form-mesaj").textContent = metin;
+    $("form-mesaj").dataset.ton = hata ? "dusus" : "notr";
+  }
+
+  // Fiyatların hangi günün kapanışı olduğu; eski ya da güncellenmemiş veri uyarısı.
+  function fiyatTarihiMetni(toplam) {
+    if (!toplam.fiyatTarihi) return "";
+    const parcalar = [`${tarihBicimle(toplam.fiyatTarihi)} kapanış fiyatlarıyla.`];
+    const gun = Math.round((Date.parse(bugun()) - Date.parse(toplam.fiyatTarihi)) / 86400000);
+    if (gun > ESKI_VERI_GUN) parcalar.push(`Veriler ${gun} gündür güncellenmedi; değerler eski.`);
+    if (toplam.eskiFiyatlilar.length) {
+      parcalar.push(`Güncel değil, eski fiyatla hesaplandı: ${toplam.eskiFiyatlilar.join(", ")}.`);
+    }
+    return parcalar.join(" ");
+  }
+
+  async function ciz() {
+    let islemler;
+    try {
+      islemler = await depo.listele();
+    } catch (hata) {
+      formMesaji(hata.message, true);
+      return;
+    }
+    let ozet;
+    try {
+      ozet = portfoyOzeti(islemler, ozetler);
+    } catch (hata) {
+      formMesaji(hata.message, true);
+      return;
+    }
+    const { satirlar, toplam } = ozet;
+
+    $("toplam-deger").textContent = tlBicimle(toplam.deger);
+    const kz = $("toplam-kz");
+    kz.textContent = `${isaretliTl(toplam.kzTl)} (${yuzdeBicimle(toplam.kzYuzde)})`;
+    kz.dataset.ton = ton(toplam.kzTl);
+    $("gerceklesen").textContent = isaretliTl(toplam.gerceklesenKz);
+    $("gerceklesen").dataset.ton = ton(toplam.gerceklesenKz);
+    $("fiyatsiz").hidden = toplam.fiyatsizlar.length === 0;
+    $("fiyatsiz").textContent = toplam.deger === null
+      ? "Fiyat verisi alınamadı; toplam değer ve kâr/zarar hesaplanamıyor. İnternet bağlantını kontrol et."
+      : `Fiyat bulunamadı, toplama katılmadı: ${toplam.fiyatsizlar.join(", ")}`;
+    $("fiyat-tarihi").hidden = !toplam.fiyatTarihi;
+    $("fiyat-tarihi").textContent = fiyatTarihiMetni(toplam);
+
+    $("bos").hidden = satirlar.length > 0;
+    $("hisseler-bolum").hidden = satirlar.length === 0;
+    kok.querySelector("tbody").innerHTML = satirlar
+      .map((s) => `
+        <tr data-sembol="${htmlKac(s.sembol)}">
+          <td class="sembol"><a href="${htmlKac(hisseAdresi(s.sembol))}">${htmlKac(s.sembol)}</a>
+            <small>${s.adet} adet, ort. ${sayiBicimle(s.ortMaliyet, 2)}</small>
+            ${s.eskiFiyat ? `<small class="eski-fiyat">${tarihBicimle(s.fiyatTarihi)} fiyatı, güncel değil</small>` : ""}</td>
+          <td class="sayi">${s.deger === null ? '<span class="soluk">Fiyat bulunamadı</span>' : sayiBicimle(s.deger, 2)}</td>
+          <td class="sayi" data-ton="${ton(s.kzTl)}">${isaretliSayi(s.kzTl)}<small>${yuzdeBicimle(s.kzYuzde)}</small></td>
+        </tr>`)
+      .join("");
+
+    const fiyatli = satirlar.filter((s) => s.agirlik !== null);
+    $("dagilim-bolum").hidden = fiyatli.length === 0;
+    const enBuyuk = Math.max(...fiyatli.map((s) => s.agirlik), 0);
+    $("dagilim").innerHTML = fiyatli
+      .map((s) => `
+        <li data-sembol="${htmlKac(s.sembol)}">
+          <span class="ad">${htmlKac(s.sembol)}</span>
+          <span class="cubuk" aria-hidden="true"><span style="width:${enBuyuk ? (s.agirlik / enBuyuk) * 100 : 0}%"></span></span>
+          <span class="oran">%${sayiBicimle(s.agirlik * 100, 1)}</span>
+          <span class="gizli">, ${tlBicimle(s.deger)}</span>
+        </li>`)
+      .join("");
+
+    const sirali = [...islemler].sort((a, b) => (a.tarih === b.tarih ? b.id - a.id : a.tarih < b.tarih ? 1 : -1));
+    $("islemler-bolum").hidden = sirali.length === 0;
+    $("islemler").innerHTML = sirali
+      .map((i) => `
+        <li>
+          <span class="islem-tur" data-tur="${i.tur}">${i.tur === "alis" ? "Alış" : "Satış"}</span>
+          <span class="islem-ana"><b>${htmlKac(i.sembol)}</b> ${i.adet} × ${sayiBicimle(i.fiyat, 2)} TL${
+            i.komisyon ? ` + ${sayiBicimle(i.komisyon, 2)} TL komisyon` : ""}
+            <small>${tarihBicimle(i.tarih)}</small></span>
+          <button type="button" data-sil="${i.id}" aria-label="${htmlKac(i.sembol)} ${tarihBicimle(i.tarih)} işlemini sil">Sil</button>
+        </li>`)
+      .join("");
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    formMesaji("");
+    const tur = form.querySelector("input[name=tur]:checked").value;
+    try {
+      await depo.ekle(
+        { tur, sembol: alan("sembol").value, adet: alan("adet").value, fiyat: alan("fiyat").value,
+          komisyon: alan("komisyon").value, tarih: alan("tarih").value },
+        semboller.length ? semboller : undefined
+      );
+      alan("sembol").value = alan("adet").value = alan("fiyat").value = alan("komisyon").value = "";
+      formMesaji(tur === "alis" ? "Alış kaydedildi." : "Satış kaydedildi.");
+      await ciz();
+    } catch (hata) {
+      formMesaji(hata instanceof PortfoyHatasi ? hata.message : `Kaydedilemedi: ${hata.message}`, true);
+    }
+  });
+
+  $("islemler").addEventListener("click", async (e) => {
+    const dugme = e.target.closest("[data-sil]");
+    if (!dugme) return;
+    try {
+      await depo.sil(Number(dugme.dataset.sil));
+      formMesaji("İşlem silindi.");
+      await ciz();
+    } catch (hata) {
+      formMesaji(hata.message, true);
+    }
+  });
+
+  kok.querySelector("tbody").addEventListener("click", (e) => {
+    const satir = e.target.closest("tr[data-sembol]");
+    if (satir) {
+      e.preventDefault();
+      hisseAc(satir.dataset.sembol);
+    }
+  });
+
+  // --- Yedek (denetim 2 #13) ---
+  function yedekMesaji(metin, hata = false) {
+    $("yedek-mesaj").textContent = metin;
+    $("yedek-mesaj").dataset.ton = hata ? "dusus" : "notr";
+  }
+  let bekleyenYedek = null;
+
+  $("yedek-indir").addEventListener("click", async () => {
+    try {
+      const metin = await depo.disaAktar();
+      const ad = `borsa-kaplani-portfoy-${bugun()}.json`;
+      const dosya = new File([metin], ad, { type: "application/json" });
+      const nav = globalThis.navigator;
+      if (nav?.canShare?.({ files: [dosya] }) && nav.share) {
+        await nav.share({ files: [dosya], title: "Borsa Kaplanı portföy yedeği" });
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(dosya);
+        a.download = ad;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      }
+      yedekMesaji(`Yedek hazır: ${ad}`);
+    } catch (hata) {
+      if (hata?.name === "AbortError") return; // paylaşım penceresi kapatıldı
+      yedekMesaji(`Yedek alınamadı: ${hata.message}`, true);
+    }
+  });
+
+  $("yedek-dosya").addEventListener("change", async (e) => {
+    const dosya = e.target.files?.[0];
+    $("yedek-onay").hidden = true;
+    bekleyenYedek = null;
+    if (!dosya) return;
+    try {
+      const kayitlar = await depo.yedekOku(await dosya.text());
+      const mevcut = (await depo.listele()).length;
+      bekleyenYedek = kayitlar;
+      yedekMesaji(`Yedekte ${kayitlar.length} işlem var.` +
+        (mevcut ? ` Yüklersen mevcut ${mevcut} işlem silinir ve yerine bunlar gelir.` : ""));
+      $("yedek-onay").hidden = false;
+    } catch (hata) {
+      yedekMesaji(hata.message, true);
+    }
+    e.target.value = "";
+  });
+
+  $("yedek-onay").addEventListener("click", async () => {
+    if (!bekleyenYedek) return;
+    try {
+      const adet = await depo.yedektenYukle(bekleyenYedek);
+      bekleyenYedek = null;
+      $("yedek-onay").hidden = true;
+      yedekMesaji(`Yedek yüklendi: ${adet} işlem.`);
+      await ciz();
+    } catch (hata) {
+      yedekMesaji(`Yedek yüklenemedi, kayıtlar değişmedi: ${hata.message}`, true);
+    }
+  });
+
+  async function yenile() {
+    try {
+      [ozetler, semboller] = await Promise.all([ozetGetir(), listeGetir()]);
+    } catch (hata) {
+      formMesaji(hata.message, true);
+    }
+    kok.querySelector("datalist").innerHTML = semboller.map((s) => `<option value="${htmlKac(s)}"></option>`).join("");
+    await ciz();
+  }
+
+  await yenile();
+  return { yenile };
+}

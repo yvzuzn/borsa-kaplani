@@ -1,0 +1,222 @@
+import "fake-indexeddb/auto";
+import { describe, expect, it, vi } from "vitest";
+import { portfoyEkraniKur } from "../src/ekranlar/portfoy.js";
+import { portfoyDeposu } from "../src/portfoy_deposu.js";
+
+const OZETLER = {
+  THYAO: { tarih: "2026-12-09", fiyat: 301.5, degisim_yuzde: 1, rsi: 50, rsi_sinyal: "nötr" },
+  ASELS: { tarih: "2026-12-09", fiyat: 70, degisim_yuzde: 1, rsi: 50, rsi_sinyal: "nötr" },
+};
+let n = 0;
+
+async function kur({ ozetler = OZETLER, depo: verilenDepo, bugun = "2026-12-09" } = {}) {
+  document.body.innerHTML = '<div id="k"></div>';
+  const kok = document.getElementById("k");
+  const depo = verilenDepo ?? portfoyDeposu({ ad: `ekran-${++n}`, bugun: () => bugun });
+  const hisseAc = vi.fn();
+  const ekran = await portfoyEkraniKur(kok, {
+    depo, ozetGetir: async () => ozetler, listeGetir: async () => ["ASELS", "THYAO"], hisseAc, bugun: () => bugun,
+  });
+  return { kok, depo, hisseAc, ekran };
+}
+
+async function islemGir(kok, { tur = "alis", sembol, adet, fiyat, tarih = "2026-11-01", komisyon = "" }) {
+  kok.querySelector("[name=komisyon]").value = komisyon;
+  kok.querySelector(`input[name=tur][value=${tur}]`).checked = true;
+  kok.querySelector("[name=sembol]").value = sembol;
+  kok.querySelector("[name=adet]").value = adet;
+  kok.querySelector("[name=fiyat]").value = fiyat;
+  kok.querySelector("[name=tarih]").value = tarih;
+  kok.querySelector("form").dispatchEvent(new Event("submit", { cancelable: true }));
+  await vi.waitFor(() => expect(kok.querySelector("[data-alan=form-mesaj]").textContent).not.toBe(""));
+}
+
+const metin = (kok, alan) => kok.querySelector(`[data-alan="${alan}"]`).textContent.trim();
+const hisseSatirlari = (kok) => [...kok.querySelectorAll("[data-alan=hisseler] tbody tr")];
+
+describe("portföy ekranı", () => {
+  it("boşken ne yapılacağını söyler, tarih bugünle dolu gelir", async () => {
+    const { kok } = await kur();
+    expect(kok.textContent).toContain("Portföyün boş");
+    expect(kok.querySelector("[name=tarih]").value).toBe("2026-12-09");
+  });
+
+  it("alış girilince hisse listede, toplam ve K/Z görünür", async () => {
+    const { kok } = await kur();
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "280" });
+    expect(metin(kok, "form-mesaj")).toBe("Alış kaydedildi.");
+    const [satir] = hisseSatirlari(kok);
+    expect(satir.dataset.sembol).toBe("THYAO");
+    expect(satir.textContent).toContain("10 adet");
+    expect(satir.textContent).toContain("ort. 280,00");
+    expect(metin(kok, "toplam-deger")).toBe("3.015,00 TL");
+    expect(metin(kok, "toplam-kz")).toBe("+215,00 TL (+%7,7)");
+    expect(kok.querySelector("[data-alan=toplam-kz]").dataset.ton).toBe("yukselis");
+  });
+
+  it("adet 0 girilince hata verir, kayıt eklenmez", async () => {
+    const { kok, depo } = await kur();
+    await islemGir(kok, { sembol: "thyao", adet: "0", fiyat: "280" });
+    expect(metin(kok, "form-mesaj")).toBe("Adet 0'dan büyük tam sayı olmalı.");
+    expect(await depo.listele()).toEqual([]);
+  });
+
+  it("farklı fiyattan alım ve kısmi satış ortalama maliyetle hesaplanır", async () => {
+    const { kok } = await kur();
+    await islemGir(kok, { sembol: "THYAO", adet: "100", fiyat: "280" });
+    await islemGir(kok, { sembol: "THYAO", adet: "100", fiyat: "300" });
+    await islemGir(kok, { tur: "satis", sembol: "THYAO", adet: "50", fiyat: "310", tarih: "2026-11-20" });
+    expect(metin(kok, "form-mesaj")).toBe("Satış kaydedildi.");
+    const [satir] = hisseSatirlari(kok);
+    expect(satir.textContent).toContain("150 adet");
+    expect(satir.textContent).toContain("ort. 290,00");
+    expect(satir.textContent).toContain("+1.725,00");
+    expect(metin(kok, "gerceklesen")).toBe("+1.000,00 TL");
+  });
+
+  it("eldekinden fazla satışta mesaj verir", async () => {
+    const { kok } = await kur();
+    await islemGir(kok, { sembol: "THYAO", adet: "10", fiyat: "280" });
+    await islemGir(kok, { tur: "satis", sembol: "THYAO", adet: "20", fiyat: "300" });
+    expect(metin(kok, "form-mesaj")).toContain("elde 10 adet var");
+  });
+
+  it("dağılım grafiği hisseleri büyükten küçüğe yüzdeleriyle gösterir", async () => {
+    const { kok } = await kur();
+    await islemGir(kok, { sembol: "ASELS", adet: "10", fiyat: "60" });   // 700 TL
+    await islemGir(kok, { sembol: "THYAO", adet: "10", fiyat: "280" });  // 3015 TL
+    const cubuklar = [...kok.querySelectorAll("[data-alan=dagilim] li")];
+    expect(cubuklar.map((li) => li.dataset.sembol)).toEqual(["THYAO", "ASELS"]);
+    expect(cubuklar[0].textContent).toContain("%81,2");
+    expect(cubuklar[1].textContent).toContain("%18,8");
+    expect(cubuklar[0].querySelector(".cubuk span").style.width).toBe("100%");
+  });
+
+  it("hisse satırına dokununca grafik açılır", async () => {
+    const { kok, hisseAc } = await kur();
+    await islemGir(kok, { sembol: "THYAO", adet: "10", fiyat: "280" });
+    hisseSatirlari(kok)[0].querySelector("td").click();
+    expect(hisseAc).toHaveBeenCalledWith("THYAO");
+  });
+
+  it("işlem geçmişinden kayıt silinir", async () => {
+    const { kok, depo } = await kur();
+    await islemGir(kok, { sembol: "THYAO", adet: "10", fiyat: "280" });
+    kok.querySelector("[data-sil]").click();
+    await vi.waitFor(async () => expect(await depo.listele()).toEqual([]));
+    await vi.waitFor(() => expect(hisseSatirlari(kok)).toHaveLength(0));
+  });
+});
+
+
+describe("portföy ekranı: denetim düzeltmeleri", () => {
+  it("fiyat tarihini toplamın altında gösterir (#6)", async () => {
+    const { kok } = await kur();
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "280" });
+    expect(metin(kok, "fiyat-tarihi")).toContain("9 Ara 2026 kapanış fiyatlarıyla");
+  });
+
+  it("bir hissenin fiyatı eskiyse satırda ve toplamda uyarır (#6)", async () => {
+    const { kok } = await kur({ ozetler: { ...OZETLER, ASELS: { ...OZETLER.ASELS, tarih: "2026-12-04" } } });
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "280" });
+    await islemGir(kok, { sembol: "asels", adet: "10", fiyat: "60" });
+    const satir = hisseSatirlari(kok).find((s) => s.dataset.sembol === "ASELS");
+    expect(satir.textContent).toContain("4 Ara 2026 fiyatı");
+    expect(metin(kok, "fiyat-tarihi")).toContain("ASELS");
+  });
+
+  it("veriler günlerdir güncellenmediyse uyarır (#6)", async () => {
+    const { kok } = await kur({ bugun: "2026-12-20" });
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "280", tarih: "2026-12-01" });
+    expect(metin(kok, "fiyat-tarihi")).toContain("11 gündür güncellenmedi");
+  });
+
+  it("fiyat verisi hiç yoksa 0 TL yerine hata gösterir (#8)", async () => {
+    const { kok } = await kur({ ozetler: {} });
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "280" });
+    expect(metin(kok, "toplam-deger")).toBe("–");
+    expect(metin(kok, "fiyatsiz")).toContain("Fiyat verisi alınamadı");
+  });
+
+  it("komisyon girilirse K/Z'ye yansır (#11)", async () => {
+    const { kok } = await kur();
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "280", komisyon: "15" });
+    expect(metin(kok, "toplam-kz")).toBe("+200,00 TL (+%7,1)");
+  });
+
+  it("kayıtlar okunamazsa ekranda söyler (#14)", async () => {
+    const bozuk = { listele: async () => { throw new Error("Portföy kayıtları okunamıyor."); },
+      ekle: async () => {}, sil: async () => {} };
+    const { kok } = await kur({ depo: bozuk });
+    expect(metin(kok, "form-mesaj")).toContain("Portföy kayıtları okunamıyor");
+  });
+
+  it("verilerin yalnız bu telefonda durduğunu ve silinebileceğini söyler (#14)", async () => {
+    const { kok } = await kur();
+    expect(kok.textContent).toContain("Ana Ekran");
+  });
+});
+
+describe("kaçış (denetim 28)", () => {
+  it("bozuk kayıttaki ve listedeki sembol HTML olarak çalışmaz", async () => {
+    const kotu = '<img src=x onerror="alert(1)">';
+    const depo = {
+      listele: async () => [{ id: 1, tur: "alis", sembol: kotu, adet: 1, fiyat: 10, komisyon: 0, tarih: "2026-11-01" }],
+      ekle: async () => {}, sil: async () => {},
+    };
+    document.body.innerHTML = '<div id="k"></div>';
+    const kok = document.getElementById("k");
+    await portfoyEkraniKur(kok, {
+      depo, ozetGetir: async () => ({}), listeGetir: async () => [kotu], hisseAc: vi.fn(), bugun: () => "2026-12-09",
+    });
+    await vi.waitFor(() => expect(kok.textContent).toContain("<img"));
+    expect(kok.querySelector("img")).toBeNull();
+  });
+});
+
+describe("portföy yedeği (denetim 2 #13)", () => {
+  it("yedek dosyası paylaşılır (iPhone: Dosyalar'a kaydet)", async () => {
+    const { kok } = await kur();
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "280" });
+    const paylas = vi.fn(async () => {});
+    globalThis.navigator.canShare = () => true;
+    globalThis.navigator.share = paylas;
+    kok.querySelector("[data-alan=yedek-indir]").click();
+    await vi.waitFor(() => expect(paylas).toHaveBeenCalled());
+    const [dosya] = paylas.mock.calls[0][0].files;
+    expect(dosya.name).toBe("borsa-kaplani-portfoy-2026-12-09.json");
+    expect(JSON.parse(await dosya.text()).islemler).toHaveLength(1);
+    delete globalThis.navigator.canShare;
+    delete globalThis.navigator.share;
+  });
+
+  it("yedek seçilince önce onay ister, onaydan sonra yükler", async () => {
+    const kaynak = await kur();
+    await islemGir(kaynak.kok, { sembol: "thyao", adet: "10", fiyat: "280" });
+    const yedek = await kaynak.depo.disaAktar();
+
+    const { kok, depo } = await kur();
+    await islemGir(kok, { sembol: "asels", adet: "3", fiyat: "70" });
+    const girdi = kok.querySelector("[data-alan=yedek-dosya]");
+    Object.defineProperty(girdi, "files", { value: [new File([yedek], "y.json")] });
+    girdi.dispatchEvent(new Event("change"));
+    await vi.waitFor(() => expect(kok.querySelector("[data-alan=yedek-onay]").hidden).toBe(false));
+    expect(metin(kok, "yedek-mesaj")).toContain("1 işlem");
+    expect(metin(kok, "yedek-mesaj")).toContain("mevcut 1 işlem silinir");
+    expect((await depo.listele())[0].sembol).toBe("ASELS"); // onaysız değişmez
+
+    kok.querySelector("[data-alan=yedek-onay]").click();
+    await vi.waitFor(() => expect(metin(kok, "yedek-mesaj")).toContain("yüklendi"));
+    expect((await depo.listele()).map((k) => k.sembol)).toEqual(["THYAO"]);
+    expect(hisseSatirlari(kok).map((s) => s.dataset.sembol)).toEqual(["THYAO"]);
+  });
+
+  it("bozuk yedekte hatayı gösterir, onay düğmesi çıkmaz", async () => {
+    const { kok } = await kur();
+    const girdi = kok.querySelector("[data-alan=yedek-dosya]");
+    Object.defineProperty(girdi, "files", { value: [new File(["{bozuk"], "y.json")] });
+    girdi.dispatchEvent(new Event("change"));
+    await vi.waitFor(() => expect(metin(kok, "yedek-mesaj")).toContain("okunamadı"));
+    expect(kok.querySelector("[data-alan=yedek-onay]").hidden).toBe(true);
+  });
+});

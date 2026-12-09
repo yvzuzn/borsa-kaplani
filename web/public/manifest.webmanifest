@@ -1,0 +1,16 @@
+{
+  "name": "Borsa Kaplanı",
+  "short_name": "Borsa Kaplanı",
+  "description": "BIST portföy, izleme ve dürüst tahmin.",
+  "lang": "tr",
+  "start_url": "./#/portfoy",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0D1620",
+  "theme_color": "#0D1620",
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
