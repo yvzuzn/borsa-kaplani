@@ -43,6 +43,8 @@ python -m src.toplayici --tur kapanis
 # Hisse ekranı için JSON üret (internet gerekir) → web/public/veri/
 python -m src.disa_aktar THYAO ASELS GARAN
 python -m src.disa_aktar           # semboller izlenecekler.txt'den
+# Toplayıcı fiyat/tahmini izlenecekler.txt + bist100.txt ile, KAP haberini yalnız izlenecekler.txt ile yapar
+python -m src.piyasa_aktar         # Piyasa ekranı: piyasa.json (endeks, döviz, altın, BIST 100)
 
 # Web arayüzü
 cd web && npm ci && npm run dev    # npm test ile Vitest
