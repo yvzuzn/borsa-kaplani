@@ -53,11 +53,11 @@ describe("gelismeKartiHtml", () => {
     expect(d.querySelector(".gelismeler.onemli a").getAttribute("rel")).toContain("noopener");
   });
 
-  it("etiket doğrulanmadıysa bunu açıkça yazar", () => {
+  it("etiketin otomatik olduğunu ve ölçümünü sade notta yazar, güvenme uyarısı yok", () => {
     const d = dom(gelismeKartiHtml(sahteGelisme()));
-    expect(d.querySelector("[data-guven]").dataset.guven).toBe("dusuk");
-    expect(d.textContent).toContain("güvenme");
+    expect(d.textContent).toContain("otomatik");
     expect(d.textContent).toContain("ölçülmedi");
+    expect(d.textContent).not.toMatch(/güvenme|güvenilmez/i);
   });
 
   it("etiketsiz haberler ayrı, kapalı bir bölümde", () => {

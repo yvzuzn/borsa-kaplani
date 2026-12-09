@@ -8,7 +8,7 @@ KAP neden değil: kap.org.tr hisse başına sorgu istiyor ve 5 hissede bile 429 
 
 Olumlu/olumsuz etiketi başlıktaki açık anahtar kelimelerden gelir (hangi kelime
 olduğu da yazılır). Dil modeli değildir; gerçek başlıklarda doğruluğu ve haberin
-fiyata etkisi ölçülmedi. Ekranda bu açıkça söylenir.
+fiyata etkisi ölçülmedi. Ekranda bu sade bir notla yazılır (Yavuz: "güvenme" uyarısı yok).
 
 Kullanım (proje klasöründen, internet gerekir):
     python -m src.gelismeler THYAO ASELS
@@ -248,8 +248,8 @@ def kural_dogrulamasi(csv_yolu=DOGRULAMA_DOSYASI) -> dict:
         "ornek": ornek, "dogru": dogru, "yanlis": yanlis, "etiketsiz": etiketsiz,
         "guvenilir": False,
         "neden": (f"Elle etiketlenmiş {ornek} örnek şirket açıklamasında {dogru} doğru, {yanlis} "
-                  f"yanlış, {etiketsiz} etiketsiz. Bu örnekler yazılı bildirim metni; etiket "
-                  "gerçek haber başlıklarında ölçülmedi, bu yüzden güvenilir sayılmaz."),
+                  f"yanlış, {etiketsiz} etiketsiz (örnekler yazılı bildirim metni); etiket "
+                  "gerçek haber başlıklarında ölçülmedi."),
     }
 
 

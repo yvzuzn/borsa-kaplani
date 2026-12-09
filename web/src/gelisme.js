@@ -30,9 +30,8 @@ export function gelismeKartiHtml(veri) {
   const onemli = veri.onemli ?? [];
   const diger = veri.diger ?? [];
   const d = veri.dogrulama ?? {};
-  const guvenNotu = d.guvenilir === true
-    ? `Olumlu/olumsuz etiketi otomatik. ${kac(d.neden ?? "")}`
-    : `Olumlu/olumsuz etiketi otomatik ve doğrulanmadı; etikete güvenme, başlığı kendin oku. ${kac(d.neden ?? "")}`;
+  // Yavuz (2026-12-09): "güvenilmez/güvenme" uyarısı yok; ölçüm sade notta kalır.
+  const guvenNotu = `Olumlu/olumsuz etiketi başlıktaki anahtar kelimeden otomatik verilir. ${kac(d.neden ?? "")}`;
   const liste = onemli.length
     ? `<ul class="gelismeler onemli">${onemli.map(haberHtml).join("")}</ul>`
     : `<p>Son ${veri.gun ?? 30} günde bilinen yayınlarda bu şirkete özgü olumlu ya da olumsuz haber bulunamadı.</p>`;
@@ -44,6 +43,6 @@ export function gelismeKartiHtml(veri) {
     <p class="soluk">Son ${veri.gun ?? 30} gün${veri.tarih ? `, ${tarihBicimle(veri.tarih)} itibarıyla` : ""}</p>
     ${liste}
     ${digerHtml}
-    <p class="not guven-notu" data-guven="${d.guvenilir === true ? "yuksek" : "dusuk"}">${guvenNotu}</p>
+    <p class="not">${guvenNotu}</p>
     <p class="not">Kaynak: ${kac(veri.kaynak ?? "")}. ${kac(veri.not ?? "")}</p>`;
 }
