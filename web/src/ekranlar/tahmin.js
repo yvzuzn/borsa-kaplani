@@ -4,6 +4,7 @@
 import { TAHMIN_UYARISI, VARSAYILAN_TAHMIN_GUNU } from "../ayarlar.js";
 import { htmlKac as kac, sayiBicimle, tarihBicimle, tlBicimle, tonu, yuzdeBicimle } from "../bicim.js";
 import { bantGunu, beklenenMetni, ozellikAdi, tahminGrafigiSvg, UFUK_SECENEKLERI, yonMetni } from "../tahmin.js";
+import { hisseAra } from "../hisse_adlari.js";
 import { VeriYokHatasi } from "../veri.js";
 
 const isaretli = (n) => (n > 0 ? `+${n}` : `${n}`);
@@ -22,8 +23,13 @@ const SABLON = `
   <header class="ust">
     <p class="marka">Borsa Kaplanı</p>
     <h1 class="ekran-adi">Tahmin</h1>
-    <label class="gizli" for="tahmin-hisse">Hisse</label>
-    <select id="tahmin-hisse" class="hisse-secici"></select>
+    <div class="tahmin-arama">
+      <label class="gizli" for="tahmin-hisse">Hisse ara (kod ya da şirket adı)</label>
+      <input id="tahmin-hisse" class="hisse-secici" type="search" autocomplete="off" autocapitalize="characters"
+        spellcheck="false" enterkeyhint="search" placeholder="Kod ya da şirket adı yaz"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tahmin-oneriler">
+      <ul class="oneriler" id="tahmin-oneriler" data-alan="tahmin-oneriler" role="listbox" hidden></ul>
+    </div>
   </header>
   <main class="icerik tahmin" data-alan="icerik">
     <p class="mesaj" data-alan="mesaj" role="status" hidden></p>
@@ -108,7 +114,9 @@ const SABLON = `
 export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, depo, sembol: istenen = null }) {
   kok.innerHTML = SABLON;
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
-  const secici = kok.querySelector("select");
+  const secici = kok.querySelector("#tahmin-hisse");
+  const oneriKutusu = kok.querySelector('[data-alan="tahmin-oneriler"]');
+  let liste = [];
   let veri = null;
   let gun = VARSAYILAN_TAHMIN_GUNU;
   let istekNo = 0;
@@ -273,7 +281,7 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, depo, semb
       if (no !== istekNo) return;
       $("govde").hidden = true;
       mesajGoster(hata instanceof VeriYokHatasi
-        ? `${sembol} için tahmin verisi yok. Bu hisse henüz tahmin üretilen listede değil.`
+        ? `${sembol} için tahmin verisi yok. Tahmin yalnız BIST 100 ve izlenen hisseler için üretiliyor.`
         : hata.message);
     }
   }
@@ -284,13 +292,55 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, depo, semb
     gun = Number(d.dataset.gun);
     bandiCiz();
   });
-  secici.addEventListener("change", () => ac(secici.value));
 
-  let liste = [];
+  // --- Kod ya da şirket adıyla öneri (portföydeki hisse alanıyla aynı arama) ---
+  function oneriKapat() {
+    oneriKutusu.hidden = true;
+    secici.setAttribute("aria-expanded", "false");
+  }
+  function onerileriGoster() {
+    const bulunan = hisseAra(liste, secici.value, 6);
+    if (bulunan.length === 0) {
+      oneriKutusu.innerHTML = "";
+      oneriKapat();
+      return;
+    }
+    oneriKutusu.innerHTML = bulunan
+      .map((h) => `<li role="option"><button type="button" data-oneri="${kac(h.sembol)}">${kac(h.sembol)}${
+        h.ad ? ` <small>${kac(h.ad)}</small>` : ""}</button></li>`)
+      .join("");
+    oneriKutusu.hidden = false;
+    secici.setAttribute("aria-expanded", "true");
+  }
+  function sec(sembol) {
+    oneriKapat();
+    secici.blur();
+    ac(sembol);
+  }
+  // Dokunurken giriş alanı odağı kaybetmesin, yoksa liste tıklamadan önce kapanır.
+  oneriKutusu.addEventListener("pointerdown", (e) => e.preventDefault());
+  oneriKutusu.addEventListener("mousedown", (e) => e.preventDefault());
+  oneriKutusu.addEventListener("click", (e) => {
+    const dugme = e.target.closest("[data-oneri]");
+    if (dugme) sec(dugme.dataset.oneri);
+  });
+  secici.addEventListener("input", onerileriGoster);
+  secici.addEventListener("focus", () => secici.select());
+  secici.addEventListener("blur", () => {
+    oneriKapat();
+    // Seçmeden çıkılırsa açık hissenin kodu geri gelir.
+    if (veri && !secici.value.trim()) secici.value = veri.sembol;
+  });
+  secici.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") oneriKapat();
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const ilkOneri = hisseAra(liste, secici.value, 1)[0];
+    if (ilkOneri) sec(ilkOneri.sembol);
+  });
+
   try { liste = (await listeGetir()) ?? []; } catch { liste = []; }
   const ilk = istenen ?? depo.oku("tahmin-sembol") ?? liste[0] ?? null;
-  const secenekler = ilk && !liste.includes(ilk) ? [...liste, ilk] : liste;
-  secici.innerHTML = secenekler.map((s) => `<option value="${kac(s)}">${kac(s)}</option>`).join("");
   if (ilk) await ac(ilk);
   else mesajGoster("Henüz tahmin üretilmiş hisse yok.");
 
