@@ -99,13 +99,13 @@ describe("izleme ekranı", () => {
     expect(hucreler(asels)[4]).toBe("–");
   });
 
-  it("beklenen yarınki değişimi ve güven etiketini gösterir, yoksa tire koyar", async () => {
+  it("beklenen yarınki değişimi gösterir, güvenilmez yazmaz, yoksa tire koyar", async () => {
     const { kok } = await kur();
     const basliklar = [...kok.querySelectorAll("thead th")].map((th) => th.textContent.trim());
     expect(basliklar[5]).toBe("Beklenen");
     const [thyao, asels] = satirlar(kok);
     expect(hucreler(thyao)[5]).toMatch(/^\+%0,8/);
-    expect(hucreler(thyao)[5]).toContain("güvenilmez");
+    expect(hucreler(thyao)[5]).not.toMatch(/güven/i);
     expect(hucreler(asels)[5]).toBe("–");
   });
 
@@ -164,7 +164,7 @@ describe("izleme ekranı: eski fiyat uyarısı (denetim #6)", () => {
 });
 
 describe("izleme ekranı: yarın aralığının geçmiş isabeti (denetim #21)", () => {
-  it("aralığın geçmişte ne kadar tuttuğunu hücrede yazar, güvenilmezse işaretler", async () => {
+  it("aralığın geçmişte ne kadar tuttuğunu hücrede yazar, güvenme uyarısı yazmaz", async () => {
     document.body.innerHTML = '<div id="k"></div>';
     const kok = document.getElementById("k");
     const ozetler = {
@@ -175,7 +175,7 @@ describe("izleme ekranı: yarın aralığının geçmiş isabeti (denetim #21)",
     const [thyao, asels] = [...kok.querySelectorAll("tbody tr")];
     expect(thyao.querySelector(".yarin").textContent).toContain("tuttu %79");
     expect(asels.querySelector(".yarin").textContent).toContain("tuttu %74");
-    expect(asels.querySelector(".yarin").textContent).toContain("güvenme");
+    expect(asels.querySelector(".yarin").textContent).not.toMatch(/güven/i);
   });
 });
 

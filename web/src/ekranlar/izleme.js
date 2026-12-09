@@ -39,9 +39,8 @@ const SABLON = `
 function yarinHucresi(e) {
   if (!e) return "–";
   const isabet = e.isabet === null || e.isabet === undefined ? "" : `tuttu %${Math.round(e.isabet)}`;
-  const guven = e.guvenilir === false ? " · güvenme" : "";
   return `${yuzdeBicimle(e.alt_yuzde)} / ${yuzdeBicimle(e.ust_yuzde)}` +
-    (isabet ? `<small class="${e.guvenilir === false ? "eski-fiyat" : "soluk"}">${isabet}${guven}</small>` : "");
+    (isabet ? `<small class="soluk">${isabet}</small>` : "");
 }
 
 function satirHtml(s, eskiTarih) {

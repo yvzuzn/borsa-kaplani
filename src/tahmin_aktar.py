@@ -53,7 +53,7 @@ KISA_VADE_UFUK = 10
 UZUN_DOGRULAMA = {
     "guvenilir": False,
     "neden": ("Uzun vade (3–12 ay) görünümü geçmişte test edilmedi: 5 yıllık veride bu "
-              "uzunlukta yeterli bağımsız örnek yok. Bilgi olarak göster, güvenme."),
+              "uzunlukta yeterli bağımsız örnek yok."),
 }
 
 

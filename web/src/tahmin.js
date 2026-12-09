@@ -72,33 +72,26 @@ export function tahminGrafigiSvg(gecmis, bant, gun) {
 </svg>`;
 }
 
-/** Beklenen değişim satırının metinleri. Sayı her zaman yazılır; güvenilmezse
- *  etiket bunu açıkça söyler (gizlenmez, süslenmez). */
+/** Beklenen değişim satırının metinleri. Yavuz'un isteğiyle (2026-12-09) "güvenilmez/güvenme"
+ *  uyarısı yazılmaz; geçmiş isabet yalnız sayı olarak, sade notta durur. */
 export function beklenenMetni(g) {
   const baslik = g.ufuk === 1
     ? `Yarın (${tarihBicimle(g.tarih)})`
     : `${g.ufuk} iş günü sonra (${tarihBicimle(g.tarih)})`;
-  const aralikNotu = g.aralik_guvenilir === false
-    ? `Bu aralığa güvenme: geçmişte ${g.aralik_ornek} örnekte %${Math.round(g.aralik_isabeti)} tuttu (hedef %80).`
-    : `Aralık geçmişte ${g.aralik_ornek} örnekte %${Math.round(g.aralik_isabeti)} tuttu (hedef %80).`;
+  const aralikNotu = `Aralık geçmişte ${g.aralik_ornek} örnekte %${Math.round(g.aralik_isabeti)} tuttu (hedef %80).`;
   return {
     baslik,
     sayi: yuzdeBicimle(g.yuzde),
     ton: tonu(Math.round(g.yuzde * 10)),
     aralik: `%80 ihtimalle ${yuzdeBicimle(g.alt_yuzde)} ile ${yuzdeBicimle(g.ust_yuzde)} arası ` +
       `(${tlBicimle(g.alt)} – ${tlBicimle(g.ust)})`,
-    etiket: g.etiket,
-    guven: g.guvenilir === true ? "yuksek" : "dusuk",
     isabet: `Geçmişte yönü %${Math.round(g.yon_dogrulugu)} tuttu, ortalama hata ${sayiBicimle(g.mae, 2)} puan.`,
     aralikNotu,
   };
 }
 
-/** Liste hücresi (İzleme, Piyasa): beklenen yarınki %; tutmadıysa altında "güvenilmez". */
+/** Liste hücresi (İzleme, Piyasa): beklenen yarınki %. */
 export function beklenenHucresi(b) {
   if (!b || b.yuzde === null || b.yuzde === undefined) return "–";
-  const etiket = b.guvenilir === true
-    ? `<small class="soluk">tuttu</small>`
-    : `<small class="eski-fiyat">güvenilmez</small>`;
-  return `<span data-ton="${tonu(Math.round(b.yuzde * 10))}">${yuzdeBicimle(b.yuzde)}</span>${etiket}`;
+  return `<span data-ton="${tonu(Math.round(b.yuzde * 10))}">${yuzdeBicimle(b.yuzde)}</span>`;
 }

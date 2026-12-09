@@ -91,25 +91,23 @@ describe("beklenenMetni", () => {
     guvenilir: false, etiket: "Güvenilmez — yazı-turadan iyi değil", neden: "Son 2 yılda ...",
   };
 
-  it("sayıyı büyük ve net yazar, aralığı ve etiketi ekler", () => {
+  it("sayıyı büyük ve net yazar, aralığı ekler, güven etiketi vermez", () => {
     const m = beklenenMetni(g);
     expect(m.baslik).toBe("Yarın (10 Ara 2026)");
     expect(m.sayi).toBe("+%0,8");
     expect(m.aralik).toBe("%80 ihtimalle -%2,1 ile +%3,4 arası (293,60 TL – 310,30 TL)");
-    expect(m.etiket).toBe("Güvenilmez — yazı-turadan iyi değil");
-    expect(m.guven).toBe("dusuk");
+    expect(m.etiket).toBeUndefined();
     expect(m.isabet).toBe("Geçmişte yönü %51 tuttu, ortalama hata 1,42 puan.");
   });
 
-  it("5 gün için başlık ve güvenilir etiket", () => {
+  it("5 gün için başlık", () => {
     const m = beklenenMetni({ ...g, ufuk: 5, tarih: "2026-12-16", guvenilir: true, etiket: "Geçmişte tuttu" });
     expect(m.baslik).toBe("5 iş günü sonra (16 Ara 2026)");
-    expect(m.guven).toBe("yuksek");
   });
 
-  it("aralık geçmişte tutmadıysa bunu söyler", () => {
+  it("aralık geçmişte tutmadıysa da yalnız isabeti yazar, güvenme demez", () => {
     const m = beklenenMetni({ ...g, aralik_guvenilir: false, aralik_isabeti: 70.1 });
-    expect(m.aralikNotu).toContain("güvenme");
+    expect(m.aralikNotu).not.toMatch(/güven/i);
     expect(m.aralikNotu).toContain("%70");
   });
 });
