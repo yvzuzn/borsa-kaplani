@@ -296,3 +296,45 @@ describe("fiyatı otomatik doldurma ve anlık tutar", () => {
     expect(metin(kok, "fiyat-notu")).toBe("");
   });
 });
+
+describe("hisse alanında isimle öneri", () => {
+  const yaz = (kok, ad, deger) => {
+    const g = kok.querySelector(`[name=${ad}]`);
+    g.value = deger;
+    g.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  const oneriler = (kok) => [...kok.querySelectorAll("[data-alan=sembol-oneriler] [data-oneri]")];
+
+  it("şirket adı yazınca kod ve adıyla öneri çıkar", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector("[data-alan=sembol-oneriler]").hidden).toBe(true);
+    yaz(kok, "sembol", "türk hava");
+    const [oneri] = oneriler(kok);
+    expect(oneriler(kok)).toHaveLength(1);
+    expect(oneri.dataset.oneri).toBe("THYAO");
+    expect(oneri.textContent).toContain("Türk Hava Yolları");
+    expect(kok.querySelector("[data-alan=sembol-oneriler]").hidden).toBe(false);
+  });
+
+  it("öneriye dokununca kod yazılır, liste kapanır, fiyat dolar", async () => {
+    const { kok } = await kur();
+    yaz(kok, "sembol", "aselsan");
+    oneriler(kok)[0].click();
+    expect(kok.querySelector("[name=sembol]").value).toBe("ASELS");
+    expect(kok.querySelector("[data-alan=sembol-oneriler]").hidden).toBe(true);
+    expect(kok.querySelector("[name=fiyat]").value).toBe("70,00");
+  });
+
+  it("toplanan hisselerin dışını önermez, eşleşme yoksa liste gizli", async () => {
+    const { kok } = await kur();
+    yaz(kok, "sembol", "akbank");
+    expect(oneriler(kok)).toHaveLength(0);
+    expect(kok.querySelector("[data-alan=sembol-oneriler]").hidden).toBe(true);
+  });
+
+  it("tam kod yazılınca liste kapanır", async () => {
+    const { kok } = await kur();
+    yaz(kok, "sembol", "THYAO");
+    expect(kok.querySelector("[data-alan=sembol-oneriler]").hidden).toBe(true);
+  });
+});

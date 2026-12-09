@@ -176,6 +176,7 @@
   - Test: jsdom'da form `thyao`, 10, 280 ile gönderilince listede THYAO görünür. Adet 0 girilince hata mesajı çıkar ve kayıt eklenmez.
 
   - Ek (2026-12-09, Yavuz isteği): İşlem formunda hisse seçilince fiyat son kapanışla dolar (elle yazılan fiyat ezilmez, hangi günün kapanışı olduğu yazar); adet girilince tutar anında görünür, komisyon varsa alışta eklenir, satışta düşülür.
+  - Ek (2026-12-09, Yavuz isteği): Hisse alanında kod ya da şirket adıyla öneri listesi (ör. "türk hava" → THYAO; Türkçe harfsiz yazım da bulur). Yalnız toplanan hisseler önerilir; adlar `web/src/hisse_adlari.js` (KAP unvanları), bist100.txt değişince test eksik adı yakalar.
 - [ ] **4.4 Günün en çok yükselenleri**
   - Dosyalar: `web/src/tarama.js`, `web/tests/tarama.test.js`, `web/src/ekranlar/portfoy.js`
   - Yapılacak: `enCokYukselenler(ozet, n, semboller?) -> Satir[]` yazılır. Portföy ekranına "Portföyümde (ilk 5)" ve "Tüm BIST (ilk 10)" sekmeleri eklenir.
