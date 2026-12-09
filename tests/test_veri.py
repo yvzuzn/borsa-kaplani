@@ -416,3 +416,28 @@ def test_internet_var_mi_baglanti_denemesine_gore(monkeypatch):
 
 def test_29_subatta_gecmis_baslangici_28_subata_kayar():
     assert veri._gecmis_baslangici(date(2028, 2, 29)) == date(2023, 2, 28)
+
+
+# --- Kapanışı boş satır (2026-12-10 gece çalıştırmasında tüm tahminleri düşürdü) -----
+
+def test_indirmede_kapanisi_bos_gun_atilir(sahte_yahoo):
+    t = yahoo_tablosu(3)
+    t.iloc[2, t.columns.get_loc("Close")] = float("nan")
+    sahte_yahoo.sonuc = t
+    df = veri.yfinance_indir("THYAO.IS", date(2026, 12, 1))
+    assert len(df) == 2
+    assert df["kapanis"].notna().all()
+
+
+def test_kapanisi_bos_gun_eski_iyi_kaydin_ustune_yazmaz_ve_okunmaz(db):
+    iyi = tablo(date(2026, 12, 7), date(2026, 12, 8))
+    veri.gunluk_veri_getir("THYAO.IS", db_yolu=db, bugun=date(2026, 12, 8),
+                           indirici=SahteIndirici(iyi))
+    # Eski sürümün yazmış olabileceği bozuk satır: kapanış boş
+    with sqlite3.connect(db) as conn:
+        conn.execute("INSERT OR REPLACE INTO gunluk_fiyat VALUES "
+                     "('THYAO.IS', '2026-12-09', 1, 1, 1, NULL, NULL)")
+    df = veri.gunluk_veri_getir("THYAO.IS", db_yolu=db, bugun=date(2026, 12, 8),
+                                indirici=SahteIndirici())
+    assert list(df.index) == [date(2026, 12, 7), date(2026, 12, 8)]
+    assert df["kapanis"].notna().all()

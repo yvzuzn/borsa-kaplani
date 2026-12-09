@@ -108,7 +108,9 @@ def yfinance_indir(sembol: str, baslangic: date) -> pd.DataFrame:
     except OSError as hata:  # requests/curl_cffi bağlantı ve zaman aşımı hataları
         raise BaglantiHatasi(_BAGLANTI_MESAJI.format(sembol=sembol)) from hata
 
-    df = ham.rename(columns=_YAHOO_KOLONLARI)[KOLONLAR].dropna(how="all")
+    # Kapanışı boş gün (Yahoo gece yarısından sonra bazen yarım satır verir) kaydedilmez;
+    # yoksa eski iyi kaydın üstüne yazılır ve tüm tahminler düşer (2026-12-10).
+    df = ham.rename(columns=_YAHOO_KOLONLARI)[KOLONLAR].dropna(subset=["kapanis"])
     df.index = pd.Index([ts.date() for ts in df.index], name="tarih")
     return df
 
@@ -178,7 +180,7 @@ def _yaz(conn, sembol, df: pd.DataFrame) -> None:
 def _oku(conn, sembol) -> pd.DataFrame:
     df = pd.read_sql_query(
         "SELECT tarih, acilis, en_yuksek, en_dusuk, kapanis, hacim "
-        "FROM gunluk_fiyat WHERE sembol = ? ORDER BY tarih",
+        "FROM gunluk_fiyat WHERE sembol = ? AND kapanis IS NOT NULL ORDER BY tarih",
         conn,
         params=(sembol,),
     )
