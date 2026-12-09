@@ -2,8 +2,8 @@
 
     python -m src.toplayici --tur kapanis
 
-Fiyat ve tahmin adımları izlenecekler.txt + bist100.txt hisseleriyle, KAP haberi
-yalnız izlenecekler.txt ile çalışır.
+Piyasa adımı her çalışmada bist500.txt ile; fiyat (izlenecekler + bist500.txt) ve
+tahmin (izlenecekler + bist100.txt) yalnız kapanışta; KAP haberi yalnız izlenecekler.txt.
 
 Sırayla: fiyatlar ve hisse ekranı JSON'u (src.disa_aktar); yalnız kapanış
 çalıştırmasında KAP bildirim duygusu (src.haber_aktar; Yavuz'un kararı: KAP'tan
@@ -24,16 +24,22 @@ from pathlib import Path
 from src.ayarlar import CIKTI_KLASORU, GUNCELLEME_TURLERI, IST
 from src.disa_aktar import IZLENECEKLER_DOSYASI, _json_yaz, sembol_dosyasi_oku
 
-YALNIZ_KAPANISTA = {"haber", "tahmin"}
-# Fiyat ve tahmin izlenenler + BIST 100 ile çalışır (Yavuz, 2026-12-09: tüm BIST yerine
-# BIST 100, günde 4 kez). KAP haberi yalnız izlenenlerde: KAP 5 hissede bile 429 döndü.
-EVREN_DOSYASI = Path("bist100.txt")
+# Fiyat (hisse dosyaları) yalnız kapanışta: gün içinde yarım mum kaydedilmediği için gün içi
+# çalışmada yeni gün verisi zaten yok. Gün içi güncel fiyatlar piyasa adımından gelir.
+# Böylece BIST 500 ücretsiz kotaya sığar.
+YALNIZ_KAPANISTA = {"fiyat", "haber", "tahmin"}
+# Evrenler (Yavuz, 2026-12-09): fiyat/gösterge ve Piyasa ekranı BIST 500; ağır tahminler
+# (backtest, LightGBM) BIST 100. KAP haberi yalnız izlenenlerde: KAP 5 hissede bile 429 döndü.
+# Her listeye izlenecekler.txt hisseleri de eklenir (Piyasa hariç).
+EVREN_DOSYASI = Path("bist500.txt")
+TAHMIN_EVRENI = Path("bist100.txt")
 YALNIZ_IZLENENLERLE = {"haber"}
-YALNIZ_EVRENLE = {"piyasa"}  # Piyasa ekranı: endeks, döviz, altın + BIST 100 (src.piyasa_aktar)
+YALNIZ_EVRENLE = {"piyasa"}  # Piyasa ekranı: endeks, döviz, altın + BIST 500 (src.piyasa_aktar)
+TAHMIN_EVRENIYLE = {"tahmin"}
 
 
 def birlesik_semboller(izlenen_dosya, evren_dosya) -> list[str]:
-    """Önce izlenenler, sonra evren (BIST 100); tekrarlar bir kez. Evren yoksa uyarı."""
+    """Önce izlenenler, sonra evren; tekrarlar bir kez. Evren yoksa uyarı."""
     semboller = sembol_dosyasi_oku(izlenen_dosya)
     try:
         evren = sembol_dosyasi_oku(evren_dosya)
@@ -62,7 +68,8 @@ def main(argv=None, adimlar=None, simdi=None) -> int:
     ayrac.add_argument("--tur", required=True, choices=GUNCELLEME_TURLERI)
     ayrac.add_argument("--klasor", default=str(CIKTI_KLASORU))
     ayrac.add_argument("--dosya", default=str(IZLENECEKLER_DOSYASI), help="İzlenen hisseler")
-    ayrac.add_argument("--evren", default=str(EVREN_DOSYASI), help="Ek hisse evreni (BIST 100)")
+    ayrac.add_argument("--evren", default=str(EVREN_DOSYASI), help="Fiyat ve Piyasa evreni (BIST 500)")
+    ayrac.add_argument("--tahmin-evren", default=str(TAHMIN_EVRENI), help="Tahmin evreni (BIST 100)")
     args = ayrac.parse_args(argv)
 
     if not Path(args.dosya).exists():
@@ -73,6 +80,9 @@ def main(argv=None, adimlar=None, simdi=None) -> int:
     with tempfile.TemporaryDirectory() as gecici:
         birlesik = Path(gecici) / "semboller.txt"
         birlesik.write_text("\n".join(birlesik_semboller(args.dosya, args.evren)) + "\n", encoding="utf-8")
+        tahminlik = Path(gecici) / "tahmin.txt"
+        tahminlik.write_text("\n".join(birlesik_semboller(args.dosya, args.tahmin_evren)) + "\n",
+                             encoding="utf-8")
         for ad, adim in (adimlar if adimlar is not None else varsayilan_adimlar()):
             if ad in YALNIZ_KAPANISTA and args.tur != "kapanis":
                 continue
@@ -80,6 +90,8 @@ def main(argv=None, adimlar=None, simdi=None) -> int:
                 dosya = args.dosya
             elif ad in YALNIZ_EVRENLE and Path(args.evren).exists():
                 dosya = args.evren
+            elif ad in TAHMIN_EVRENIYLE:
+                dosya = str(tahminlik)
             else:
                 dosya = str(birlesik)
             print(f"— {ad}", flush=True)
