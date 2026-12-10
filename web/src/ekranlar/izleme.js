@@ -6,6 +6,7 @@ import { hisseAdresi } from "../yonlendirme.js";
 import { RSI_YAZI } from "../metinler.js";
 import { UYARI_METNI } from "../ayarlar.js";
 import { beklenenHucresi } from "../tahmin.js";
+import { enYeniCanli, sonIslemBicimle } from "../canli.js";
 
 const SABLON = `
   <header class="ust">
@@ -85,8 +86,10 @@ export async function izlemeEkraniKur(kok, { ozetGetir, depo, hisseAc }) {
     kok.querySelector("table").hidden = satirlar.length === 0;
     $("bos").hidden = satirlar.length > 0;
     const eskiler = satirlar.filter(eskiTarihi).map((s) => s.sembol);
+    const canli = enYeniCanli(satirlar.map((s) => ozetler[s.sembol]));
     $("dipnot").textContent = enYeni
-      ? `Fiyatlar ${tarihBicimle(enYeni)} kapanışı` +
+      ? (canli ? `Anlık fiyatlar, son işlem ${sonIslemBicimle(canli)} (~15 dk gecikmeli)`
+        : `Fiyatlar ${tarihBicimle(enYeni)} kapanışı`) +
         (eskiler.length ? ` (güncellenemeyen, eski fiyatlı: ${eskiler.join(", ")})` : "") +
         `. "Veri yok" yazan hisseyi izlenecekler.txt dosyasına ekle.`
       : "";

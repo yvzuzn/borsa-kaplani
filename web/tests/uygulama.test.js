@@ -175,3 +175,43 @@ describe("eski veri uyarısı (denetim 2 #4)", () => {
     expect(uyari(kok).textContent).toContain("bilinmiyor");
   });
 });
+
+describe("anlık fiyat", () => {
+  const T = 1796903160;
+  const kaynak = () => ({ getir: vi.fn(async () => ({ "THYAO.IS": { fiyat: 315.5, degisim_yuzde: 1.9, zaman: T } })) });
+
+  it("ekranlara verilen özet canlı fiyatla güncellenmiş gelir", async () => {
+    const canliKaynak = kaynak();
+    const { kurucular, u, v } = kur("#/izleme", { canliKaynak, zamanlayici: vi.fn() });
+    v.ozetGetir.mockResolvedValue({ THYAO: { tarih: "2026-12-09", fiyat: 300, degisim_yuzde: 0 } });
+    await u.goster();
+    const ozet = await kurucular.izleme.mock.calls[0][1].ozetGetir();
+    expect(ozet.THYAO).toMatchObject({ fiyat: 315.5, degisim_yuzde: 1.9, tarih: "2026-12-10", canli_zaman: T });
+    expect(canliKaynak.getir).toHaveBeenCalledWith(["THYAO.IS"]);
+  });
+
+  it("açık canlı ekran dakikada bir yenilenir; arka plandayken ya da başka ekranda yenilenmez", async () => {
+    let tik;
+    const zamanlayici = vi.fn((f, ms) => { tik = f; expect(ms).toBe(60_000); });
+    const belge = Object.assign(new EventTarget(), { visibilityState: "visible" });
+    const { konum, kurucular, u } = kur("#/portfoy", { canliKaynak: kaynak(), zamanlayici, belge });
+    await u.goster();
+    await tik();
+    expect(kurucular.portfoy.ekran.yenile).toHaveBeenCalledTimes(1);
+    belge.visibilityState = "hidden";
+    await tik();
+    expect(kurucular.portfoy.ekran.yenile).toHaveBeenCalledTimes(1);
+    belge.visibilityState = "visible";
+    belge.dispatchEvent(new Event("visibilitychange"));
+    await vi.waitFor(() => expect(kurucular.portfoy.ekran.yenile).toHaveBeenCalledTimes(2));
+    konum.hash = "#/tahmin";
+    await tik();
+    expect(kurucular.portfoy.ekran.yenile).toHaveBeenCalledTimes(2);
+  });
+
+  it("test veri katmanında canlı kaynak verilmezse zamanlayıcı kurulmaz", () => {
+    const zamanlayici = vi.fn();
+    kur("", { zamanlayici });
+    expect(zamanlayici).not.toHaveBeenCalled();
+  });
+});

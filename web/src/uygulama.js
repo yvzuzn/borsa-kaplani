@@ -14,8 +14,12 @@ import { asistanaSor, baglamHazirla } from "./asistan.js";
 import * as veri from "./veri.js";
 import { hisseAdresi, rotaCoz } from "./yonlendirme.js";
 import { tazelikMetni } from "./tazelik.js";
+import { canliKaynagi, canliVeri } from "./canli.js";
 
 export const EKRANLAR = ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "asistan"];
+// Uygulama açıkken anlık fiyatlı ekranlar bu aralıkla kendiliğinden yenilenir.
+export const CANLI_YENILEME_MS = 60_000;
+const CANLI_EKRANLAR = ["piyasa", "portfoy", "izleme"];
 export const CEVRIMDISI_METNI = "Çevrimdışı – son kaydedilen veri gösteriliyor.";
 
 export function tarayiciDeposu(depolama = globalThis.localStorage) {
@@ -41,7 +45,12 @@ export function uygulamaKur(kok, {
   konum = globalThis.location,
   pencere = globalThis,
   simdi = () => new Date(),
+  // Anlık fiyat kaynağı: gerçek veri katmanında varsayılan açık; testte verilirse kullanılır.
+  canliKaynak = v === veri ? canliKaynagi() : null,
+  zamanlayici = globalThis.setInterval?.bind(globalThis),
+  belge = globalThis.document,
 } = {}) {
+  if (canliKaynak) v = canliVeri(v, canliKaynak);
   kok.innerHTML = `
     <p class="cevrimdisi" data-alan="cevrimdisi" role="status" hidden>${CEVRIMDISI_METNI}</p>
     <p class="eski-veri" data-alan="eski-veri" role="status" hidden></p>
@@ -146,5 +155,21 @@ export function uygulamaKur(kok, {
   pencere.addEventListener("bk-cevrimdisi", (e) => { cevrimdisiAlani.hidden = !e.detail; });
   pencere.addEventListener("hashchange", goster);
 
-  return { goster, bildirim, kurulumlar };
+  // Anlık fiyat: açık ekran (Piyasa, Portföy, İzleme) dakikada bir ve uygulamaya geri
+  // dönülünce yenilenir. Arka plandayken istek atılmaz.
+  let yenileniyor = false;
+  async function canliYenile() {
+    if (!canliKaynak || yenileniyor || belge?.visibilityState === "hidden") return;
+    const rota = rotaCoz(konum.hash);
+    if (!CANLI_EKRANLAR.includes(rota.ekran) || !kurulumlar[rota.ekran]) return;
+    yenileniyor = true;
+    try { await guncelle(rota.ekran, rota); } catch { /* bir sonraki turda yeniden denenir */ }
+    finally { yenileniyor = false; }
+  }
+  if (canliKaynak) {
+    zamanlayici?.(canliYenile, CANLI_YENILEME_MS);
+    belge?.addEventListener?.("visibilitychange", () => { if (belge.visibilityState === "visible") canliYenile(); });
+  }
+
+  return { goster, bildirim, kurulumlar, canliYenile };
 }

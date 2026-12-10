@@ -338,3 +338,26 @@ describe("hisse alanında isimle öneri", () => {
     expect(kok.querySelector("[data-alan=sembol-oneriler]").hidden).toBe(true);
   });
 });
+
+describe("portföy ekranı: anlık fiyat", () => {
+  const CANLI = {
+    THYAO: { ...OZETLER.THYAO, tarih: "2026-12-10", fiyat: 315.5, canli_zaman: 1796903160 },
+    ASELS: { ...OZETLER.ASELS, tarih: "2026-12-10", canli_zaman: 1796903160 - 60 },
+  };
+
+  it("değer anlık fiyatla hesaplanır ve son işlem saati yazılır", async () => {
+    const { kok } = await kur({ ozetler: CANLI, bugun: "2026-12-10" });
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "280" });
+    expect(metin(kok, "fiyat-tarihi")).toContain("Anlık fiyatlarla, son işlem 10 Ara 2026, 14:46 (~15 dk gecikmeli).");
+    expect(metin(kok, "fiyat-tarihi")).not.toContain("kapanış");
+  });
+
+  it("formda anlık fiyat dolduruldu der", async () => {
+    const { kok } = await kur({ ozetler: CANLI, bugun: "2026-12-10" });
+    const g = kok.querySelector("[name=sembol]");
+    g.value = "thyao";
+    g.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(kok.querySelector("[name=fiyat]").value).toBe("315,50");
+    expect(metin(kok, "fiyat-notu")).toBe("Anlık fiyat (14:46) dolduruldu; alış fiyatın farklıysa değiştir.");
+  });
+});

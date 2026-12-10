@@ -6,6 +6,7 @@ import { sembolTemizle } from "../hesap.js";
 import { hisseAra } from "../hisse_adlari.js";
 import { hisseAdresi } from "../yonlendirme.js";
 import { UYARI_METNI } from "../ayarlar.js";
+import { enYeniCanli, istanbulSaati, sonIslemBicimle } from "../canli.js";
 
 const isaretliTl = (x) => (x === null ? "–" : `${x > 0 ? "+" : ""}${tlBicimle(x)}`);
 const isaretliSayi = (x) => (x === null ? "–" : `${x > 0 ? "+" : ""}${sayiBicimle(x, 2)}`);
@@ -111,9 +112,12 @@ export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisse
   }
 
   // Fiyatların hangi günün kapanışı olduğu; eski ya da güncellenmemiş veri uyarısı.
-  function fiyatTarihiMetni(toplam) {
+  function fiyatTarihiMetni(toplam, satirlar = []) {
     if (!toplam.fiyatTarihi) return "";
-    const parcalar = [`${tarihBicimle(toplam.fiyatTarihi)} kapanış fiyatlarıyla.`];
+    const canli = enYeniCanli(satirlar.map((s) => ozetler?.[s.sembol]));
+    const parcalar = [canli
+      ? `Anlık fiyatlarla, son işlem ${sonIslemBicimle(canli)} (~15 dk gecikmeli).`
+      : `${tarihBicimle(toplam.fiyatTarihi)} kapanış fiyatlarıyla.`];
     const gun = Math.round((Date.parse(bugun()) - Date.parse(toplam.fiyatTarihi)) / 86400000);
     if (gun > ESKI_VERI_GUN) parcalar.push(`Veriler ${gun} gündür güncellenmedi; değerler eski.`);
     if (toplam.eskiFiyatlilar.length) {
@@ -150,7 +154,7 @@ export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisse
       ? "Fiyat verisi alınamadı; toplam değer ve kâr/zarar hesaplanamıyor. İnternet bağlantını kontrol et."
       : `Fiyat bulunamadı, toplama katılmadı: ${toplam.fiyatsizlar.join(", ")}`;
     $("fiyat-tarihi").hidden = !toplam.fiyatTarihi;
-    $("fiyat-tarihi").textContent = fiyatTarihiMetni(toplam);
+    $("fiyat-tarihi").textContent = fiyatTarihiMetni(toplam, satirlar);
 
     $("bos").hidden = satirlar.length > 0;
     $("hisseler-bolum").hidden = satirlar.length === 0;
@@ -205,7 +209,9 @@ export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisse
     if (ozet && Number.isFinite(ozet.fiyat)) {
       otomatikFiyat = sayiBicimle(ozet.fiyat, 2);
       alan("fiyat").value = otomatikFiyat;
-      $("fiyat-notu").textContent = `${ozet.tarih ? `${tarihBicimle(ozet.tarih)} kapanışı` : "Son fiyat"} dolduruldu; ` +
+      const kaynak = ozet.canli_zaman ? `Anlık fiyat (${istanbulSaati(ozet.canli_zaman)})`
+        : ozet.tarih ? `${tarihBicimle(ozet.tarih)} kapanışı` : "Son fiyat";
+      $("fiyat-notu").textContent = `${kaynak} dolduruldu; ` +
         "alış fiyatın farklıysa değiştir.";
     } else {
       if (mevcut !== "") alan("fiyat").value = "";

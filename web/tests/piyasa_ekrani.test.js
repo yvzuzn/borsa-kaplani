@@ -124,3 +124,10 @@ describe("Piyasa ekranı: beklenen değişim sütunu", () => {
     expect(sira).toEqual(["THYAO", "GARAN", "ASELS"]);
   });
 });
+
+describe("Piyasa ekranı: anlık fiyat", () => {
+  it("canlı fiyat geldiyse son işlem saatini ve gecikmeyi yazar", async () => {
+    const { kok } = await kur(vi.fn(async () => ({ ...VERI, canli_zaman: 1796903160 })));
+    expect(kok.querySelector('[data-alan="zaman"]').textContent).toBe("Anlık · son işlem 10 Ara 2026, 14:46 · Yahoo Finance, ~15 dk gecikmeli");
+  });
+});
