@@ -136,6 +136,7 @@ describe("Tahmin ekranı", () => {
       tahminGetir: async (s) => { throw new VeriYokHatasi(s); },
     });
     expect(metin(kok, "mesaj")).toContain("tahmin verisi yok");
+    expect(metin(kok, "mesaj")).toContain("1 yıldan kısa");
   });
 
   it("arama kutusunda açık hissenin kodu yazar", async () => {

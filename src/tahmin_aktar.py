@@ -74,6 +74,13 @@ UZUN_DOGRULAMA = {
 }
 
 
+class YetersizVeri(ValueError):
+    """Hisse backtest'e yetecek kadar işlem görmedi (ör. yeni halka arz): tahmin üretilmez."""
+
+
+EN_AZ_GUN = EGITIM_GUN + YON_UFUK + 1  # 1 yıllık eğitim + 5 günlük yön hedefi
+
+
 def _is_gunleri(son, ufuk):
     return [g.isoformat() for g in sonraki_is_gunleri(son, ufuk)]
 
@@ -152,6 +159,9 @@ def tahmin_verisi(df: pd.DataFrame, sembol: str, temel: dict | None = None,
     test_sayisi = HISSE_BASI_TEST * max(1, hisse_sayisi)
     esik = ALFA / test_sayisi
     sembol = _soneksiz(sembol)
+    if len(df) < EN_AZ_GUN:
+        raise YetersizVeri(f"en az {EN_AZ_GUN} işlem günü gerekir, {len(df)} gün var "
+                           f"(yeni hisse; geçmişte test edilemeyen tahmin üretilmez)")
     df = df.copy()
     df.index = pd.to_datetime(df.index)
 
@@ -344,14 +354,17 @@ def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic) -> int:
         try:
             veri = gelecek.result()
         except ValueError as hata:
-            if not sicramalar:
+            if not sicramalar and not isinstance(hata, YetersizVeri):
                 raise
-            # Sıçrama sonrası temiz veri backtest'e yetmiyor: eski (bozuk veriyle üretilmiş)
-            # tahmin yayında kalmasın.
+            # Backtest'e yetecek veri yok (sıçrama sonrası kısa veri ya da yeni hisse): eski
+            # tahmin yayında kalmasın; hisse atlanır, hata sayılmaz.
             ad = _soneksiz(sembol)
             (klasor / "tahmin" / f"{ad}.json").unlink(missing_ok=True)
             ozete_beklenen_yaz(klasor, ad, None)
-            return f"{ad} atlandı: {sicramalar[-1]['tarih']} sıçraması sonrası veri yetersiz ({hata})"
+            if sicramalar:
+                return (f"{ad} atlandı: {sicramalar[-1]['tarih']} sıçraması sonrası veri "
+                        f"yetersiz ({hata})")
+            return f"{ad} atlandı: {hata}"
         if sicramalar:
             veri["veri_baslangici"] = sicramalar[-1]["tarih"]
         yol = klasor / "tahmin" / f"{veri['sembol']}.json"
