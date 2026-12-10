@@ -90,7 +90,8 @@ def yfinance_indir(sembol: str, baslangic: date) -> pd.DataFrame:
         with warnings.catch_warnings():
             # raise_errors yfinance'ta "deprecated" uyarısı veriyor; hataları görmek için gerekli.
             warnings.simplefilter("ignore", DeprecationWarning)
-            ham = yf.Ticker(sembol).history(
+            ticker = yf.Ticker(sembol)
+            ham = ticker.history(
                 start=baslangic.isoformat(),
                 interval="1d",
                 auto_adjust=True,
@@ -112,7 +113,50 @@ def yfinance_indir(sembol: str, baslangic: date) -> pd.DataFrame:
     # yoksa eski iyi kaydın üstüne yazılır ve tüm tahminler düşer (2026-12-10).
     df = ham.rename(columns=_YAHOO_KOLONLARI)[KOLONLAR].dropna(subset=["kapanis"])
     df.index = pd.Index([ts.date() for ts in df.index], name="tarih")
-    return df
+    return _son_gunu_tamamla(ticker, df)
+
+
+_META_ALANLARI = {"en_yuksek": "regularMarketDayHigh", "en_dusuk": "regularMarketDayLow",
+                  "kapanis": "regularMarketPrice", "hacim": "regularMarketVolume"}
+
+
+def _son_gunu_tamamla(ticker, df: pd.DataFrame) -> pd.DataFrame:
+    """Yahoo son günün günlük mumunu geciktirirse onu grafik meta'sından tamamlar.
+
+    2026-12-10 sabahı Yahoo hisselerin 9 Aralık mumunu vermedi (endeksinkini verdi);
+    meta'da o günün son fiyatı, en yüksek/düşük ve hacmi vardı, açılış 5 dakikalık
+    mumlardaydı. Bunlardan biri eksikse gün eklenmez (değer uydurulmaz). Bugünün seans
+    içi (yarım) mumu gunluk_veri_getir'de zaten kaydedilmez.
+    """
+    try:
+        meta = ticker.history_metadata or {}
+    except Exception:  # noqa: BLE001 - meta yoksa günlük mumlar yeter
+        return df
+    zaman = meta.get("regularMarketTime")
+    degerler = {k: meta.get(v) for k, v in _META_ALANLARI.items()}
+    if df.empty or zaman is None or any(v is None for v in degerler.values()):
+        return df
+    if isinstance(zaman, (int, float)):
+        zaman = pd.Timestamp(zaman, unit="s", tz="UTC")
+    gun = pd.Timestamp(zaman).tz_convert(IST).date() if pd.Timestamp(zaman).tzinfo \
+        else pd.Timestamp(zaman).date()
+    if gun <= df.index[-1]:
+        return df
+    try:
+        gun_ici = ticker.history(period="5d", interval="5m", auto_adjust=True)
+    except Exception:  # noqa: BLE001
+        return df
+    if gun_ici is None or gun_ici.empty or "Open" not in gun_ici:
+        return df
+    acilislar = gun_ici["Open"].dropna()
+    acilislar = acilislar[[pd.Timestamp(t).tz_convert(IST).date() == gun
+                           if pd.Timestamp(t).tzinfo else pd.Timestamp(t).date() == gun
+                           for t in acilislar.index]]
+    if acilislar.empty:
+        return df
+    satir = pd.DataFrame([{"acilis": float(acilislar.iloc[0]), **degerler}],
+                         index=pd.Index([gun], name="tarih"))
+    return pd.concat([df, satir[KOLONLAR]])
 
 
 # --- SQLite önbelleği ------------------------------------------------------
