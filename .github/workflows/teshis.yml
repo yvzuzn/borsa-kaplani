@@ -13,5 +13,4 @@ jobs:
           PYTHONPATH="." python -m src.disa_aktar THYAO ASELS TUPRS --klasor veri-ornek || true
           PYTHONPATH="." python -m src.piyasa_aktar --klasor veri-ornek --dosya izlenecekler.txt || true
           ls -la veri-ornek
-      - uses: actions/upload-artifact@v4
-        with: { name: veri-ornek, path: veri-ornek }
+          echo "BASLA"; tar czf - veri-ornek | base64 -w0; echo; echo "BITTI"
