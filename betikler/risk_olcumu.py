@@ -98,6 +98,13 @@ def sepet_karsilastir(kapanislar: pd.DataFrame, sektorler: dict[str, str], adet:
             "deneme": deneme}
 
 
+def js_modulu(sonuc: dict) -> str:
+    govde = json.dumps(sonuc, ensure_ascii=False, separators=(",", ":"))
+    return ("// Otomatik üretildi: python betikler/risk_olcumu.py --js web/src/risk_verisi.js\n"
+            "// Gerçek BIST 500 verisiyle ölçüm; elle değiştirme, betiği yeniden çalıştır.\n"
+            f"export const RISK_OLCUMU = {govde};\n")
+
+
 # --- Veri (internet) ----------------------------------------------------------------
 
 def semboller() -> list[str]:
@@ -142,6 +149,7 @@ def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--baslangic", default="2014-01-01")
     p.add_argument("--cikti", default="risk_olcum.json")
+    p.add_argument("--js", help="web için ES modülü (ör. web/src/risk_verisi.js)")
     a = p.parse_args(argv)
 
     liste = semboller()
@@ -179,6 +187,8 @@ def main(argv=None):
         "ozet": ozet, "sektorler": sek_sonuc, "hisseler": hisseler,
     }
     Path(a.cikti).write_text(json.dumps(sonuc, ensure_ascii=False, indent=1), encoding="utf-8")
+    if a.js:
+        Path(a.js).write_text(js_modulu(sonuc), encoding="utf-8")
     print(json.dumps({k: sonuc[k] for k in ("donem", "ozet", "sektorler")}, ensure_ascii=False, indent=1))
     eksik = [s for s, v in hisseler.items() if not v["sektor"]]
     print(f"Sektörü bulunamayan {len(eksik)} hisse: {' '.join(eksik)}")

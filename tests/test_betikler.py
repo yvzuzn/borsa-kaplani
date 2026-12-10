@@ -162,3 +162,9 @@ def test_risk_ayni_sektor_sepeti_daha_kotu():
     df = pd.DataFrame(kol)
     sonuc = m.sepet_karsilastir(df, sektor, adet=2, deneme=50, tohum=0)
     assert sonuc["ayni_sektor"] < sonuc["farkli_sektor"]
+
+
+def test_risk_js_modulu():
+    m = betik("risk_olcumu")
+    js = m.js_modulu({"ozet": {"a": 1}, "hisseler": {"Ş": {"sektor": "Finans"}}})
+    assert js.splitlines()[-1] == 'export const RISK_OLCUMU = {"ozet":{"a":1},"hisseler":{"Ş":{"sektor":"Finans"}}};'
