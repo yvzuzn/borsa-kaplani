@@ -31,9 +31,14 @@ export function tahminSiralamasi(ozetler, ufuk = VARSAYILAN_SIRA_UFKU, adlar = H
     satirlar.push({
       sembol, ad: adlar[sembol] ?? "", fiyat: o.fiyat ?? null, degisim_yuzde: o.degisim_yuzde ?? null,
       ihtimal, ornek: b[`ihtimal_${ufuk}_ornek`] ?? 0, beklenen: sayiMi(beklenen) ? beklenen : null,
+      tarih: typeof b.tarih === "string" ? b.tarih : null,
     });
   }
+  // Tahmin adımının süre sınırı var: o akşam yenilenemeyen hisse eski tahminiyle kalır.
+  // En yeni tarihten eski (ya da tarihsiz) olanlar güncellerin arkasına gider ve işaretlenir.
+  const enYeni = satirlar.reduce((m, r) => (r.tarih && (!m || r.tarih > m) ? r.tarih : m), null);
+  for (const r of satirlar) r.eski = enYeni !== null && (r.tarih === null || r.tarih < enYeni);
   const k = (x) => (x === null ? -Infinity : x);
-  return satirlar.sort((a, b) =>
+  return satirlar.sort((a, b) => Number(a.eski) - Number(b.eski) ||
     k(b.ihtimal) - k(a.ihtimal) || k(b.beklenen) - k(a.beklenen) || a.sembol.localeCompare(b.sembol));
 }

@@ -356,3 +356,26 @@ def test_main_paralelde_mesajlar_sembol_sirasiyla(tmp_path, capsys):
             getirici=lambda s: df)
     satirlar = [s for s in capsys.readouterr().out.splitlines() if s.startswith("✓")]
     assert [s.split()[1] for s in satirlar] == ["GARAN", "AKBNK", "THYAO"]
+
+
+# --- Süre sınırı (2026-12-10: BIST 500 ilk çalışmada 90 dk'yı aştı, iş iptal oldu) -------
+
+def test_main_sure_dolunca_kalan_hisseler_atlanir_hata_sayilmaz(tmp_path, capsys):
+    df = ohlcv(400)
+    zaman = iter(range(0, 10_000, 30))  # her saat okuması 30 sn ilerler
+    kod = ta.main(["THYAO", "ASELS", "GARAN", "AKBNK", "--klasor", str(tmp_path), "--isci", "1",
+                   "--sure", "1"], getirici=lambda s: df, saat=lambda: next(zaman))
+    assert kod == 0
+    yazilan = sorted(p.stem for p in (tmp_path / "tahmin").glob("*.json"))
+    assert "THYAO" in yazilan and "AKBNK" not in yazilan
+    assert "süre sınırı" in capsys.readouterr().out
+
+
+def test_main_varsayilan_sure_siniri_var():
+    assert 0 < ta.TAHMIN_SURE_DK <= 45
+
+
+def test_liste_ozeti_tahmin_tarihini_tasir():
+    # Süre sınırıyla bazı hisseler eski tahminde kalır; sıralı liste bunu tarihten anlar.
+    v = {"tarih": "2026-12-10", "yon": {"gerceklesen": 61.0, "gerceklesen_ornek": 40}}
+    assert ta.liste_ozeti(v)["tarih"] == "2026-12-10"

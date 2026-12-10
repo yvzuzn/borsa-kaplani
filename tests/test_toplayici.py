@@ -182,3 +182,32 @@ def test_gelisme_adimi_bist500_ve_izlenenlerle_acilis_ve_kapanista(tmp_path, dos
     for tur in ("acilis", "ogle", "ogleden_sonra", "kapanis"):
         _calistir(tur, tmp_path, dosya, evren, tahmin_evreni, adimlar)
     assert kayit == [["THYAO", "ASELS", "AKBNK", "GARAN", "KUYAS", "IZFAS"]] * 2
+
+
+# --- Tahmin sırası (süre sınırı varken önce izlenenler + BIST 100, kalanlar en eski önce) ---
+
+def test_tahmin_sirasi_izlenen_oncelik_sonra_en_eski_tahmin(tmp_path):
+    import os
+    izlenen = tmp_path / "iz.txt"
+    izlenen.write_text("THYAO\n", encoding="utf-8")
+    oncelik = tmp_path / "b100.txt"
+    oncelik.write_text("ASELS\nTHYAO\n", encoding="utf-8")
+    evren = tmp_path / "b500.txt"
+    evren.write_text("ASELS\nAAA\nBBB\nCCC\nTHYAO\n", encoding="utf-8")
+    t = tmp_path / "v" / "tahmin"
+    t.mkdir(parents=True)
+    for ad, zaman in (("AAA", 300), ("BBB", 100)):  # CCC hiç yok → en önce
+        (t / f"{ad}.json").write_text("{}", encoding="utf-8")
+        os.utime(t / f"{ad}.json", (zaman, zaman))
+    assert toplayici.tahmin_sirasi(izlenen, oncelik, evren, tmp_path / "v") == [
+        "THYAO", "ASELS", "CCC", "BBB", "AAA"]
+
+
+def test_tahmin_adimi_oncelik_listesiyle_siralanir(tmp_path, dosya, evren, tahmin_evreni):
+    kayit = []
+    toplayici.main(["--tur", "kapanis", "--klasor", str(tmp_path / "v"), "--dosya", str(dosya),
+                    "--evren", str(evren), "--tahmin-evren", str(evren),
+                    "--tahmin-oncelik", str(tahmin_evreni)],
+                   adimlar=sahte_adimlar(kayit, okuyucu=_okunan))
+    assert dict(kayit)["tahmin"][:3] == ["THYAO", "ASELS", "AKBNK"]
+    assert set(dict(kayit)["tahmin"]) == {"THYAO", "ASELS", "AKBNK", "GARAN", "KUYAS", "IZFAS"}

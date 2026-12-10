@@ -20,6 +20,8 @@ import json
 import multiprocessing
 import os
 import sys
+import time
+from collections import deque
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -28,7 +30,7 @@ import pandas as pd
 
 from src.ayarlar import CIKTI_KLASORU, HAYATTA_KALAN_UYARISI, MUM_TEST_HISSELERI, UYARI
 from src.disa_aktar import IZLENECEKLER_DOSYASI, _json_yaz, _sayi, _soneksiz, sicrama_sonrasi
-from src.komut import semboller_al, toplu_calistir
+from src.komut import semboller_al
 from src.puanlama import gorunum, hisse_sinyali, kisa_vade_puanla
 from src.tahmin.backtest import GUVEN, ReferansModel, son_yillar, walk_forward
 from src.tahmin.karsilastirma import karsilastir
@@ -45,6 +47,11 @@ from src.takvim import sonraki_is_gunleri
 from src.veri import gunluk_veri_getir, sembol_normallestir
 
 UFUK = 20
+# Tahmin adımının süre sınırı (dakika). 2026-12-10: BIST 500'ün tamamı 2 çekirdekli ücretsiz
+# GitHub makinesinde ~110 dk sürüyor (hisse başı ~13 sn), iş 90 dk'da iptal oldu. Sınır dolunca
+# yeni hisse başlatılmaz; kalanlar eski tahminleriyle kalır, sonraki çalışmada önce onlar yapılır
+# (sıra src.toplayici.tahmin_sirasi). Aylık ücretsiz 2.000 dakikaya da böyle sığar.
+TAHMIN_SURE_DK = 40
 YON_UFUK = 5
 EGITIM_GUN = 250
 ADIM = 20
@@ -243,12 +250,14 @@ def liste_ozeti(veri: dict) -> dict | None:
     """ozet.json'daki `beklenen` alanı: beklenen % (1 ve 5 gün) + ölçülmüş yükselme
     ihtimali (Tahmin ekranındaki sıralı liste bununla sıralar)."""
     o = dict(kisa_ozet(veri.get("beklenen")) or {})
+    if veri.get("tarih"):
+        o["tarih"] = veri["tarih"]  # süre sınırında yenilenemeyen hisse listede eski görünür
     yonler = {5: veri.get("yon"), 1: (veri.get("ertesi_gun") or {}).get("yon")}
     for ufuk, y in sorted(yonler.items(), reverse=True):
         if y and y.get("gerceklesen") is not None:
             o[f"ihtimal_{ufuk}"] = y["gerceklesen"]
             o[f"ihtimal_{ufuk}_ornek"] = y["gerceklesen_ornek"]
-    return _temizle(o) or None
+    return _temizle(o) if set(o) - {"tarih"} else None
 
 
 def ozete_beklenen_yaz(klasor: Path, sembol: str, kisa: dict | None) -> None:
@@ -289,67 +298,103 @@ def _tek_surec_havuzu():
     return Havuz()
 
 
+_TEK_IS_PARCACIGI = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
+
+
 def _isci_baslat():
     # Her işçi tek çekirdek kullansın (numpy/BLAS kendi iş parçacıklarını açmasın).
-    for ad in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    for ad in _TEK_IS_PARCACIGI:
         os.environ[ad] = "1"
 
 
-def main(argv=None, getirici=gunluk_veri_getir) -> int:
+def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic) -> int:
     ayrac = argparse.ArgumentParser(description="Tahmin sayfası için JSON dosyaları üretir.")
     ayrac.add_argument("semboller", nargs="*")
     ayrac.add_argument("--klasor", default=str(CIKTI_KLASORU))
     ayrac.add_argument("--dosya", default=str(IZLENECEKLER_DOSYASI))
     ayrac.add_argument("--isci", type=int, default=os.cpu_count() or 1,
                        help="Paralel süreç sayısı (varsayılan: çekirdek sayısı)")
+    ayrac.add_argument("--sure", type=float, default=TAHMIN_SURE_DK,
+                       help="Dakika; dolunca yeni hisse başlatılmaz (0 = sınırsız)")
     args = ayrac.parse_args(argv)
     semboller = semboller_al(args.semboller, args.dosya, "python -m src.tahmin_aktar THYAO")
     if semboller is None:
         return 2
     klasor = Path(args.klasor)
     isci = max(1, min(args.isci, len(semboller)))
-    print(f"  {len(semboller)} hisse, {isci} paralel süreç", flush=True)
+    bitis = saat() + args.sure * 60 if args.sure > 0 else None
+    print(f"  {len(semboller)} hisse, {isci} paralel süreç, süre sınırı "
+          f"{f'{args.sure:g} dk' if bitis else 'yok'}", flush=True)
 
+    def gonder(havuz, girdi):
+        try:
+            sembol = sembol_normallestir(girdi)
+            # Düzeltilmemiş bölünme/bedelsiz sıçraması varsa yalnız sonrasındaki veri kullanılır.
+            df, sicramalar = sicrama_sonrasi(getirici(sembol))
+            return sembol, sicramalar, havuz.submit(_hesapla, df, sembol, len(semboller))
+        except Exception as hata:  # noqa: BLE001 - bir hisse tüm toplu işi düşürmesin
+            return hata
+
+    def isle(is_):
+        if isinstance(is_, Exception):
+            raise is_
+        sembol, sicramalar, gelecek = is_
+        try:
+            veri = gelecek.result()
+        except ValueError as hata:
+            if not sicramalar:
+                raise
+            # Sıçrama sonrası temiz veri backtest'e yetmiyor: eski (bozuk veriyle üretilmiş)
+            # tahmin yayında kalmasın.
+            ad = _soneksiz(sembol)
+            (klasor / "tahmin" / f"{ad}.json").unlink(missing_ok=True)
+            ozete_beklenen_yaz(klasor, ad, None)
+            return f"{ad} atlandı: {sicramalar[-1]['tarih']} sıçraması sonrası veri yetersiz ({hata})"
+        if sicramalar:
+            veri["veri_baslangici"] = sicramalar[-1]["tarih"]
+        yol = klasor / "tahmin" / f"{veri['sembol']}.json"
+        _json_yaz(yol, veri)
+        ozete_beklenen_yaz(klasor, veri["sembol"], liste_ozeti(veri))
+        return f"{veri['sembol']} → {yol}"
+
+    hatali = 0
+
+    def yaz(girdi, is_):
+        nonlocal hatali
+        try:
+            print(f"✓ {isle(is_)}", flush=True)
+        except Exception as hata:  # noqa: BLE001
+            hatali += 1
+            print(f"✗ {girdi}: {hata}", file=sys.stderr, flush=True)
+
+    atlanan = []
+    if isci > 1:
+        # "spawn" süreçleri numpy'ı başlatıcıdan ÖNCE yükleyebiliyor: ortam değişkeni ana
+        # süreçte verilir ki işçiler doğarken BLAS tek iş parçacıklı açılsın (2 çekirdekte
+        # 2 işçi × 2 BLAS iş parçacığı birbirini yavaşlatıyordu).
+        for ad in _TEK_IS_PARCACIGI:
+            os.environ.setdefault(ad, "1")
     # "spawn": fork, ana süreçte açılmış LightGBM/OpenMP iş parçacıkları yüzünden kilitleniyor.
     with (ProcessPoolExecutor(isci, mp_context=multiprocessing.get_context("spawn"),
                               initializer=_isci_baslat) if isci > 1
           else _tek_surec_havuzu()) as havuz:
-        # 1) Veri okuma ana süreçte (SQLite'a tek yazan olsun); hesap işçilere gider.
-        isler = {}
+        # Veri okuma ve yazma ana süreçte, sembol sırasıyla (SQLite ve ozet.json'a tek süreç);
+        # hesap işçilerde. Kuyrukta en çok 2 × işçi hisse bekler, süre dolunca yenisi eklenmez.
+        kuyruk = deque()
         for girdi in semboller:
-            try:
-                sembol = sembol_normallestir(girdi)
-                # Düzeltilmemiş bölünme/bedelsiz sıçraması varsa yalnız sonrasındaki veri kullanılır.
-                df, sicramalar = sicrama_sonrasi(getirici(sembol))
-                isler[girdi] = (sembol, sicramalar,
-                                havuz.submit(_hesapla, df, sembol, len(semboller)))
-            except Exception as hata:  # noqa: BLE001 - bir hisse tüm toplu işi düşürmesin
-                isler[girdi] = hata
-
-        # 2) Sonuçlar sembol sırasıyla yazılır (ozet.json'a tek süreç yazar).
-        def isle(girdi):
-            if isinstance(isler[girdi], Exception):
-                raise isler[girdi]
-            sembol, sicramalar, gelecek = isler[girdi]
-            try:
-                veri = gelecek.result()
-            except ValueError as hata:
-                if not sicramalar:
-                    raise
-                # Sıçrama sonrası temiz veri backtest'e yetmiyor: eski (bozuk veriyle üretilmiş)
-                # tahmin yayında kalmasın.
-                ad = _soneksiz(sembol)
-                (klasor / "tahmin" / f"{ad}.json").unlink(missing_ok=True)
-                ozete_beklenen_yaz(klasor, ad, None)
-                return f"{ad} atlandı: {sicramalar[-1]['tarih']} sıçraması sonrası veri yetersiz ({hata})"
-            if sicramalar:
-                veri["veri_baslangici"] = sicramalar[-1]["tarih"]
-            yol = klasor / "tahmin" / f"{veri['sembol']}.json"
-            _json_yaz(yol, veri)
-            ozete_beklenen_yaz(klasor, veri["sembol"], liste_ozeti(veri))
-            return f"{veri['sembol']} → {yol}"
-
-        return toplu_calistir(semboller, isle)
+            if bitis is not None and saat() >= bitis:
+                atlanan.append(girdi)
+                continue
+            kuyruk.append((girdi, gonder(havuz, girdi)))
+            if len(kuyruk) >= 2 * isci:
+                yaz(*kuyruk.popleft())
+        while kuyruk:
+            yaz(*kuyruk.popleft())
+    if atlanan:
+        print(f"! {len(atlanan)} hisse süre sınırı ({args.sure:g} dk) yüzünden bu çalışmada "
+              f"yenilenmedi, eski tahminleri duruyor; sonraki çalışmada önce bunlar yapılır: "
+              f"{', '.join(atlanan[:10])}{' …' if len(atlanan) > 10 else ''}", flush=True)
+    return 1 if hatali else 0
 
 
 if __name__ == "__main__":

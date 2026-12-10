@@ -378,6 +378,21 @@ describe("Tahmin ekranı sıralı liste", () => {
     expect(kartlar(kok).map((k) => k.dataset.sembol)).toEqual(["ASELS", "THYAO", "GARAN"]);
   });
 
+  it("süre sınırında yenilenemeyen hisse sonda, tahmin tarihiyle; not sayıyı söyler", async () => {
+    const kok = document.createElement("section");
+    const o = {
+      THYAO: { fiyat: 300, beklenen: { yuzde_5: 1, ihtimal_5: 50, ihtimal_5_ornek: 40, tarih: "2026-12-10" } },
+      KUYAS: { fiyat: 10, beklenen: { yuzde_5: 1, ihtimal_5: 70, ihtimal_5_ornek: 40, tarih: "2026-12-08" } },
+    };
+    await tahminEkraniKur(kok, { listeGetir: async () => [], tahminGetir: vi.fn(), ozetGetir: async () => o,
+      depo: bellekDepo() });
+    const k = kartlar(kok);
+    expect(k.map((x) => x.dataset.sembol)).toEqual(["THYAO", "KUYAS"]);
+    expect(k[0].querySelector('[data-alan="sira-eski"]')).toBeNull();
+    expect(k[1].querySelector('[data-alan="sira-eski"]').textContent).toContain("tahmini");
+    expect(kok.querySelector('[data-alan="sira-not"]').textContent).toContain("1 hissenin tahmini");
+  });
+
   it("kartta yükselme ihtimali yüzdesi ve etiketi yazar", async () => {
     const { kok } = await listeKur();
     const [ilk, , son] = kartlar(kok);

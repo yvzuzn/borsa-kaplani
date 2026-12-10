@@ -28,6 +28,23 @@ describe("tahmin sıralaması", () => {
     expect(s.at(-1)).toMatchObject({ sembol: "CCC", ihtimal: null });
   });
 
+  it("eski tarihli tahminler güncellerin arkasına, eski diye işaretli", () => {
+    const o = {
+      YENI: { fiyat: 1, beklenen: { yuzde_5: 0.1, ihtimal_5: 50, ihtimal_5_ornek: 40, tarih: "2026-12-10" } },
+      ESKI: { fiyat: 1, beklenen: { yuzde_5: 0.1, ihtimal_5: 70, ihtimal_5_ornek: 40, tarih: "2026-12-08" } },
+      TARIHSIZ: { fiyat: 1, beklenen: { yuzde_5: 0.1, ihtimal_5: 60, ihtimal_5_ornek: 40 } },
+    };
+    const s = tahminSiralamasi(o, 5);
+    expect(s.map((r) => r.sembol)).toEqual(["YENI", "ESKI", "TARIHSIZ"]);
+    expect(s[0].eski).toBe(false);
+    expect(s[1]).toMatchObject({ eski: true, tarih: "2026-12-08" });
+    expect(s[2].eski).toBe(true);
+  });
+
+  it("hiçbir satırda tarih yoksa hiçbiri eski sayılmaz", () => {
+    expect(tahminSiralamasi(ozetler, 5).every((r) => r.eski === false)).toBe(true);
+  });
+
   it("boş ya da bozuk özette boş liste", () => {
     expect(tahminSiralamasi(null, 5)).toEqual([]);
     expect(tahminSiralamasi({}, 5)).toEqual([]);
