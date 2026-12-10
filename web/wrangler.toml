@@ -7,3 +7,9 @@ compatibility_date = "2025-09-01"
 
 [ai]
 binding = "AI"
+
+# E-posta koduyla giriş (functions/_middleware.js). Kod yalnız bu adrese gider; Resend
+# hesabının e-postası olmalı. Gizli RESEND_API_KEY Cloudflare panelinde (Settings →
+# Variables and secrets) durur; o yoksa giriş kapalıdır ve site herkese açılır.
+[vars]
+GIRIS_EPOSTA = "yvzuznn08@gmail.com"

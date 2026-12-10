@@ -14,7 +14,7 @@ export const istanbulSaati = (sn) => istanbul(sn).slice(11, 16);
 
 /** Sembol başına kısa süreli (SAKLAMA_MS) bellek: ekranlar arası geçişte aynı fiyat
  *  tekrar sorulmaz; yalnız eksik ya da eskimiş semboller tek istekte sorulur. */
-export function canliKaynagi({ getir = (u) => fetch(u, { cache: "no-store" }), simdi = () => Date.now(), adres = CANLI_ADRES } = {}) {
+export function canliKaynagi({ getir = (u) => fetch(u, { cache: "no-store", headers: { "X-Requested-With": "XMLHttpRequest" } }), simdi = () => Date.now(), adres = CANLI_ADRES } = {}) {
   const bellek = new Map(); // sembol -> { veri, alindi }
   return {
     async getir(semboller) {
@@ -24,6 +24,8 @@ export function canliKaynagi({ getir = (u) => fetch(u, { cache: "no-store" }), s
         let fiyatlar = {};
         try {
           const c = await getir(`${adres}?s=${encodeURIComponent(eksik.join(","))}`);
+          // E-posta girişinin oturumu bittiyse (Cloudflare Access 401) yeniden giriş başlar.
+          if (c.status === 401) globalThis.dispatchEvent?.(new CustomEvent("bk-oturum-bitti"));
           if (c.ok) fiyatlar = (await c.json())?.fiyatlar ?? {};
         } catch {
           fiyatlar = {};

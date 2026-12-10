@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   BaglantiHatasi, haberGetir, hisseGetir, listeGetir, ozetGetir, tahminGetir, VeriYokHatasi,
-  cevrimdisiMi, OzetOkunamadiHatasi,
+  cevrimdisiMi, OzetOkunamadiHatasi, OturumBittiHatasi,
 } from "../src/veri.js";
 
 function cevap(govde, { status = 200, basliklar = {} } = {}) {
@@ -62,5 +62,20 @@ describe("veri okuma (denetim #23)", () => {
     await ozetGetir();
     expect(cevrimdisiMi()).toBe(false);
     removeEventListener("bk-cevrimdisi", dinleyici);
+  });
+
+  it("e-posta girişi (Cloudflare Access) için veri isteği X-Requested-With başlığı taşır", async () => {
+    const sahte = vi.spyOn(globalThis, "fetch").mockResolvedValue(cevap(["THYAO"]));
+    await listeGetir();
+    expect(sahte.mock.calls[0][1].headers["X-Requested-With"]).toBe("XMLHttpRequest");
+  });
+
+  it("oturum süresi bittiyse (401) OturumBittiHatasi verir ve bk-oturum-bitti olayı yayar", async () => {
+    const dinleyici = vi.fn();
+    addEventListener("bk-oturum-bitti", dinleyici);
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(cevap(null, { status: 401 }));
+    await expect(hisseGetir("THYAO")).rejects.toBeInstanceOf(OturumBittiHatasi);
+    expect(dinleyici).toHaveBeenCalled();
+    removeEventListener("bk-oturum-bitti", dinleyici);
   });
 });
