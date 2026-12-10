@@ -11,6 +11,7 @@ import yfinance as yf
 from yfinance.exceptions import YFPricesMissingError, YFTzMissingError
 
 from src.ayarlar import GECMIS_YIL, IST, VERITABANI_YOLU
+from src.yahoo_ozet import fiyat_ozetleri
 
 
 class VeriHatasi(Exception):
@@ -113,50 +114,78 @@ def yfinance_indir(sembol: str, baslangic: date) -> pd.DataFrame:
     # yoksa eski iyi kaydın üstüne yazılır ve tüm tahminler düşer (2026-12-10).
     df = ham.rename(columns=_YAHOO_KOLONLARI)[KOLONLAR].dropna(subset=["kapanis"])
     df.index = pd.Index([ts.date() for ts in df.index], name="tarih")
-    return _son_gunu_tamamla(ticker, df)
+    return _son_gunu_tamamla(ticker, df, sembol)
 
 
 _META_ALANLARI = {"en_yuksek": "regularMarketDayHigh", "en_dusuk": "regularMarketDayLow",
                   "kapanis": "regularMarketPrice", "hacim": "regularMarketVolume"}
 
 
-def _son_gunu_tamamla(ticker, df: pd.DataFrame) -> pd.DataFrame:
-    """Yahoo son günün günlük mumunu geciktirirse onu grafik meta'sından tamamlar.
+def _ist_gunu(zaman) -> date:
+    if isinstance(zaman, (int, float)):
+        zaman = pd.Timestamp(zaman, unit="s", tz="UTC")
+    zaman = pd.Timestamp(zaman)
+    return (zaman.tz_convert(IST) if zaman.tzinfo else zaman).date()
 
-    2026-12-10 sabahı Yahoo hisselerin 9 Aralık mumunu vermedi (endeksinkini verdi);
-    meta'da o günün son fiyatı, en yüksek/düşük ve hacmi vardı, açılış 5 dakikalık
-    mumlardaydı. Bunlardan biri eksikse gün eklenmez (değer uydurulmaz). Bugünün seans
-    içi (yarım) mumu gunluk_veri_getir'de zaten kaydedilmez.
+
+def _gun_ici_mumlari(ticker, gun: date) -> pd.DataFrame:
+    """O günün 5 dakikalık mumları (alınamazsa boş)."""
+    try:
+        gun_ici = ticker.history(period="5d", interval="5m", auto_adjust=True)
+    except Exception:  # noqa: BLE001
+        return pd.DataFrame()
+    if gun_ici is None or gun_ici.empty or "Open" not in gun_ici:
+        return pd.DataFrame()
+    return gun_ici[[_ist_gunu(t) == gun for t in gun_ici.index]].dropna(subset=["Open"])
+
+
+def _son_gunu_tamamla(ticker, df: pd.DataFrame, sembol: str = "") -> pd.DataFrame:
+    """Yahoo günlük mumları geciktirirse son günleri tamamlar; değer uydurmaz.
+
+    2026-12-10'da Yahoo hisselerin 9 Aralık mumunu hiç vermedi (sonra 10 Aralık'ınkini
+    verdi). İki durum:
+    - Meta'daki son işlem günü mum yoksa: son fiyat, en yüksek/düşük ve hacim meta'dan,
+      açılış o günün ilk 5 dakikalık mumundan.
+    - Ondan bir önceki işlem günü de yoksa: kapanış Yahoo fiyat özetindeki resmi önceki
+      kapanıştan; açılış, en yüksek/düşük ve hacim o günün 5 dakikalık mumlarından
+      (yüksek/düşük kapanışı da kapsar; hacim kapanış seansını içermeyebilir).
+    Gereken değerlerden biri yoksa o gün eklenmez. Bugünün seans içi (yarım) mumu
+    gunluk_veri_getir'de zaten kaydedilmez; Yahoo mumu sonradan verince üstüne yazılır.
     """
     try:
         meta = ticker.history_metadata or {}
     except Exception:  # noqa: BLE001 - meta yoksa günlük mumlar yeter
         return df
     zaman = meta.get("regularMarketTime")
+    if df.empty or zaman is None:
+        return df
+    gun = _ist_gunu(zaman)
+    if gun < df.index[-1]:
+        return df
+    satirlar = []
+    onceki_gun = (pd.Timestamp(gun) - pd.offsets.BDay(1)).date()
+    oncekiler = [t for t in df.index if t < gun]
+    if oncekiler and onceki_gun > oncekiler[-1]:
+        onceki = (fiyat_ozetleri([sembol]).get(sembol) or {}).get("regularMarketPreviousClose") \
+            if sembol else None
+        mumlar = _gun_ici_mumlari(ticker, onceki_gun)
+        if onceki is not None and not mumlar.empty:
+            satirlar.append((onceki_gun, {
+                "acilis": float(mumlar["Open"].iloc[0]),
+                "en_yuksek": max(float(mumlar["High"].max()), float(onceki)),
+                "en_dusuk": min(float(mumlar["Low"].min()), float(onceki)),
+                "kapanis": float(onceki),
+                "hacim": int(mumlar["Volume"].sum()),
+            }))
     degerler = {k: meta.get(v) for k, v in _META_ALANLARI.items()}
-    if df.empty or zaman is None or any(v is None for v in degerler.values()):
+    if gun > df.index[-1] and all(v is not None for v in degerler.values()):
+        mumlar = _gun_ici_mumlari(ticker, gun)
+        if not mumlar.empty:
+            satirlar.append((gun, {"acilis": float(mumlar["Open"].iloc[0]), **degerler}))
+    if not satirlar:
         return df
-    if isinstance(zaman, (int, float)):
-        zaman = pd.Timestamp(zaman, unit="s", tz="UTC")
-    gun = pd.Timestamp(zaman).tz_convert(IST).date() if pd.Timestamp(zaman).tzinfo \
-        else pd.Timestamp(zaman).date()
-    if gun <= df.index[-1]:
-        return df
-    try:
-        gun_ici = ticker.history(period="5d", interval="5m", auto_adjust=True)
-    except Exception:  # noqa: BLE001
-        return df
-    if gun_ici is None or gun_ici.empty or "Open" not in gun_ici:
-        return df
-    acilislar = gun_ici["Open"].dropna()
-    acilislar = acilislar[[pd.Timestamp(t).tz_convert(IST).date() == gun
-                           if pd.Timestamp(t).tzinfo else pd.Timestamp(t).date() == gun
-                           for t in acilislar.index]]
-    if acilislar.empty:
-        return df
-    satir = pd.DataFrame([{"acilis": float(acilislar.iloc[0]), **degerler}],
-                         index=pd.Index([gun], name="tarih"))
-    return pd.concat([df, satir[KOLONLAR]])
+    ek = pd.DataFrame([d for _, d in satirlar], index=pd.Index([g for g, _ in satirlar], name="tarih"))
+    return pd.concat([df, ek[KOLONLAR]]).sort_index()
 
 
 # --- SQLite önbelleği ------------------------------------------------------

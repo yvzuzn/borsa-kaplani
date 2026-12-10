@@ -203,6 +203,63 @@ def test_meta_ile_tamamlanan_bugun_seans_icinde_kaydedilmez(db, sahte_yahoo):
     assert df.index[-1] == date(2026, 12, 4)
 
 
+def iki_gun_mumlari():
+    zaman = list(pd.date_range("2026-12-04 09:55", periods=3, freq="5min", tz="Europe/Istanbul")) + \
+        list(pd.date_range("2026-12-07 09:55", periods=2, freq="5min", tz="Europe/Istanbul"))
+    return pd.DataFrame({"Open": [290.0, 292.0, 296.0, 301.0, 302.0],
+                         "High": [293.0, 297.0, 298.0, 303.0, 304.0],
+                         "Low": [289.0, 291.0, 295.0, 300.0, 301.0],
+                         "Close": [292.0, 296.0, 297.5, 302.0, 303.0],
+                         "Volume": [10, 20, 30, 5, 6]}, index=pd.DatetimeIndex(zaman))
+
+
+def test_iki_gun_eksikse_onceki_gun_resmi_kapanis_ve_gun_ici_mumlardan_eklenir(sahte_yahoo, monkeypatch):
+    # 10 Aralık: Yahoo günlük seride 9 Aralık yoktu. Resmi önceki kapanış fiyat özetinde.
+    sahte_yahoo.meta = {"regularMarketTime": pd.Timestamp("2026-12-07 18:09", tz="Europe/Istanbul"),
+                        "regularMarketPrice": 303.5, "regularMarketDayHigh": 305.0,
+                        "regularMarketDayLow": 299.0, "regularMarketVolume": 77}
+    sahte_yahoo.gun_ici = iki_gun_mumlari()
+    istenen = []
+
+    def ozet(semboller):
+        istenen.append(semboller)
+        return {"THYAO.IS": {"regularMarketPreviousClose": 299.0}}
+    monkeypatch.setattr(veri, "fiyat_ozetleri", ozet)
+    df = veri.yfinance_indir("THYAO.IS", date(2026, 12, 1))
+    assert istenen == [["THYAO.IS"]]
+    assert list(df.index[-2:]) == [date(2026, 12, 4), date(2026, 12, 7)]
+    assert df.loc[date(2026, 12, 4)].to_dict() == {
+        "acilis": 290.0, "en_yuksek": 299.0, "en_dusuk": 289.0, "kapanis": 299.0, "hacim": 60}
+    assert df.loc[date(2026, 12, 7), "kapanis"] == 303.5
+
+
+def test_bugunun_mumu_gelip_dunku_eksikse_aradaki_gun_tamamlanir(sahte_yahoo, monkeypatch):
+    # 10 Aralık 10:40: günlük seride 8 ve 10 Aralık var, 9 Aralık yok.
+    tablo = yahoo_tablosu(5)  # 1-7 Aralık iş günleri
+    sahte_yahoo.sonuc = tablo.drop(tablo.index[3])  # 4 Aralık yok, 7 Aralık var
+    sahte_yahoo.meta = {"regularMarketTime": pd.Timestamp("2026-12-07 10:40", tz="Europe/Istanbul"),
+                        "regularMarketPrice": 303.5, "regularMarketDayHigh": 305.0,
+                        "regularMarketDayLow": 299.0, "regularMarketVolume": 77}
+    sahte_yahoo.gun_ici = iki_gun_mumlari()
+    monkeypatch.setattr(veri, "fiyat_ozetleri",
+                        lambda s: {"THYAO.IS": {"regularMarketPreviousClose": 299.0}})
+    df = veri.yfinance_indir("THYAO.IS", date(2026, 12, 1))
+    assert list(df.index) == [date(2026, 12, d) for d in (1, 2, 3, 4, 7)]
+    assert df.loc[date(2026, 12, 4), "kapanis"] == 299.0
+    assert df.loc[date(2026, 12, 7), "kapanis"] == 285.0  # günlük mum korunur
+
+
+def test_resmi_onceki_kapanis_yoksa_onceki_gun_uydurulmaz(sahte_yahoo, monkeypatch):
+    sahte_yahoo.meta = {"regularMarketTime": pd.Timestamp("2026-12-07 18:09", tz="Europe/Istanbul"),
+                        "regularMarketPrice": 303.5, "regularMarketDayHigh": 305.0,
+                        "regularMarketDayLow": 299.0, "regularMarketVolume": 77}
+    sahte_yahoo.gun_ici = iki_gun_mumlari()
+    monkeypatch.setattr(veri, "fiyat_ozetleri", lambda s: {})
+    df = veri.yfinance_indir("THYAO.IS", date(2026, 12, 1))
+    assert date(2026, 12, 4) not in df.index
+    assert df.index[-1] == date(2026, 12, 7)
+
+
 # --- SQLite önbelleği (gunluk_veri_getir) ----------------------------------
 
 BUGUN = date(2026, 12, 9)
