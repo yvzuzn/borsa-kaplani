@@ -38,3 +38,13 @@ def test_yayin_yalniz_kontrol_gecerse():
     assert "if: always()" not in AKIS
     # Önbelleğe yalnız kontrolden geçen veri kaydedilir.
     assert "steps.kontrol.outcome == 'success'" in adim("Veriyi önbelleğe kaydet")
+
+
+def test_yayin_web_klasorunden_yapilir_ki_asistan_api_ve_ai_baglamasi_yuklensin():
+    yayin = adim("Cloudflare Pages'e yayınla")
+    assert "workingDirectory: web" in yayin
+    assert "pages deploy dist " in yayin
+    ayar = Path("web/wrangler.toml").read_text(encoding="utf-8")
+    assert 'pages_build_output_dir = "./dist"' in ayar
+    assert '[ai]' in ayar and 'binding = "AI"' in ayar
+    assert Path("web/functions/api/asistan.js").exists()

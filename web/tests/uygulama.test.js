@@ -3,7 +3,7 @@ import { CEVRIMDISI_METNI, tarayiciDeposu, uygulamaKur } from "../src/uygulama.j
 
 function sahteKurucular() {
   const k = {};
-  for (const e of ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin"]) {
+  for (const e of ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "asistan"]) {
     const ekran = { yenile: vi.fn(), ac: vi.fn(), ciz: vi.fn() };
     k[e] = vi.fn(async (kok) => { kok.textContent = `${e} ekranı`; return ekran; });
     k[e].ekran = ekran;
@@ -39,6 +39,16 @@ describe("uygulama iskeleti (denetim #23)", () => {
     expect(kok.querySelector('[data-sekme="piyasa"]').getAttribute("aria-current")).toBe("page");
     const sekmeler = [...kok.querySelectorAll("[data-sekme]")].map((a) => a.dataset.sekme);
     expect(sekmeler[0]).toBe("piyasa");
+  });
+
+  it("Asistan sekmesi soru gönderme ve bağlam hazırlama işlevini verir", async () => {
+    const { kok, kurucular, u } = kur("#/asistan");
+    await u.goster();
+    expect(gorunen(kok)).toEqual(["asistan-ekrani"]);
+    expect(kok.querySelector('[data-sekme="asistan"]').textContent).toBe("Asistan");
+    const ayar = kurucular.asistan.mock.calls[0][1];
+    expect(typeof ayar.sor).toBe("function");
+    expect(typeof ayar.baglamHazirla).toBe("function");
   });
 
   it("ekrana ikinci gelişte yeniden kurmaz, yeniler", async () => {

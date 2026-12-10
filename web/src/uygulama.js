@@ -9,11 +9,13 @@ import { alarmEkraniKur } from "./ekranlar/alarmlar.js";
 import { alarmDeposu } from "./alarm.js";
 import { alarmBildirimiKur } from "./alarm_bildirimi.js";
 import { tahminEkraniKur } from "./ekranlar/tahmin.js";
+import { asistanEkraniKur } from "./ekranlar/asistan.js";
+import { asistanaSor, baglamHazirla } from "./asistan.js";
 import * as veri from "./veri.js";
 import { hisseAdresi, rotaCoz } from "./yonlendirme.js";
 import { tazelikMetni } from "./tazelik.js";
 
-export const EKRANLAR = ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin"];
+export const EKRANLAR = ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "asistan"];
 export const CEVRIMDISI_METNI = "Çevrimdışı – son kaydedilen veri gösteriliyor.";
 
 export function tarayiciDeposu(depolama = globalThis.localStorage) {
@@ -31,7 +33,7 @@ export function uygulamaKur(kok, {
   depo = tarayiciDeposu(),
   kurucular = {
     piyasa: piyasaEkraniKur, portfoy: portfoyEkraniKur, izleme: izlemeEkraniKur, alarmlar: alarmEkraniKur,
-    hisse: hisseEkraniKur, tahmin: tahminEkraniKur,
+    hisse: hisseEkraniKur, tahmin: tahminEkraniKur, asistan: asistanEkraniKur,
   },
   v = veri,
   grafikOlustur = null,
@@ -53,6 +55,7 @@ export function uygulamaKur(kok, {
       <a href="#/alarmlar" data-sekme="alarmlar">Alarmlar</a>
       <a href="#/hisse" data-sekme="hisse">Grafik</a>
       <a href="#/tahmin" data-sekme="tahmin">Tahmin</a>
+      <a href="#/asistan" data-sekme="asistan">Asistan</a>
     </nav>`;
   const bolum = (e) => kok.querySelector(`#${e}-ekrani`);
   const hataAlani = kok.querySelector('[data-alan="uygulama-hatasi"]');
@@ -80,6 +83,16 @@ export function uygulamaKur(kok, {
       listeGetir: v.listeGetir, tahminGetir: v.tahminGetir, gelismeGetir: v.gelismeGetir,
       ozetGetir: v.ozetGetir, adresGit: (a) => { konum.hash = a; }, depo, sembol: rota.sembol,
     }),
+    asistan: () => {
+      const portfoy = portfoyDeposuOlustur();
+      return {
+        listeGetir: v.listeGetir,
+        sor: (istek) => asistanaSor(istek),
+        baglamHazirla: ({ sembolleri }) => baglamHazirla({
+          sembolleri, v, portfoyGetir: portfoy?.listele ? () => portfoy.listele() : null,
+        }),
+      };
+    },
   };
 
   async function guncelle(ekran, rota) {
