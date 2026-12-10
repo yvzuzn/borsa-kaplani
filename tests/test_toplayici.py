@@ -77,7 +77,7 @@ def test_gecersiz_tur_reddedilir(tmp_path, dosya):
 
 def test_varsayilan_adimlar_gercek_modulleri_cagirir():
     adlar = [a for a, _ in toplayici.varsayilan_adimlar()]
-    assert adlar == ["piyasa", "fiyat", "gelisme", "radar", "tahmin"]
+    assert adlar == ["piyasa", "kiyas", "fiyat", "gelisme", "radar", "tahmin"]
 
 
 def test_haber_adimi_yeni_model_dogrulanana_kadar_kapali():

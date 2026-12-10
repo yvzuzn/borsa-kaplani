@@ -1,0 +1,19 @@
+name: Teşhis (geçici)
+on: push
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install yfinance pandas requests
+      - run: |
+          PYTHONPATH="." python -m src.kiyas_aktar --klasor /tmp/k; echo "kod $?"
+          python - <<'P'
+          import json
+          v=json.load(open('/tmp/k/kiyas.json'))
+          for k,s in v['seriler'].items():
+              n=s['noktalar']; print(k, len(n), n[:2], n[-3:], s.get('son_ay'))
+          P
+          curl -sS -A "Mozilla/5.0" "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Enflasyon+Verileri/Tuketici+Fiyatlari" | grep -n -m5 -A3 "11-2026" || echo "tcmb html yok"
