@@ -310,3 +310,32 @@ def test_main_sicrama_sonrasi_veri_azsa_eski_tahmini_siler_ve_basarili_sayar(tmp
     assert not eski.exists()
     assert json.loads((tmp_path / "ozet.json").read_text(encoding="utf-8"))["CVKMD"]["beklenen"] is None
     assert "atlandı" in capsys.readouterr().out
+
+
+# --- Paralel çalışma (BIST 500 tahmini ücretsiz süreye sığsın diye) ------------------
+
+def test_main_paralel_ve_tek_isci_birebir_ayni_dosyalar(tmp_path):
+    veriler = {"THYAO.IS": ohlcv(400, 1), "ASELS.IS": ohlcv(400, 2), "GARAN.IS": ohlcv(400, 3)}
+    (tmp_path / "tek").mkdir()
+    (tmp_path / "cok").mkdir()
+    for ad in ("tek", "cok"):
+        (tmp_path / ad / "ozet.json").write_text(
+            '{"THYAO": {"fiyat": 1}, "ASELS": {"fiyat": 2}, "GARAN": {"fiyat": 3}}', encoding="utf-8")
+    assert ta.main(["THYAO", "ASELS", "GARAN", "--klasor", str(tmp_path / "tek"), "--isci", "1"],
+                   getirici=veriler.__getitem__) == 0
+    assert ta.main(["THYAO", "ASELS", "GARAN", "--klasor", str(tmp_path / "cok"), "--isci", "2"],
+                   getirici=veriler.__getitem__) == 0
+    for s in ("THYAO", "ASELS", "GARAN"):
+        tek = (tmp_path / "tek" / "tahmin" / f"{s}.json").read_text(encoding="utf-8")
+        cok = (tmp_path / "cok" / "tahmin" / f"{s}.json").read_text(encoding="utf-8")
+        assert tek == cok
+    assert ((tmp_path / "tek" / "ozet.json").read_text(encoding="utf-8")
+            == (tmp_path / "cok" / "ozet.json").read_text(encoding="utf-8"))
+
+
+def test_main_paralelde_mesajlar_sembol_sirasiyla(tmp_path, capsys):
+    df = ohlcv(400)
+    ta.main(["GARAN", "AKBNK", "THYAO", "--klasor", str(tmp_path), "--isci", "2"],
+            getirici=lambda s: df)
+    satirlar = [s for s in capsys.readouterr().out.splitlines() if s.startswith("✓")]
+    assert [s.split()[1] for s in satirlar] == ["GARAN", "AKBNK", "THYAO"]

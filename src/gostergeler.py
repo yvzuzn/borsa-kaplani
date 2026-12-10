@@ -17,18 +17,26 @@ def _sma_serisi(seri: pd.Series, n: int) -> pd.Series:
 
 def _ema_serisi(seri: pd.Series, n: int) -> pd.Series:
     """Üstel ortalama, alfa = 2/(n+1). Başlangıç değeri ilk n geçerli günün SMA'sı
-    (TradingView/TA-Lib ile aynı yöntem). Baştaki NaN'lar atlanır."""
-    sonuc = pd.Series(np.nan, index=seri.index, dtype=float)
-    gecerli = seri.dropna()
+    (TradingView/TA-Lib ile aynı yöntem). Baştaki NaN'lar atlanır.
+
+    Döngü numpy dizisinde döner (pandas'ta satır satır yazmak tahmin backtest'inde
+    yüzlerce kez çağrıldığı için çok yavaştı); işlem sırası aynı, sonuç birebir aynı."""
+    sonuc = np.full(len(seri), np.nan)
+    gecerli_mi = seri.notna().to_numpy()
+    gecerli = seri[gecerli_mi]
     if len(gecerli) < n:
-        return sonuc
+        return pd.Series(sonuc, index=seri.index, dtype=float)
     alfa = 2 / (n + 1)
+    degerler = gecerli.to_numpy(dtype=float)
+    cikti = np.empty(len(degerler) - n + 1)
     onceki = gecerli.iloc[:n].mean()
-    sonuc[gecerli.index[n - 1]] = onceki
-    for etiket, deger in gecerli.iloc[n:].items():
+    cikti[0] = onceki
+    for j, deger in enumerate(degerler[n:].tolist(), start=1):
         onceki = alfa * deger + (1 - alfa) * onceki
-        sonuc[etiket] = onceki
-    return sonuc
+        cikti[j] = onceki
+    konumlar = np.flatnonzero(gecerli_mi)
+    sonuc[konumlar[n - 1:]] = cikti
+    return pd.Series(sonuc, index=seri.index, dtype=float)
 
 
 def sma(df: pd.DataFrame, n: int) -> pd.DataFrame:
@@ -47,11 +55,12 @@ def ema(df: pd.DataFrame, n: int) -> pd.DataFrame:
 
 def _rsi_serisi(kapanis: pd.Series, periyot: int) -> pd.Series:
     """Wilder RSI. İlk ortalama ilk 'periyot' değişimin basit ortalaması,
-    sonrası Wilder yumuşatması: (önceki*(periyot-1) + yeni) / periyot."""
-    sonuc = pd.Series(np.nan, index=kapanis.index, dtype=float)
+    sonrası Wilder yumuşatması: (önceki*(periyot-1) + yeni) / periyot.
+    Döngü numpy dizisinde döner (hız için); sonuç eski pandas döngüsüyle birebir aynı."""
+    sonuc = np.full(len(kapanis), np.nan)
     degisim = kapanis.diff().iloc[1:]
     if len(degisim) < periyot:
-        return sonuc
+        return pd.Series(sonuc, index=kapanis.index, dtype=float)
     kazanc = degisim.clip(lower=0)
     kayip = (-degisim).clip(lower=0)
     ort_kazanc = kazanc.iloc[:periyot].mean()
@@ -62,12 +71,15 @@ def _rsi_serisi(kapanis: pd.Series, periyot: int) -> pd.Series:
             return 100.0 if k > 0 else 50.0
         return 100 - 100 / (1 + k / z)
 
-    sonuc[degisim.index[periyot - 1]] = hesapla(ort_kazanc, ort_kayip)
-    for etiket in degisim.index[periyot:]:
-        ort_kazanc = (ort_kazanc * (periyot - 1) + kazanc[etiket]) / periyot
-        ort_kayip = (ort_kayip * (periyot - 1) + kayip[etiket]) / periyot
-        sonuc[etiket] = hesapla(ort_kazanc, ort_kayip)
-    return sonuc
+    # degisim.index[j] == kapanis.index[j + 1]
+    sonuc[periyot] = hesapla(ort_kazanc, ort_kayip)
+    kz = kazanc.to_numpy(dtype=float)[periyot:].tolist()
+    ky = kayip.to_numpy(dtype=float)[periyot:].tolist()
+    for j, (yeni_kazanc, yeni_kayip) in enumerate(zip(kz, ky), start=periyot + 1):
+        ort_kazanc = (ort_kazanc * (periyot - 1) + yeni_kazanc) / periyot
+        ort_kayip = (ort_kayip * (periyot - 1) + yeni_kayip) / periyot
+        sonuc[j] = hesapla(ort_kazanc, ort_kayip)
+    return pd.Series(sonuc, index=kapanis.index, dtype=float)
 
 
 def rsi(df: pd.DataFrame, periyot: int = 14) -> pd.DataFrame:

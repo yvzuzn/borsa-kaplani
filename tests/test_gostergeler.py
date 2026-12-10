@@ -244,3 +244,73 @@ def test_atr_bosluklu_gunde_gercek_araligi_kullanir():
     # Wilder: (2*13 + 11) / 14
     sonuc = g.atr(mumlu_tablo([100] * 15 + [110]), 14)
     assert sonuc["atr14"].iloc[-1] == pytest.approx((2 * 13 + 11) / 14)
+
+
+# --- Hızlı hesap eski döngüyle birebir aynı (BIST 500 tahmini için hızlandırıldı) -------
+
+def _eski_ema(seri, n):
+    """Hızlandırmadan önceki pandas döngüsü (referans)."""
+    sonuc = pd.Series(float("nan"), index=seri.index, dtype=float)
+    gecerli = seri.dropna()
+    if len(gecerli) < n:
+        return sonuc
+    alfa = 2 / (n + 1)
+    onceki = gecerli.iloc[:n].mean()
+    sonuc[gecerli.index[n - 1]] = onceki
+    for etiket, deger in gecerli.iloc[n:].items():
+        onceki = alfa * deger + (1 - alfa) * onceki
+        sonuc[etiket] = onceki
+    return sonuc
+
+
+def _eski_rsi(kapanis, periyot):
+    sonuc = pd.Series(float("nan"), index=kapanis.index, dtype=float)
+    degisim = kapanis.diff().iloc[1:]
+    if len(degisim) < periyot:
+        return sonuc
+    kazanc = degisim.clip(lower=0)
+    kayip = (-degisim).clip(lower=0)
+    ort_kazanc = kazanc.iloc[:periyot].mean()
+    ort_kayip = kayip.iloc[:periyot].mean()
+
+    def hesapla(k, z):
+        if z == 0:
+            return 100.0 if k > 0 else 50.0
+        return 100 - 100 / (1 + k / z)
+
+    sonuc[degisim.index[periyot - 1]] = hesapla(ort_kazanc, ort_kayip)
+    for etiket in degisim.index[periyot:]:
+        ort_kazanc = (ort_kazanc * (periyot - 1) + kazanc[etiket]) / periyot
+        ort_kayip = (ort_kayip * (periyot - 1) + kayip[etiket]) / periyot
+        sonuc[etiket] = hesapla(ort_kazanc, ort_kayip)
+    return sonuc
+
+
+def _rastgele_kapanis(n=600, tohum=3):
+    import numpy as np
+    rng = np.random.default_rng(tohum)
+    k = 50 * np.exp(np.cumsum(rng.normal(0, 0.02, n)))
+    if n > 110:
+        k[100:110] = k[99]  # düz dönem: kayıp 0 → RSI 100/50 dalı
+    return pd.Series(k, index=pd.bdate_range("2022-01-03", periods=n))
+
+
+@pytest.mark.parametrize("n", [3, 9, 12, 26])
+def test_hizli_ema_eski_dongu_ile_birebir_ayni(n):
+    seri = _rastgele_kapanis()
+    seri.iloc[:5] = float("nan")       # baştaki boşluk (MACD çizgisi gibi)
+    seri.iloc[300] = float("nan")      # aradaki boşluk atlanır
+    pd.testing.assert_series_equal(g._ema_serisi(seri, n), _eski_ema(seri, n), check_exact=True)
+
+
+@pytest.mark.parametrize("periyot", [2, 14])
+def test_hizli_rsi_eski_dongu_ile_birebir_ayni(periyot):
+    seri = _rastgele_kapanis()
+    pd.testing.assert_series_equal(g._rsi_serisi(seri, periyot), _eski_rsi(seri, periyot),
+                                   check_exact=True)
+
+
+def test_hizli_hesap_kisa_seride_hepsi_nan():
+    seri = _rastgele_kapanis(10)
+    assert g._ema_serisi(seri, 12).isna().all()
+    assert g._rsi_serisi(seri, 14).isna().all()

@@ -9,10 +9,18 @@ hiçbiri geçemezse referansın kendisi ve bunu açıkça söyleyen bir not.
 Kullanım (proje klasöründen, internet gerekir):
     python -m src.tahmin_aktar THYAO ASELS
     python -m src.tahmin_aktar           # semboller izlenecekler.txt'den
+    python -m src.tahmin_aktar --isci 1  # paralel değil, tek süreç
+
+Hesap (backtest, LightGBM, ARIMA) makinenin tüm çekirdeklerinde paralel yapılır: BIST 500
+böylece GitHub Actions'ın ücretsiz süresine sığar. Veri okuma ve dosya yazma ana süreçte,
+sembol sırasıyla yapılır; sonuçlar tek süreçle birebir aynıdır.
 """
 import argparse
 import json
+import multiprocessing
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -239,39 +247,95 @@ def ozete_beklenen_yaz(klasor: Path, sembol: str, kisa: dict | None) -> None:
     _json_yaz(yol, ozetler)
 
 
+def _hesapla(df: pd.DataFrame, sembol: str, hisse_sayisi: int) -> dict:
+    """İşçi süreçte çalışır; hata sınıfı ve mesajı ana sürece aynen taşınır."""
+    return tahmin_verisi(df, sembol, hisse_sayisi=hisse_sayisi)
+
+
+class _Hemen:
+    """Tek işçide havuz kurmadan aynı arayüz (`submit(...).result()`)."""
+
+    def __init__(self, fonk, *args):
+        self.fonk, self.args = fonk, args
+
+    def result(self):
+        return self.fonk(*self.args)
+
+
+def _tek_surec_havuzu():
+    class Havuz:
+        def submit(self, fonk, *args):
+            return _Hemen(fonk, *args)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+    return Havuz()
+
+
+def _isci_baslat():
+    # Her işçi tek çekirdek kullansın (numpy/BLAS kendi iş parçacıklarını açmasın).
+    for ad in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[ad] = "1"
+
+
 def main(argv=None, getirici=gunluk_veri_getir) -> int:
     ayrac = argparse.ArgumentParser(description="Tahmin sayfası için JSON dosyaları üretir.")
     ayrac.add_argument("semboller", nargs="*")
     ayrac.add_argument("--klasor", default=str(CIKTI_KLASORU))
     ayrac.add_argument("--dosya", default=str(IZLENECEKLER_DOSYASI))
+    ayrac.add_argument("--isci", type=int, default=os.cpu_count() or 1,
+                       help="Paralel süreç sayısı (varsayılan: çekirdek sayısı)")
     args = ayrac.parse_args(argv)
     semboller = semboller_al(args.semboller, args.dosya, "python -m src.tahmin_aktar THYAO")
     if semboller is None:
         return 2
+    klasor = Path(args.klasor)
+    isci = max(1, min(args.isci, len(semboller)))
+    print(f"  {len(semboller)} hisse, {isci} paralel süreç", flush=True)
 
-    def isle(girdi):
-        sembol = sembol_normallestir(girdi)
-        # Düzeltilmemiş bölünme/bedelsiz sıçraması varsa yalnız sonrasındaki veri kullanılır.
-        df, sicramalar = sicrama_sonrasi(getirici(sembol))
-        try:
-            veri = tahmin_verisi(df, sembol, hisse_sayisi=len(semboller))
-        except ValueError as hata:
-            if not sicramalar:
-                raise
-            # Sıçrama sonrası temiz veri backtest'e yetmiyor: eski (bozuk veriyle üretilmiş)
-            # tahmin yayında kalmasın.
-            ad = _soneksiz(sembol)
-            (Path(args.klasor) / "tahmin" / f"{ad}.json").unlink(missing_ok=True)
-            ozete_beklenen_yaz(Path(args.klasor), ad, None)
-            return f"{ad} atlandı: {sicramalar[-1]['tarih']} sıçraması sonrası veri yetersiz ({hata})"
-        if sicramalar:
-            veri["veri_baslangici"] = sicramalar[-1]["tarih"]
-        yol = Path(args.klasor) / "tahmin" / f"{veri['sembol']}.json"
-        _json_yaz(yol, veri)
-        ozete_beklenen_yaz(Path(args.klasor), veri["sembol"], kisa_ozet(veri["beklenen"]))
-        return f"{veri['sembol']} → {yol}"
+    # "spawn": fork, ana süreçte açılmış LightGBM/OpenMP iş parçacıkları yüzünden kilitleniyor.
+    with (ProcessPoolExecutor(isci, mp_context=multiprocessing.get_context("spawn"),
+                              initializer=_isci_baslat) if isci > 1
+          else _tek_surec_havuzu()) as havuz:
+        # 1) Veri okuma ana süreçte (SQLite'a tek yazan olsun); hesap işçilere gider.
+        isler = {}
+        for girdi in semboller:
+            try:
+                sembol = sembol_normallestir(girdi)
+                # Düzeltilmemiş bölünme/bedelsiz sıçraması varsa yalnız sonrasındaki veri kullanılır.
+                df, sicramalar = sicrama_sonrasi(getirici(sembol))
+                isler[girdi] = (sembol, sicramalar,
+                                havuz.submit(_hesapla, df, sembol, len(semboller)))
+            except Exception as hata:  # noqa: BLE001 - bir hisse tüm toplu işi düşürmesin
+                isler[girdi] = hata
 
-    return toplu_calistir(semboller, isle)
+        # 2) Sonuçlar sembol sırasıyla yazılır (ozet.json'a tek süreç yazar).
+        def isle(girdi):
+            if isinstance(isler[girdi], Exception):
+                raise isler[girdi]
+            sembol, sicramalar, gelecek = isler[girdi]
+            try:
+                veri = gelecek.result()
+            except ValueError as hata:
+                if not sicramalar:
+                    raise
+                # Sıçrama sonrası temiz veri backtest'e yetmiyor: eski (bozuk veriyle üretilmiş)
+                # tahmin yayında kalmasın.
+                ad = _soneksiz(sembol)
+                (klasor / "tahmin" / f"{ad}.json").unlink(missing_ok=True)
+                ozete_beklenen_yaz(klasor, ad, None)
+                return f"{ad} atlandı: {sicramalar[-1]['tarih']} sıçraması sonrası veri yetersiz ({hata})"
+            if sicramalar:
+                veri["veri_baslangici"] = sicramalar[-1]["tarih"]
+            yol = klasor / "tahmin" / f"{veri['sembol']}.json"
+            _json_yaz(yol, veri)
+            ozete_beklenen_yaz(klasor, veri["sembol"], kisa_ozet(veri["beklenen"]))
+            return f"{veri['sembol']} → {yol}"
+
+        return toplu_calistir(semboller, isle)
 
 
 if __name__ == "__main__":

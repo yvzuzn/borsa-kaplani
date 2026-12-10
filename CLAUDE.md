@@ -43,7 +43,7 @@ python -m src.toplayici --tur kapanis
 # Hisse ekranı için JSON üret (internet gerekir) → web/public/veri/
 python -m src.disa_aktar THYAO ASELS GARAN
 python -m src.disa_aktar           # semboller izlenecekler.txt'den
-# Toplayıcı: Piyasa (bist500.txt) her çalışmada; fiyat (izlenecekler + bist500.txt) ve tahmin (izlenecekler + bist100.txt) yalnız kapanışta; KAP yalnız izlenecekler.txt
+# Toplayıcı: Piyasa (bist500.txt) her çalışmada; fiyat (izlenecekler + bist500.txt) ve tahmin (izlenecekler + bist500.txt, paralel) yalnız kapanışta; KAP yalnız izlenecekler.txt
 python -m src.gelismeler THYAO      # Tahmin ekranı haberleri: gelisme/<SYM>.json (açılış + kapanış, BIST 500)
 python -m src.piyasa_aktar         # Piyasa ekranı: piyasa.json (endeks, döviz, altın, BIST 500)
 

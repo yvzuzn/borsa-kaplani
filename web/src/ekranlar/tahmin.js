@@ -288,7 +288,7 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGet
       if (no !== istekNo) return;
       $("govde").hidden = true;
       mesajGoster(hata instanceof VeriYokHatasi
-        ? `${sembol} için tahmin verisi yok. Tahmin yalnız BIST 100 ve izlenen hisseler için üretiliyor.`
+        ? `${sembol} için tahmin verisi yok. Tahmin BIST 500 ve izlenen hisseler için her akşam kapanıştan sonra üretiliyor.`
         : hata.message);
     }
   }
