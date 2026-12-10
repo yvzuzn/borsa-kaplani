@@ -107,13 +107,17 @@ def piyasa_serileri(tablo: pd.DataFrame) -> dict:
 
 
 def yahoo_gecmisi(semboller: list[str]) -> pd.DataFrame:
-    """Son 10 yılın günlük kapanışları; kolonlar Yahoo sembolleri (sembol başına bir istek)."""
+    """Son 10 yılın günlük kapanışları + güncel son fiyat; kolonlar Yahoo sembolleri."""
     import yfinance as yf
+
+    from src.piyasa_aktar import son_fiyati_ekle
 
     seriler = {}
     for sembol in semboller:
         try:
-            gecmis = yf.Ticker(sembol).history(period=GECMIS, interval="1d", auto_adjust=False)
+            t = yf.Ticker(sembol)
+            gecmis = t.history(period=GECMIS, interval="1d", auto_adjust=False)
+            meta = t.history_metadata or {}
         except Exception as hata:  # noqa: BLE001 - biri düşerse diğerleri sürer
             print(f"! {sembol} alınamadı: {hata}", file=sys.stderr)
             continue
@@ -122,7 +126,9 @@ def yahoo_gecmisi(semboller: list[str]) -> pd.DataFrame:
         kapanis = gecmis["Close"]
         idx = pd.DatetimeIndex(kapanis.index)
         kapanis.index = (idx.tz_localize(None) if idx.tz is not None else idx).normalize()
-        seriler[sembol] = kapanis[~kapanis.index.duplicated(keep="last")]
+        kapanis = kapanis[~kapanis.index.duplicated(keep="last")]
+        # Yahoo günlük mumu geç verebiliyor (bkz. src.piyasa_aktar); son fiyat meta'dan tamamlanır.
+        seriler[sembol] = son_fiyati_ekle(kapanis, meta)
     return pd.DataFrame(seriler).sort_index() if seriler else pd.DataFrame()
 
 
