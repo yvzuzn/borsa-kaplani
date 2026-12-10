@@ -35,7 +35,11 @@ Thumbs.db
 
 # Toplayıcının ürettiği veri (yerelde ve Actions'ta üretilir)
 web/public/veri/
+# Tahmin arşivi: Actions'ta repodaki "karne" dalından gelir (src/karne.py)
+arsiv/
 
 # Elle alınan yedek klasörleri
 .yedek-*/
 web/.wrangler/
+bildirim.json
+.wrangler/

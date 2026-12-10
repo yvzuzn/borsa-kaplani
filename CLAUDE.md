@@ -48,6 +48,9 @@ python -m src.gelismeler THYAO      # Tahmin ekranı haberleri: gelisme/<SYM>.js
 python -m src.kiyas_aktar          # Portföy karnesi: kiyas.json (BIST 100, dolar, gram altın, TÜFE; her çalışmada)
 python -m src.piyasa_aktar         # Piyasa ekranı: piyasa.json (endeks, döviz, altın, BIST 500)
 python -m src.radar --dosya bist500.txt  # Haberler ekranı: radar.json (patlama / sert düşüş adayları; veritabanından, açılış + kapanış)
+python -m src.bildirim_verisi --tur kapanis  # Bildirim servisine RSI + akşam özeti (bildirim.json → Workers KV; iş akışı yükler)
+# Telefona bildirim servisi: web/bildirim/ (ayrı Worker + KV, iş akışı kurar), ayrıntı docs/bildirim.md
+python -m src.karne                 # Performans ekranı: karne.json (tahmin arşivi arsiv/ + gerçek kapanışla puan; yalnız kapanışta, tahminden sonra; Actions'ta arşiv repodaki "karne" dalında)
 
 # Web arayüzü
 cd web && npm ci && npm run dev    # npm test ile Vitest

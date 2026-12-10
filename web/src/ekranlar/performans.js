@@ -1,0 +1,127 @@
+// Performans ekranı: uygulamanın kendi tahminlerinin canlı karnesi (karne.json).
+// Her akşam yayınlanan tahminler arşivlenir, vadesi gelince gerçek kapanışla puanlanır.
+// Günlük / haftalık / aylık gelişim; yazı-tura ve "hep yükselecek" referanslarıyla.
+import { htmlKac as kac, sayiBicimle, tarihBicimle, tonu, yuzdeBicimle } from "../bicim.js";
+import { donemAdi, karneDurumu, karneGrafigiSvg, ufukAdi } from "../karne.js";
+import { UYARI_METNI } from "../ayarlar.js";
+
+const UFUKLAR = [1, 5];
+const DONEMLER = { gunluk: "Günlük", haftalik: "Haftalık", aylik: "Aylık" };
+const oran = (x) => (x === null || x === undefined ? "–" : `%${Math.round(x)}`);
+const oran1 = (x) => (x === null || x === undefined ? "–" : `%${sayiBicimle(x, 1)}`);
+const getiri = (x) => `<span data-ton="${tonu(x)}">${yuzdeBicimle(x)}</span>`;
+
+const SABLON = `
+  <header class="ust">
+    <p class="marka">Borsa Kaplanı</p>
+    <h1 class="ekran-adi">Performans</h1>
+    <p class="piyasa-zaman" data-alan="zaman"></p>
+  </header>
+  <main class="icerik performans">
+    <a class="geri" href="#/piyasa">‹ Piyasa</a>
+    <div class="araliklar ufuk-sec" role="group" aria-label="Hangi tahminler">
+      ${UFUKLAR.map((u) => `<button type="button" data-ufuk="${u}" aria-pressed="false">${ufukAdi(u)} tahminleri</button>`).join("")}
+    </div>
+    <p class="mesaj" data-alan="durum" role="status" hidden></p>
+    <div data-alan="sonuclar" hidden>
+      <section class="kart karne-toplam" data-alan="toplam"></section>
+      <h2 class="bolum-adi">Gelişim</h2>
+      <div class="araliklar donem-sec" role="group" aria-label="Dönem">
+        ${Object.entries(DONEMLER).map(([k, ad]) => `<button type="button" data-donem="${k}" aria-pressed="false">${ad}</button>`).join("")}
+      </div>
+      <div class="karne-grafik-kap" data-alan="grafik"></div>
+      <p class="karne-lejant"><span class="lejant model"></span> Yön isabeti
+        <span class="lejant referans"></span> Hep "yükselecek" deseydik
+        <span class="lejant yari"></span> Yazı-tura</p>
+      <div class="tablo-kap"><table class="backtest">
+        <thead><tr><th scope="col">Dönem</th><th scope="col" class="sayi">Tahmin</th>
+          <th scope="col" class="sayi">Yön isabeti</th><th scope="col" class="sayi">Hep yük.</th>
+          <th scope="col" class="sayi">İlk 10 / tümü</th></tr></thead>
+        <tbody data-alan="donemler"></tbody>
+      </table></div>
+      <h2 class="bolum-adi">Etikete göre ne oldu?</h2>
+      <div class="tablo-kap"><table class="backtest">
+        <thead><tr><th scope="col">Dediğimiz</th><th scope="col" class="sayi">Tahmin</th>
+          <th scope="col" class="sayi">Yükselen</th><th scope="col" class="sayi">Ort. değişim</th></tr></thead>
+        <tbody data-alan="etiketler"></tbody>
+      </table></div>
+    </div>
+    <p class="dipnot" data-alan="not"></p>
+    <p class="uyari">${UYARI_METNI}</p>
+  </main>
+`;
+
+function toplamHtml(t, ufuk) {
+  const ad = ufukAdi(ufuk).toLocaleLowerCase("tr-TR");
+  const mae = t.mae === null || t.mae === undefined ? "" : `
+    <div class="karne-satir"><span>Beklenen % hatası (ort.)</span><strong>${sayiBicimle(t.mae, 2)} puan</strong>
+      <small>"Değişmez" deseydik ${sayiBicimle(t.mae_ref, 2)} puan · küçük olan iyi</small></div>`;
+  const brier = t.brier === null || t.brier === undefined ? "" : `
+    <div class="karne-satir"><span>İhtimal skoru (Brier)</span><strong>${sayiBicimle(t.brier, 3)}</strong>
+      <small>Yazı-tura ${sayiBicimle(t.brier_ref, 3)} · küçük olan iyi</small></div>`;
+  return `
+    <p class="karne-baslik">Tüm ${ad} tahminleri · ${t.n.toLocaleString("tr-TR")} tahmin</p>
+    <div class="karne-satir buyuk"><span>Yön isabeti</span><strong>${oran(t.yon_isabet)}</strong>
+      <small>${t.yon_n.toLocaleString("tr-TR")} kararlı tahmin · yazı-tura %50 · hep "yükselecek" deseydik ${oran(t.hep_yukari)}</small></div>
+    <div class="karne-satir"><span>Listenin ilk 10'u (ort.)</span><strong>${getiri(t.ilk10_getiri)}</strong>
+      <small>Tüm hisseler ${getiri(t.tum_getiri)} · son 10 ${getiri(t.son10_getiri)}</small></div>
+    ${mae}${brier}`;
+}
+
+const donemSatiri = (d, tur) => `<tr>
+  <td>${kac(donemAdi(d.donem, tur))}</td><td class="sayi">${sayiBicimle(d.n, 0)}</td>
+  <td class="sayi"><strong>${oran(d.yon_isabet)}</strong></td><td class="sayi">${oran(d.hep_yukari)}</td>
+  <td class="sayi">${getiri(d.ilk10_getiri)} / ${getiri(d.tum_getiri)}</td></tr>`;
+
+const etiketSatiri = (e) => `<tr><td>${kac(e.etiket)}</td><td class="sayi">${sayiBicimle(e.n, 0)}</td>
+  <td class="sayi">${oran1(e.yukselen)}</td><td class="sayi">${e.n ? getiri(e.ort_getiri) : "–"}</td></tr>`;
+
+export async function performansEkraniKur(kok, { karneGetir }) {
+  kok.innerHTML = SABLON;
+  const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
+  let karne = null;
+  let ufuk = 1;
+  let donem = "gunluk";
+  let hata = null;
+
+  function basili(sec, deger, ad) {
+    kok.querySelectorAll(`${sec} button`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[ad] === String(deger))));
+  }
+
+  function ciz() {
+    basili(".ufuk-sec", ufuk, "ufuk");
+    basili(".donem-sec", donem, "donem");
+    $("zaman").textContent = karne?.zaman
+      ? `${tarihBicimle(karne.zaman.slice(0, 10))} ${karne.zaman.slice(11, 16)} güncellemesi` : "";
+    $("not").textContent = karne?.not ?? "";
+    const d = hata ? { durum: "yok", metin: hata.message ?? String(hata) } : karneDurumu(karne, ufuk);
+    $("durum").textContent = d.metin ?? "";
+    $("durum").hidden = d.durum === "var";
+    $("sonuclar").hidden = d.durum !== "var";
+    if (d.durum !== "var") return;
+    const u = karne.ufuklar[ufuk];
+    $("toplam").innerHTML = toplamHtml(u.toplam, ufuk);
+    const liste = u[donem] ?? [];
+    $("grafik").innerHTML = karneGrafigiSvg(liste)
+      || '<p class="dipnot">Bu dönemde yön isabeti ölçülecek kararlı tahmin yok.</p>';
+    $("donemler").innerHTML = [...liste].reverse().map((x) => donemSatiri(x, donem)).join("");
+    $("etiketler").innerHTML = (u.etiketler ?? []).map(etiketSatiri).join("");
+  }
+
+  kok.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-ufuk], button[data-donem]");
+    if (!b) return;
+    if (b.dataset.ufuk) ufuk = Number(b.dataset.ufuk);
+    if (b.dataset.donem) donem = b.dataset.donem;
+    ciz();
+  });
+
+  async function yenile() {
+    hata = null;
+    try { karne = await karneGetir(); } catch (e) { hata = e; karne = null; }
+    ciz();
+  }
+
+  await yenile();
+  return { yenile };
+}

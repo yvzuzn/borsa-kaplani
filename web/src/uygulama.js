@@ -8,16 +8,18 @@ import { portfoyDeposu } from "./portfoy_deposu.js";
 import { alarmEkraniKur } from "./ekranlar/alarmlar.js";
 import { alarmDeposu } from "./alarm.js";
 import { alarmBildirimiKur } from "./alarm_bildirimi.js";
+import { bildirimIstemcisi } from "./bildirim.js";
 import { tahminEkraniKur } from "./ekranlar/tahmin.js";
 import { asistanEkraniKur } from "./ekranlar/asistan.js";
 import { haberlerEkraniKur } from "./ekranlar/haberler.js";
+import { performansEkraniKur } from "./ekranlar/performans.js";
 import { asistanaSor, baglamHazirla } from "./asistan.js";
 import * as veri from "./veri.js";
 import { hisseAdresi, rotaCoz } from "./yonlendirme.js";
 import { tazelikMetni } from "./tazelik.js";
 import { canliKaynagi, canliVeri } from "./canli.js";
 
-export const EKRANLAR = ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan"];
+export const EKRANLAR = ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan", "performans"];
 // Uygulama açıkken anlık fiyatlı ekranlar bu aralıkla kendiliğinden yenilenir.
 export const CANLI_YENILEME_MS = 60_000;
 const CANLI_EKRANLAR = ["piyasa", "portfoy", "izleme"];
@@ -39,6 +41,7 @@ export function uygulamaKur(kok, {
   kurucular = {
     piyasa: piyasaEkraniKur, portfoy: portfoyEkraniKur, izleme: izlemeEkraniKur, alarmlar: alarmEkraniKur,
     hisse: hisseEkraniKur, tahmin: tahminEkraniKur, haberler: haberlerEkraniKur, asistan: asistanEkraniKur,
+    performans: performansEkraniKur,
   },
   v = veri,
   grafikOlustur = null,
@@ -50,6 +53,9 @@ export function uygulamaKur(kok, {
   canliKaynak = v === veri ? canliKaynagi() : null,
   zamanlayici = globalThis.setInterval?.bind(globalThis),
   belge = globalThis.document,
+  // Telefona anlık bildirim (Web Push) istemcisi; alarmlar açıkken sunucuyla eşitlenir.
+  bildirimIstemcisiOlustur = (secenek) => bildirimIstemcisi(secenek),
+  esitlemeGecikmesiMs = 1000,
 } = {}) {
   if (canliKaynak) v = canliVeri(v, canliKaynak);
   kok.innerHTML = `
@@ -71,7 +77,15 @@ export function uygulamaKur(kok, {
   const bolum = (e) => kok.querySelector(`#${e}-ekrani`);
   const hataAlani = kok.querySelector('[data-alan="uygulama-hatasi"]');
 
-  const alarmlar = alarmDeposu(depo);
+  // Alarm değişince (kurma, silme, tetiklenme) bildirimler açıksa liste kısa bir beklemeyle
+  // bildirim servisine gönderilir; sunucunun tetiklediği alarmlar da telefona alınır.
+  let esitlemeZamani = null;
+  const esitlemeIste = () => {
+    clearTimeout(esitlemeZamani);
+    esitlemeZamani = setTimeout(() => bildirimEsitle(), esitlemeGecikmesiMs);
+  };
+  const alarmlar = alarmDeposu(depo, { degisti: esitlemeIste });
+  const bildirimler = bildirimIstemcisiOlustur({ depo, alarmlar });
   // Ekran kurulumu sürerken ikinci rota değişimi aynı ekranı iki kez kurmasın:
   // kurulum sözü (promise) saklanır.
   const kurulumlar = {};
@@ -81,12 +95,27 @@ export function uygulamaKur(kok, {
   });
   const hisseAc = (s) => { konum.hash = hisseAdresi(s); };
 
+  /** Sunucuyla eşitle; uygulama kapalıyken tetiklenen alarm varsa üstte gösterilir. */
+  async function bildirimEsitle() {
+    try {
+      const yeni = await bildirimler?.esitle?.();
+      if (yeni) {
+        await bildirim.kontrolEt();
+        await kurulumlar.alarmlar?.then((e) => e?.ciz?.());
+      }
+      return yeni ?? 0;
+    } catch {
+      return 0; // ağ yoksa bir sonraki açılışta yeniden denenir
+    }
+  }
+  belge?.addEventListener?.("visibilitychange", () => { if (belge.visibilityState === "visible") bildirimEsitle(); });
+
   const ayarlar = {
-    piyasa: () => ({ piyasaGetir: v.piyasaGetir, ozetGetir: v.ozetGetir, hisseAc }),
+    piyasa: () => ({ piyasaGetir: v.piyasaGetir, ozetGetir: v.ozetGetir, karneGetir: v.karneGetir, hisseAc }),
     portfoy: () => ({ depo: portfoyDeposuOlustur(), ozetGetir: v.ozetGetir, listeGetir: v.listeGetir, hisseAc,
       kiyasGetir: v.kiyasGetir, hisseGetir: v.hisseGetir }),
     izleme: () => ({ ozetGetir: v.ozetGetir, depo, hisseAc }),
-    alarmlar: () => ({ alarmlar, ozetGetir: v.ozetGetir, kontrolEt: bildirim.kontrolEt }),
+    alarmlar: () => ({ alarmlar, ozetGetir: v.ozetGetir, kontrolEt: bildirim.kontrolEt, bildirimler }),
     hisse: (rota) => ({
       listeGetir: v.listeGetir, hisseGetir: v.hisseGetir, haberGetir: v.haberGetir,
       grafikOlustur, depo, sembol: rota.sembol,
@@ -96,6 +125,7 @@ export function uygulamaKur(kok, {
       mumKataloguGetir: v.mumKataloguGetir, ozetGetir: v.ozetGetir, adresGit: (a) => { konum.hash = a; }, depo, sembol: rota.sembol,
     }),
     haberler: () => ({ radarGetir: v.radarGetir }),
+    performans: () => ({ karneGetir: v.karneGetir }),
     asistan: () => {
       const portfoy = portfoyDeposuOlustur();
       return {
@@ -175,5 +205,5 @@ export function uygulamaKur(kok, {
     belge?.addEventListener?.("visibilitychange", () => { if (belge.visibilityState === "visible") canliYenile(); });
   }
 
-  return { goster, bildirim, kurulumlar, canliYenile };
+  return { goster, bildirim, kurulumlar, canliYenile, bildirimler, bildirimEsitle };
 }

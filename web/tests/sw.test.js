@@ -27,10 +27,13 @@ function sahteOnbellekler(baslangic = {}) {
   };
 }
 
-function swKur({ onbellekler = sahteOnbellekler(), ag = async (i) => new Response(`yeni:${i.url}`) } = {}) {
+function swKur({ onbellekler = sahteOnbellekler(), ag = async (i) => new Response(`yeni:${i.url}`), pencereler = [] } = {}) {
   const dinleyiciler = {};
+  const bildirimler = [];
+  const acilan = [];
   const self = { addEventListener: (a, f) => { dinleyiciler[a] = f; }, skipWaiting() {},
-    clients: { claim: async () => {} } };
+    registration: { showNotification: async (b, s) => { bildirimler.push({ baslik: b, ...s }); } },
+    clients: { claim: async () => {}, matchAll: async () => pencereler, openWindow: async (u) => { acilan.push(u); } } };
   new Function("self", "caches", "fetch", "location", KOD.replaceAll("__SURUM__", "t1"))(
     self, onbellekler, ag, { origin: "https://bk.test" });
   async function iste(url, mode = "cors") {
@@ -43,7 +46,12 @@ function swKur({ onbellekler = sahteOnbellekler(), ag = async (i) => new Respons
     dinleyiciler.activate({ waitUntil: (p) => { is = p; } });
     await is;
   }
-  return { iste, etkinlestir, onbellekler };
+  async function olay(ad, veri) {
+    let is;
+    dinleyiciler[ad]({ ...veri, waitUntil: (p) => { is = p; } });
+    await is;
+  }
+  return { iste, etkinlestir, onbellekler, olay, bildirimler, acilan };
 }
 
 const U = "https://bk.test";
@@ -90,6 +98,40 @@ describe("service worker", () => {
     const { etkinlestir } = swKur({ onbellekler });
     await etkinlestir();
     expect([...onbellekler.depolar.keys()]).toEqual(["bk-t1"]);
+  });
+});
+
+describe("service worker: anlık bildirim", () => {
+  it("gelen bildirimi hemen gösterir (iPhone görünmez bildirime izin vermez)", async () => {
+    const { olay, bildirimler } = swKur();
+    const yuk = { baslik: "THYAO alarmı", govde: "THYAO fiyatı 300,00 TL üstüne çıktı: 301,50 TL", adres: "#/alarmlar", etiket: "alarm-a" };
+    await olay("push", { data: { json: () => yuk } });
+    expect(bildirimler).toHaveLength(1);
+    expect(bildirimler[0]).toMatchObject({ baslik: "THYAO alarmı", body: yuk.govde, tag: "alarm-a", data: { adres: "#/alarmlar" } });
+  });
+
+  it("bozuk yükte de bir bildirim gösterir", async () => {
+    const { olay, bildirimler } = swKur();
+    await olay("push", { data: { json: () => { throw new Error("bozuk"); } } });
+    await olay("push", {});
+    expect(bildirimler.map((b) => b.baslik)).toEqual(["Borsa Kaplanı", "Borsa Kaplanı"]);
+  });
+
+  it("bildirime dokununca açık uygulamayı ilgili ekrana götürür", async () => {
+    const mesajlar = [];
+    const pencere = { focus: async () => pencere, postMessage: (m) => mesajlar.push(m) };
+    const { olay, acilan } = swKur({ pencereler: [pencere] });
+    let kapandi = false;
+    await olay("notificationclick", { notification: { data: { adres: "#/alarmlar" }, close: () => { kapandi = true; } } });
+    expect(kapandi).toBe(true);
+    expect(mesajlar).toEqual([{ tur: "bildirim", adres: "#/alarmlar" }]);
+    expect(acilan).toEqual([]);
+  });
+
+  it("uygulama kapalıysa yeni pencerede açar", async () => {
+    const { olay, acilan } = swKur();
+    await olay("notificationclick", { notification: { data: { adres: "#/haberler" }, close() {} } });
+    expect(acilan).toEqual([`${U}/#/haberler`]);
   });
 });
 

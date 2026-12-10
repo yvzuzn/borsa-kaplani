@@ -115,6 +115,12 @@ export async function radarGetir() {
   return veri && Array.isArray(veri.yukari) ? veri : null;
 }
 
+/** Performans karnesi: karne.json (python -m src.karne; tahminlerin gerçekleşenle puanı). Yoksa null. */
+export async function karneGetir() {
+  const veri = await jsonGetir("karne.json");
+  return veri && veri.arsiv ? veri : null;
+}
+
 /** Portföy karnesinin kıyas verisi: kiyas.json (python -m src.kiyas_aktar; BIST 100, dolar,
  *  gram altın günlük, TÜFE aylık). Yoksa null. */
 export async function kiyasGetir() {

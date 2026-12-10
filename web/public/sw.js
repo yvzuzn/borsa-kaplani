@@ -5,6 +5,8 @@
 // - Anlık fiyat (/api/): service worker'a girmez, her zaman ağdan (önbellek yok).
 // - Veri (veri/*.json): önce ağ; ağ yoksa son kaydedilen veri, "x-bk-onbellek: 1"
 //   başlığıyla döner ve uygulama "Çevrimdışı – son kaydedilen veri" uyarısı gösterir.
+// - Anlık bildirim (push): bildirim servisi (bildirim/worker.js) yollar; hemen gösterilir.
+//   Dokununca uygulama ilgili ekranda (ör. Alarmlar) açılır.
 // SURUM derlemede (surum_eklentisi.js) her yayına özgü değerle değişir; yeni sürüm
 // etkinleşince eski önbellekler silinir.
 const SURUM = "__SURUM__";
@@ -57,4 +59,36 @@ self.addEventListener("fetch", (e) => {
   } else {
     e.respondWith(url.pathname.includes("/veri/") ? agOnce(e.request) : onbellekOnce(e.request));
   }
+});
+
+self.addEventListener("push", (e) => {
+  let yuk = {};
+  try {
+    yuk = e.data?.json?.() ?? {};
+  } catch {
+    yuk = {};
+  }
+  e.waitUntil(self.registration.showNotification(yuk.baslik || "Borsa Kaplanı", {
+    body: yuk.govde || "Yeni bildirim",
+    tag: yuk.etiket || undefined,
+    icon: "./ikon-192.png",
+    badge: "./ikon-192.png",
+    data: { adres: yuk.adres || "#/piyasa" },
+  }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const hedef = new URL(`./${e.notification.data?.adres || ""}`, `${location.origin}/`).href;
+  e.waitUntil((async () => {
+    const pencereler = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const p = pencereler[0];
+    if (p) {
+      // Açık uygulama mesajla ilgili ekrana geçer (src/main.js); sayfa yeniden yüklenmez.
+      p.postMessage({ tur: "bildirim", adres: e.notification.data?.adres || "" });
+      await p.focus?.();
+      return;
+    }
+    await self.clients.openWindow(hedef);
+  })());
 });

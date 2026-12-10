@@ -3,7 +3,7 @@ import { CEVRIMDISI_METNI, tarayiciDeposu, uygulamaKur } from "../src/uygulama.j
 
 function sahteKurucular() {
   const k = {};
-  for (const e of ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan"]) {
+  for (const e of ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan", "performans"]) {
     const ekran = { yenile: vi.fn(), ac: vi.fn(), ciz: vi.fn() };
     k[e] = vi.fn(async (kok) => { kok.textContent = `${e} ekranı`; return ekran; });
     k[e].ekran = ekran;
@@ -18,7 +18,7 @@ function kur(hash = "", ek = {}) {
   const pencere = new EventTarget();
   const kurucular = sahteKurucular();
   const v = { ozetGetir: vi.fn(async () => ({})), piyasaGetir: vi.fn(async () => null), listeGetir: vi.fn(async () => []),
-    hisseGetir: vi.fn(), haberGetir: vi.fn(), tahminGetir: vi.fn(), radarGetir: vi.fn(async () => null),
+    hisseGetir: vi.fn(), haberGetir: vi.fn(), tahminGetir: vi.fn(), radarGetir: vi.fn(async () => null), karneGetir: vi.fn(async () => null),
     metaGetir: vi.fn(async () => ({ zaman: "2026-12-09T12:16:00+03:00" })) };
   const u = uygulamaKur(kok, {
     depo: { oku: () => null, yaz: () => {} }, kurucular, v, konum, pencere,
@@ -30,6 +30,16 @@ function kur(hash = "", ek = {}) {
 const gorunen = (kok) => [...kok.querySelectorAll("section[id$=-ekrani]")].filter((s) => !s.hidden).map((s) => s.id);
 
 describe("uygulama iskeleti (denetim #23)", () => {
+  it("#/performans karne ekranını kurar; Piyasa da karneyi alır", async () => {
+    const { kok, kurucular, u, v } = kur("#/performans");
+    await u.goster();
+    expect(gorunen(kok)).toEqual(["performans-ekrani"]);
+    expect(kurucular.performans.mock.calls[0][1].karneGetir).toBe(v.karneGetir);
+    const k2 = kur("");
+    await k2.u.goster();
+    expect(k2.kurucular.piyasa.mock.calls[0][1].karneGetir).toBe(k2.v.karneGetir);
+  });
+
   it("boş adreste Piyasa ekranını kurar ve sekmesini işaretler", async () => {
     const { kok, kurucular, u, v } = kur("");
     await u.goster();
@@ -223,5 +233,39 @@ describe("anlık fiyat", () => {
     const zamanlayici = vi.fn();
     kur("", { zamanlayici });
     expect(zamanlayici).not.toHaveBeenCalled();
+  });
+});
+
+describe("telefona bildirim bağlantısı", () => {
+  it("alarm değişince bildirim servisiyle eşitler; yeni tetiklenen alarm üstte görünür", async () => {
+    let birlestirildi = false;
+    const istemci = {
+      esitle: vi.fn(async () => {
+        if (birlestirildi) return 0;
+        birlestirildi = true;
+        const [a] = alarmlarRef.oku();
+        alarmlarRef.sunucuyuBirlestir([{ ...a, tetiklenme: { deger: 305, veriTarihi: "2026-12-10" } }]);
+        return 1;
+      }),
+    };
+    let alarmlarRef;
+    const { kok, u } = kur("#/alarmlar", {
+      bildirimIstemcisiOlustur: ({ alarmlar }) => { alarmlarRef = alarmlar; return istemci; },
+      esitlemeGecikmesiMs: 0,
+      depo: (() => { const m = new Map(); return { oku: (k) => m.get(k) ?? null, yaz: (k, v) => m.set(k, v) }; })(),
+    });
+    await u.goster();
+    alarmlarRef.ekle({ sembol: "THYAO", olcu: "fiyat", yon: "ustune", esik: "300" });
+    await new Promise((r) => setTimeout(r, 5));
+    expect(istemci.esitle).toHaveBeenCalled();
+    await vi.waitFor(() => expect(kok.querySelector("#alarm-bildirimi").hidden).toBe(false));
+    expect(kok.querySelector("#alarm-bildirimi").textContent).toMatch(/THYAO/);
+  });
+
+  it("alarm ekranına bildirim istemcisi verilir", async () => {
+    const istemci = { esitle: vi.fn(async () => 0) };
+    const { kurucular, u } = kur("#/alarmlar", { bildirimIstemcisiOlustur: () => istemci });
+    await u.goster();
+    expect(kurucular.alarmlar.mock.calls[0][1].bildirimler).toBe(istemci);
   });
 });

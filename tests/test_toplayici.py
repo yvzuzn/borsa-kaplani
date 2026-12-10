@@ -77,7 +77,12 @@ def test_gecersiz_tur_reddedilir(tmp_path, dosya):
 
 def test_varsayilan_adimlar_gercek_modulleri_cagirir():
     adlar = [a for a, _ in toplayici.varsayilan_adimlar()]
-    assert adlar == ["piyasa", "kiyas", "fiyat", "gelisme", "radar", "tahmin"]
+    assert adlar == ["piyasa", "kiyas", "fiyat", "gelisme", "radar", "tahmin", "karne"]
+
+
+def test_karne_yalniz_kapanista_ve_tahminden_sonra():
+    # Performans karnesi: o akşamki tahminler arşive girer, vadesi gelenler puanlanır.
+    assert "karne" in toplayici.YALNIZ_KAPANISTA
 
 
 def test_haber_adimi_yeni_model_dogrulanana_kadar_kapali():

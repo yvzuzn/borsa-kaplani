@@ -13,3 +13,10 @@ binding = "AI"
 # Variables and secrets) durur; o yoksa giriş kapalıdır ve site herkese açılır.
 [vars]
 GIRIS_EPOSTA = "yvzuznn08@gmail.com"
+
+# Telefona anlık bildirim (functions/api/bildirim/[[yol]].js → bildirim/worker.js).
+# Ayrı Worker "borsa-kaplani-bildirim"e servis bağlaması (ücretsiz). Worker'ı ve KV'yi
+# iş akışı kurar; bu blok yayından önce Worker yoksa iş akışında çıkarılır.
+[[services]]
+binding = "BILDIRIM"
+service = "borsa-kaplani-bildirim"

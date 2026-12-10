@@ -132,3 +132,42 @@ describe("bozuk kayıtlar (denetim 28)", () => {
     expect(depo.oku().map((a) => a.sembol)).toEqual(["THYAO"]);
   });
 });
+
+describe("sunucuyla eşitleme (telefona bildirim)", () => {
+  const SIMDI = () => "2026-12-10T14:00:00+03:00";
+
+  it("her değişiklikte degisti çağrılır", () => {
+    let sayac = 0;
+    const alarmlar = alarmDeposu(bellekDepo(), { simdi: SIMDI, degisti: () => { sayac++; } });
+    const a = alarmlar.ekle({ sembol: "THYAO", olcu: "fiyat", yon: "ustune", esik: "300" });
+    alarmlar.tetikle(a.id, 301, "2026-12-10");
+    alarmlar.yenidenKur(a.id);
+    alarmlar.sil(alarmlar.oku()[0].id);
+    expect(sayac).toBe(4);
+  });
+
+  it("yeniden kurulan alarm yeni kimlik alır (sunucudaki eski tetiklenme taşınmasın)", () => {
+    const alarmlar = alarmDeposu(bellekDepo(), { simdi: SIMDI });
+    const a = alarmlar.ekle({ sembol: "THYAO", olcu: "fiyat", yon: "ustune", esik: "300" });
+    alarmlar.tetikle(a.id, 301, "2026-12-10");
+    alarmlar.yenidenKur(a.id);
+    const [b] = alarmlar.oku();
+    expect(b.id).not.toBe(a.id);
+    expect(b).toMatchObject({ sembol: "THYAO", esik: 300, tetiklenme: null });
+  });
+
+  it("sunucunun tetiklediği alarmı telefona alır, degisti çağırmaz", () => {
+    let sayac = 0;
+    const alarmlar = alarmDeposu(bellekDepo(), { simdi: SIMDI, degisti: () => { sayac++; } });
+    const a = alarmlar.ekle({ sembol: "THYAO", olcu: "fiyat", yon: "ustune", esik: "300" });
+    sayac = 0;
+    const t = { deger: 305, veriTarihi: "2026-12-10", zaman: "x", goruldu: false };
+    const yeni = alarmlar.sunucuyuBirlestir([{ ...a, tetiklenme: t }, { id: "baska", tetiklenme: t }]);
+    expect(yeni).toBe(1);
+    expect(alarmlar.oku()[0].tetiklenme).toEqual(t);
+    expect(alarmlar.gorulmemisler()).toHaveLength(1);
+    expect(sayac).toBe(0);
+    expect(alarmlar.sunucuyuBirlestir([{ ...a, tetiklenme: t }])).toBe(0);
+    expect(alarmlar.sunucuyuBirlestir(null)).toBe(0);
+  });
+});

@@ -66,7 +66,7 @@ describe("e-posta koduyla giriş", () => {
 
   it("ana ekran simgesi ve manifest girişsiz de açılır", async () => {
     const k = kur();
-    for (const yol of ["/manifest.webmanifest", "/apple-touch-icon.png", "/ikon-192.png"]) {
+    for (const yol of ["/manifest.webmanifest", "/apple-touch-icon.png", "/ikon-192.png", "/acilis-1179x2556.png"]) {
       expect((await k.iste(yol, { accept: "*/*" })).status).toBe(200);
     }
   });
