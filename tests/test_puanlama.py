@@ -105,10 +105,13 @@ def test_uzun_vade_temel_veri_yoksa_soyler():
     assert any("temel veri yok" in g.metin for g in gerekceler)
 
 
-def test_uzun_vade_dusuk_fk_olumlu_katki():
-    _, gerekceler = uzun_vade_puanla(altin_kesisim(), temel={"fk": 6.0, "pddd": None})
-    fk = [g for g in gerekceler if "F/K" in g.metin]
-    assert fk and fk[0].katki > 0
+def test_temel_olcutler_bilgi_olarak_puana_katilmaz():
+    # Graham/Buffett/Lynch BIST'te test edilemedi (geçmiş bilanço verisi yok): yalnız bilgi.
+    p0, _ = uzun_vade_puanla(altin_kesisim(), temel=None)
+    p1, G = uzun_vade_puanla(altin_kesisim(), temel={"fk": 6.0, "pddd": 0.9, "ozk": 0.25})
+    assert p0 == p1
+    temel = [g for g in G if any(a in g.metin for a in ("Graham", "Buffett", "Lynch"))]
+    assert len(temel) == 3 and all(g.katki == 0 for g in temel)
 
 
 # --- 5.4 Beklenen aralık ve sinyal ----------------------------------------------
@@ -176,16 +179,17 @@ def test_zirveden_cok_uzak_dali():
 
 
 @pytest.mark.parametrize("temel,parca", [
-    ({"fk": 5, "pddd": 0.8}, ["düşük (ucuz)", "defter değerinin altında"]),
-    ({"fk": 40, "pddd": 6}, ["yüksek değerleme", "PD/DD 6,00: yüksek".replace(",", ".")]),
-    ({"fk": -3, "pddd": None}, ["zarar"]),
-    ({"fk": 15, "pddd": 2}, ["F/K 15.0: olağan", "PD/DD 2.00: olağan"]),
+    ({"fk": 8, "pddd": 1.5, "ozk": 0.2}, ["Graham", "F/K 8,0", "PD/DD 1,50", "çarpım 12,0", "sağlanıyor",
+                                          "Buffett", "%20,0", "Lynch", "test edilemedi"]),
+    ({"fk": 20, "pddd": 2, "ozk": 0.05}, ["F/K 20,0", "sağlanmıyor", "%5,0"]),
+    ({"fk": -3, "pddd": None, "ozk": None}, ["zarar", "özsermaye kârlılığı verisi yok"]),
+    ({"fk": None, "pddd": None, "ozk": None, "para_birimi": "USD"}, ["USD ile raporluyor", "gösterilmiyor"]),
 ])
-def test_fk_ve_pddd_dallari(temel, parca):
+def test_graham_buffett_lynch_bilgisi(temel, parca):
     _, G = uzun_vade_puanla(tablo(np.linspace(100, 120, 300)), temel)
     m = _metinler(G)
     for p in parca:
-        assert p in m
+        assert p in m, (p, m)
 
 
 def test_beklenen_aralik_yetersiz_veride_nan():
@@ -202,7 +206,7 @@ def _usta(G, anahtar):
 def test_oneil_zirve_kirilimi_kisa_vadeye_katki_ve_olculmus_sonuc():
     k = list(np.full(300, 100.0)) + [110.0]
     _, G = kisa_vade_puanla(tablo(k, [1e6] * 300 + [2e6]))
-    g = _usta(G, "O'Neil")
+    g = _usta(G, "52 haftalık zirve")
     assert len(g) == 1 and g[0].katki > 0
     assert "52 haftalık zirve" in g[0].metin and "20 iş günü" in g[0].metin
     assert "%15" in g[0].metin  # zarar kes önerisi ve fiyatı
@@ -212,19 +216,36 @@ def test_oneil_zirve_kirilimi_kisa_vadeye_katki_ve_olculmus_sonuc():
 def test_oneil_hacimsiz_kirilim_katki_yok():
     k = list(np.full(300, 100.0)) + [110.0]
     _, G = kisa_vade_puanla(tablo(k))
-    g = _usta(G, "O'Neil")
+    g = _usta(G, "52 haftalık zirve")
     assert len(g) == 1 and g[0].katki == 0
 
 
 def test_minervini_trend_sablonu_katkisi():
     _, G = kisa_vade_puanla(tablo(100 * 1.003 ** np.arange(400)))
-    g = _usta(G, "Minervini")
+    g = _usta(G, "trend şablonu")
     assert len(g) == 1 and g[0].katki > 0 and "5 iş günü" in g[0].metin
     _, G = kisa_vade_puanla(tablo(100 * 0.997 ** np.arange(400)))
-    g = _usta(G, "Minervini")
+    g = _usta(G, "trend şablonu")
     assert len(g) == 1 and g[0].katki == 0
 
 
 def test_usta_kurallari_kisa_veride_yetersiz_veri():
     _, G = kisa_vade_puanla(tablo(np.linspace(100, 110, 30)))
     assert all("yetersiz veri" in g.metin for g in _usta(G, "O'Neil") + _usta(G, "Minervini"))
+
+
+@pytest.mark.parametrize("ad", ["Darvas", "Turtle 20", "Turtle 55", "Weinstein", "Göreli güç"])
+def test_ise_yaramayan_kurallar_bilgi_olarak_gorunur(ad):
+    _, G = kisa_vade_puanla(tablo(100 * 1.003 ** np.arange(400)))
+    g = _usta(G, ad)
+    assert len(g) == 1 and g[0].katki == 0
+    assert "puana katılmaz" in g[0].metin and "BIST 500" in g[0].metin
+
+
+def test_ise_yaramayan_kural_sinyal_var_yok_yazar():
+    # 55 günlük düz seyirden sonra kırılım: Turtle 20 ve 55 "bugün var"
+    k = list(np.full(300, 100.0)) + [110.0]
+    _, G = kisa_vade_puanla(tablo(k))
+    assert "bugün var" in _usta(G, "Turtle 55")[0].metin
+    _, G = kisa_vade_puanla(tablo(list(np.full(300, 100.0))))
+    assert "bugün yok" in _usta(G, "Turtle 55")[0].metin

@@ -37,8 +37,8 @@ AGIRLIKLAR = {
         "getiri_6a": 15,    # 6 aylık getiri > +%10 / < −%10
         "getiri_12a": 15,   # 12 aylık getiri > +%10 / < −%10
         "zirve": 10,        # 52 haftalık zirveye %5 içinde +, %30'dan uzak −
-        "fk": 10,           # F/K < 10 +, > 25 −
-        "pddd": 5,          # PD/DD < 1 +, > 4 −
+        # F/K ve PD/DD (Graham/Buffett) puana katılmaz: BIST'te geçmiş bilanço verisi ücretsiz
+        # olmadığı için test edilemedi; uzun vade gerekçelerinde bilgi olarak yazılır.
     },
 }
 HACIM_KAT = 1.5

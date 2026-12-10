@@ -134,3 +134,18 @@ DONEM = "2014–2026"
 # 3,4 puan düşürdü). %15, 60 günde en kötü %5'lik kaybı −%34'ten −%20'ye indirip ortalamayı 1,1 puan düşürdü.
 ZARAR_KES = 0.15
 ZARAR_KES_OLCUM = {"kotu5_yok": -34.4, "kotu5": -19.8, "ort_kayip": 1.1}
+
+# BIST 500 backtest'inde işe YARAMAYAN kurallar: hisse detayında bilgi olarak gösterilir, puana
+# katılmaz (Yavuz, 2026-12-10: "diğerlerini de es geçme"). 20 iş günü sonraki fazla getiri (%).
+OLCULEN_BILGI = {
+    "darvas": {"ad": "Darvas kutusu kırılımı", "fazla": 0.26, "kirpik": 0.13,
+               "neden": "şans eseri çıkabilecek düzeyde"},
+    "kanal_20": {"ad": "Turtle 20 günlük zirve kırılımı", "fazla": 1.91, "kirpik": 0.74,
+                 "neden": "aşırı uçlar kırpılınca anlamlılığı kayboluyor"},
+    "kanal_55": {"ad": "Turtle 55 günlük zirve kırılımı", "fazla": 3.09, "kirpik": 1.53,
+                 "neden": "ertesi gün açılışta alınınca anlamlılık eşiğini geçemedi"},
+    "weinstein": {"ad": "Weinstein 2. evre", "fazla": 0.34, "kirpik": 0.06,
+                  "neden": "aşırı uçlar kırpılınca etkisi kalmıyor"},
+    "goreli_guc": {"ad": "Göreli güç (O'Neil/Minervini, BIST'in en iyi %20'si)", "fazla": 0.55,
+                   "kirpik": 0.18, "neden": "tek başına anlamlı değil"},
+}

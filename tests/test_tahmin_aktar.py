@@ -428,3 +428,20 @@ def test_main_yeni_hisse_bir_yildan_kisa_veride_atlanir_hata_sayilmaz(tmp_path, 
     assert (tmp_path / "tahmin" / "THYAO.json").exists()
     cikti = capsys.readouterr().out
     assert "VEYAS atlandı" in cikti and "78" in cikti
+
+
+def test_main_temel_veriyi_bir_kez_ceker_ve_gerekceye_yazar(tmp_path):
+    istenen = []
+
+    def temelci(semboller):
+        istenen.append(list(semboller))
+        return {"THYAO.IS": {"fk": 8.0, "pddd": 1.5, "ozk": 0.2}}
+    df = ohlcv(600)
+    ta.main(["THYAO", "ASELS", "--klasor", str(tmp_path), "--isci", "1"],
+            getirici=lambda s: df, temelci=temelci)
+    assert istenen == [["THYAO.IS", "ASELS.IS"]]
+    metin = lambda ad: " ".join(  # noqa: E731
+        g["metin"] for g in json.loads((tmp_path / "tahmin" / f"{ad}.json").read_text(
+            encoding="utf-8"))["sinyal"]["gerekceler"])
+    assert "F/K 8,0" in metin("THYAO")
+    assert "Graham (F/K, PD/DD): temel veri yok" in metin("ASELS")
