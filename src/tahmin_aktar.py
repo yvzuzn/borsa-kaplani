@@ -50,8 +50,10 @@ UFUK = 20
 # Tahmin adımının süre sınırı (dakika). 2026-12-10: BIST 500'ün tamamı 2 çekirdekli ücretsiz
 # GitHub makinesinde ~110 dk sürüyor (hisse başı ~13 sn), iş 90 dk'da iptal oldu. Sınır dolunca
 # yeni hisse başlatılmaz; kalanlar eski tahminleriyle kalır, sonraki çalışmada önce onlar yapılır
-# (sıra src.toplayici.tahmin_sirasi). Aylık ücretsiz 2.000 dakikaya da böyle sığar.
-TAHMIN_SURE_DK = 40
+# (sıra src.toplayici.tahmin_sirasi).
+# Repo herkese açık yapıldı (Yavuz, 2026-12-10): Actions dakikası sınırsız, makine 4 çekirdek;
+# 500 hissenin hepsi her akşam (~30–40 dk beklenir). Sınır artık yalnız emniyet (iş 120 dk).
+TAHMIN_SURE_DK = 90
 YON_UFUK = 5
 EGITIM_GUN = 250
 ADIM = 20

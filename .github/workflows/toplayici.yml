@@ -25,7 +25,8 @@ concurrency:
 jobs:
   topla:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # Tahmin adımı en çok 90 dk yeni hisse başlatır (src/tahmin_aktar.py: TAHMIN_SURE_DK).
+    timeout-minutes: 120
     # Tahmin işçileri paralel çalışır (2 çekirdek); numpy/BLAS ayrıca iş parçacığı açmasın.
     env:
       OMP_NUM_THREADS: "1"
