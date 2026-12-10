@@ -5,6 +5,9 @@
 
 // Gemma 4: çok dilli (Türkçe iyi), ücretsiz kotada ucuz (~50 neuron/soru → günde ~150+ soru).
 export const MODEL = "@cf/google/gemma-4-26b-a4b-it";
+// Gemma boş dönerse (düşünme payı token'ı bitirirse) bir kez bununla denenir; daha pahalı ama
+// cevabı her zaman düz `response` alanında verir.
+export const YEDEK_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const SORU_SINIRI = 1000;
 const BAGLAM_SINIRI = 60000; // karakter
 const GECMIS_SINIRI = 6;
@@ -21,10 +24,32 @@ Kurallar:
 const json = (veri, status = 200) =>
   new Response(JSON.stringify(veri), { status, headers: { "content-type": "application/json; charset=utf-8" } });
 
-/** Workers AI cevabı: eski modeller {response}, yeniler OpenAI biçimi {choices}. */
+/** Workers AI cevabından metni çıkarır. Modeller farklı biçim verir: {response} (eski),
+ *  {choices:[{message:{content}}]} (OpenAI), content parça dizisi, {choices:[{text}]}. */
 export function cevabiAyikla(c) {
-  const metin = typeof c?.response === "string" ? c.response : c?.choices?.[0]?.message?.content ?? "";
-  return String(metin).replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+  const metin = (x) => {
+    if (typeof x === "string") return x;
+    if (Array.isArray(x)) return x.map((p) => (typeof p === "string" ? p : p?.text ?? "")).join("");
+    if (x && typeof x === "object") return metin(x.response ?? x.content ?? x.text);
+    return "";
+  };
+  const adaylar = [c, c?.response, c?.choices?.[0]?.message?.content, c?.choices?.[0]?.text, c?.output_text];
+  for (const a of adaylar) {
+    const t = (typeof c === "object" && a === c ? "" : metin(a))
+      .replace(/<think>[\s\S]*?<\/think>/g, "")
+      .replace(/<\|channel>thought[\s\S]*?<channel\|>/g, "")
+      .trim();
+    if (t) return t;
+  }
+  return "";
+}
+
+/** Boş cevabın teşhisi için kısa biçim özeti (içerik yazılmaz). */
+function bicimOzeti(c) {
+  const s = c?.choices?.[0];
+  const parca = [`alanlar: ${Object.keys(c ?? {}).join(", ") || "yok"}`];
+  if (s) parca.push(`message: ${Object.keys(s.message ?? {}).join(", ") || "yok"}`, `finish_reason: ${s.finish_reason ?? "?"}`);
+  return parca.join("; ");
 }
 
 function gecmisMesajlari(gecmis) {
@@ -56,9 +81,19 @@ export async function onRequestPost({ request, env }) {
     { role: "user", content: `UYGULAMA VERİSİ (JSON):\n${baglam}\n\nSORU: ${soru}` },
   ];
   try {
-    const sonuc = await env.AI.run(MODEL, { messages, max_completion_tokens: 900, temperature: 0.2 });
-    const cevap = cevabiAyikla(sonuc);
-    if (!cevap) return json({ hata: "Asistan boş cevap verdi, tekrar dene." }, 502);
+    let sonuc = await env.AI.run(MODEL, {
+      messages, max_completion_tokens: 2000, temperature: 0.2,
+      chat_template_kwargs: { enable_thinking: false },
+    });
+    let cevap = cevabiAyikla(sonuc);
+    if (!cevap) {
+      const ilk = bicimOzeti(sonuc);
+      sonuc = await env.AI.run(YEDEK_MODEL, { messages, max_tokens: 1200, temperature: 0.2 });
+      cevap = cevabiAyikla(sonuc);
+      if (!cevap) {
+        return json({ hata: `Asistan boş cevap verdi (${ilk} | yedek: ${bicimOzeti(sonuc)}).` }, 502);
+      }
+    }
     return json({ cevap });
   } catch (hata) {
     const mesaj = String(hata?.message ?? hata);
