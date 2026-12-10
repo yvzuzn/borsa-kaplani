@@ -13,6 +13,7 @@ jobs:
           path: |
             data/
             web/public/veri/
+            ~/.cache/huggingface
           key: yok-${{ github.run_id }}
           restore-keys: veri-
       - run: ls -la data/ && ls web/public/veri | head && ls web/public/veri/gelisme | wc -l
