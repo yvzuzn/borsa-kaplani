@@ -2,7 +2,8 @@
 
     python -m src.toplayici --tur kapanis
 
-Piyasa adımı her çalışmada bist500.txt ile; fiyat (izlenecekler + bist500.txt) ve
+Piyasa adımı her çalışmada bist500.txt ile; portföy karnesinin kıyas verisi (src.kiyas_aktar:
+BIST 100, dolar, gram altın, TÜFE) her çalışmada; fiyat (izlenecekler + bist500.txt) ve
 tahmin (izlenecekler + bist500.txt, tüm çekirdeklerde paralel) yalnız kapanışta; KAP haberi yalnız izlenecekler.txt;
 şirket gelişmeleri (izlenecekler + bist500.txt, src.gelismeler) ve Haberler ekranı
 (src.radar: patlama / sert düşüş adayları) açılış ve kapanışta.
@@ -89,8 +90,8 @@ HABER_ACIK = False
 
 
 def varsayilan_adimlar():
-    from src import disa_aktar, gelismeler, karne, piyasa_aktar, radar, tahmin_aktar
-    adimlar = [("piyasa", piyasa_aktar.main), ("fiyat", disa_aktar.main), ("gelisme", gelismeler.main),
+    from src import disa_aktar, gelismeler, karne, kiyas_aktar, piyasa_aktar, radar, tahmin_aktar
+    adimlar = [("piyasa", piyasa_aktar.main), ("kiyas", kiyas_aktar.main), ("fiyat", disa_aktar.main), ("gelisme", gelismeler.main),
                ("radar", radar.main)]
     if HABER_ACIK:
         from src import haber_aktar

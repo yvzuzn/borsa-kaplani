@@ -120,3 +120,10 @@ export async function karneGetir() {
   const veri = await jsonGetir("karne.json");
   return veri && veri.arsiv ? veri : null;
 }
+
+/** Portföy karnesinin kıyas verisi: kiyas.json (python -m src.kiyas_aktar; BIST 100, dolar,
+ *  gram altın günlük, TÜFE aylık). Yoksa null. */
+export async function kiyasGetir() {
+  const veri = await jsonGetir("kiyas.json");
+  return veri && typeof veri.seriler === "object" ? veri : null;
+}

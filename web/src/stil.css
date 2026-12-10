@@ -813,3 +813,35 @@ tr[data-zarar-kes="tetiklendi"] td.sembol { box-shadow: inset 3px 0 0 var(--dusu
   background: none; color: var(--murekkep); font-weight: 600; cursor: pointer;
 }
 .zarar-kes-alarm .not:empty { display: none; }
+
+
+/* Portföy karnesi: BIST 100, dolar, gram altın ve TÜFE ile kıyas (ekranlar/portfoy_karnesi.js). */
+.karne { --k-portfoy: var(--murekkep); --k-xu100: #2f5fb3; --k-usdtry: #0f8a64; --k-altin: #c98a00; --k-tufe: #c7372c; }
+@media (prefers-color-scheme: dark) {
+  .karne { --k-xu100: #7aa7ff; --k-usdtry: #2fbf8c; --k-altin: #f0c040; --k-tufe: #ff7b6e; }
+}
+.karne-tablo th:first-child, .karne-tablo td.sembol { width: 44%; }
+.karne-tablo td small { display: block; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.karne-tablo td.sayi { white-space: nowrap; }
+.karne-tablo tr[data-kod="PORTFOY"] td { font-weight: 700; }
+.renk-nokta { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; }
+.renk-portfoy { background: var(--k-portfoy); }
+.renk-xu100 { background: var(--k-xu100); }
+.renk-usdtry { background: var(--k-usdtry); }
+.renk-altin { background: var(--k-altin); }
+.renk-tufe { background: var(--k-tufe); }
+.karne-hukum { margin: 10px 2px 4px; font-weight: 700; }
+.karne-grafik-kutu { margin-top: 8px; padding: 10px 12px; background: var(--yuzey); border-radius: 14px; }
+.karne-grafik-kutu summary { cursor: pointer; font-weight: 600; }
+.karne-svg { display: block; width: 100%; height: auto; margin: 2px 0; overflow: visible; }
+.karne-svg polyline { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.karne-svg .cizgi-portfoy { stroke: var(--k-portfoy); stroke-width: 2.6; }
+.karne-svg .cizgi-xu100 { stroke: var(--k-xu100); }
+.karne-svg .cizgi-usdtry { stroke: var(--k-usdtry); }
+.karne-svg .cizgi-altin { stroke: var(--k-altin); }
+.karne-svg .cizgi-tufe { stroke: var(--k-tufe); stroke-dasharray: 4 3; }
+.karne-eksen, .karne-tarihler { font-size: 11px; color: var(--soluk); }
+.karne-eksen { margin-top: 8px; }
+.karne-tarihler { display: flex; justify-content: space-between; }
+.karne-lejant { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.karne > .not, .karne-grafik-kutu .not { font-size: 13px; color: var(--soluk); }
