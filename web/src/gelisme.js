@@ -12,7 +12,7 @@ const TON = {
 const guvenliBag = (url) =>
   (/^https:\/\/(news\.google\.com|(www\.)?kap\.org\.tr)\//.test(url ?? "") ? url : null);
 
-function haberHtml(h) {
+export function haberHtml(h, onEk = "") {
   const t = TON[h.ton] ?? TON.notr;
   const bag = guvenliBag(h.baglanti);
   const baslik = bag
@@ -21,7 +21,7 @@ function haberHtml(h) {
   const neden = h.neden?.length ? ` · başlıkta “${h.neden.map(kac).join("”, “")}” geçiyor` : "";
   return `<li data-ton="${t.ton}">
     <span class="rozet" data-ton="${t.ton}">${t.ad}</span>
-    <span class="gelisme-govde">${baslik}
+    <span class="gelisme-govde">${onEk}${baslik}
       <span class="soluk">${tarihBicimle(h.zaman?.slice(0, 10))} · ${kac(h.kaynak)}${neden}</span></span>
   </li>`;
 }
@@ -33,11 +33,11 @@ export function gelismeKartiHtml(veri) {
   // Yavuz (2026-12-09): "güvenilmez/güvenme" uyarısı yok; ölçüm sade notta kalır.
   const guvenNotu = `Olumlu/olumsuz etiketi başlıktaki anahtar kelimeden otomatik verilir. ${kac(d.neden ?? "")}`;
   const liste = onemli.length
-    ? `<ul class="gelismeler onemli">${onemli.map(haberHtml).join("")}</ul>`
+    ? `<ul class="gelismeler onemli">${onemli.map((h) => haberHtml(h)).join("")}</ul>`
     : `<p>Son ${veri.gun ?? 30} günde bilinen yayınlarda bu şirkete özgü olumlu ya da olumsuz haber bulunamadı.</p>`;
   const digerHtml = diger.length
     ? `<details><summary>Diğer haberler (${diger.length}, etiketsiz)</summary>
-        <ul class="gelismeler">${diger.map(haberHtml).join("")}</ul></details>`
+        <ul class="gelismeler">${diger.map((h) => haberHtml(h)).join("")}</ul></details>`
     : "";
   return `<h3>Son önemli gelişmeler</h3>
     <p class="soluk">Son ${veri.gun ?? 30} gün${veri.tarih ? `, ${tarihBicimle(veri.tarih)} itibarıyla` : ""}</p>

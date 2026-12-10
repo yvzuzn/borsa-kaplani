@@ -10,13 +10,14 @@ import { alarmDeposu } from "./alarm.js";
 import { alarmBildirimiKur } from "./alarm_bildirimi.js";
 import { tahminEkraniKur } from "./ekranlar/tahmin.js";
 import { asistanEkraniKur } from "./ekranlar/asistan.js";
+import { haberlerEkraniKur } from "./ekranlar/haberler.js";
 import { asistanaSor, baglamHazirla } from "./asistan.js";
 import * as veri from "./veri.js";
 import { hisseAdresi, rotaCoz } from "./yonlendirme.js";
 import { tazelikMetni } from "./tazelik.js";
 import { canliKaynagi, canliVeri } from "./canli.js";
 
-export const EKRANLAR = ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "asistan"];
+export const EKRANLAR = ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan"];
 // Uygulama açıkken anlık fiyatlı ekranlar bu aralıkla kendiliğinden yenilenir.
 export const CANLI_YENILEME_MS = 60_000;
 const CANLI_EKRANLAR = ["piyasa", "portfoy", "izleme"];
@@ -37,7 +38,7 @@ export function uygulamaKur(kok, {
   depo = tarayiciDeposu(),
   kurucular = {
     piyasa: piyasaEkraniKur, portfoy: portfoyEkraniKur, izleme: izlemeEkraniKur, alarmlar: alarmEkraniKur,
-    hisse: hisseEkraniKur, tahmin: tahminEkraniKur, asistan: asistanEkraniKur,
+    hisse: hisseEkraniKur, tahmin: tahminEkraniKur, haberler: haberlerEkraniKur, asistan: asistanEkraniKur,
   },
   v = veri,
   grafikOlustur = null,
@@ -64,6 +65,7 @@ export function uygulamaKur(kok, {
       <a href="#/alarmlar" data-sekme="alarmlar">Alarmlar</a>
       <a href="#/hisse" data-sekme="hisse">Grafik</a>
       <a href="#/tahmin" data-sekme="tahmin">Tahmin</a>
+      <a href="#/haberler" data-sekme="haberler">Haberler</a>
       <a href="#/asistan" data-sekme="asistan">Canavar</a>
     </nav>`;
   const bolum = (e) => kok.querySelector(`#${e}-ekrani`);
@@ -92,6 +94,7 @@ export function uygulamaKur(kok, {
       listeGetir: v.listeGetir, tahminGetir: v.tahminGetir, gelismeGetir: v.gelismeGetir,
       mumKataloguGetir: v.mumKataloguGetir, ozetGetir: v.ozetGetir, adresGit: (a) => { konum.hash = a; }, depo, sembol: rota.sembol,
     }),
+    haberler: () => ({ radarGetir: v.radarGetir }),
     asistan: () => {
       const portfoy = portfoyDeposuOlustur();
       return {

@@ -108,3 +108,9 @@ export async function piyasaGetir() {
   const veri = await jsonGetir("piyasa.json");
   return veri && Array.isArray(veri.hisseler) ? veri : null;
 }
+
+/** Haberler ekranı: radar.json (python -m src.radar; patlama / sert düşüş adayları, günün haberleri). Yoksa null. */
+export async function radarGetir() {
+  const veri = await jsonGetir("radar.json");
+  return veri && Array.isArray(veri.yukari) ? veri : null;
+}

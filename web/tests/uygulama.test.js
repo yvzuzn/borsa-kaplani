@@ -3,7 +3,7 @@ import { CEVRIMDISI_METNI, tarayiciDeposu, uygulamaKur } from "../src/uygulama.j
 
 function sahteKurucular() {
   const k = {};
-  for (const e of ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "asistan"]) {
+  for (const e of ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan"]) {
     const ekran = { yenile: vi.fn(), ac: vi.fn(), ciz: vi.fn() };
     k[e] = vi.fn(async (kok) => { kok.textContent = `${e} ekranı`; return ekran; });
     k[e].ekran = ekran;
@@ -18,7 +18,7 @@ function kur(hash = "", ek = {}) {
   const pencere = new EventTarget();
   const kurucular = sahteKurucular();
   const v = { ozetGetir: vi.fn(async () => ({})), piyasaGetir: vi.fn(async () => null), listeGetir: vi.fn(async () => []),
-    hisseGetir: vi.fn(), haberGetir: vi.fn(), tahminGetir: vi.fn(),
+    hisseGetir: vi.fn(), haberGetir: vi.fn(), tahminGetir: vi.fn(), radarGetir: vi.fn(async () => null),
     metaGetir: vi.fn(async () => ({ zaman: "2026-12-09T12:16:00+03:00" })) };
   const u = uygulamaKur(kok, {
     depo: { oku: () => null, yaz: () => {} }, kurucular, v, konum, pencere,
@@ -39,6 +39,16 @@ describe("uygulama iskeleti (denetim #23)", () => {
     expect(kok.querySelector('[data-sekme="piyasa"]').getAttribute("aria-current")).toBe("page");
     const sekmeler = [...kok.querySelectorAll("[data-sekme]")].map((a) => a.dataset.sekme);
     expect(sekmeler[0]).toBe("piyasa");
+  });
+
+  it("Haberler sekmesi radar verisini okur ve Tahmin ile Canavar arasındadır", async () => {
+    const { kok, kurucular, u, v } = kur("#/haberler");
+    await u.goster();
+    expect(gorunen(kok)).toEqual(["haberler-ekrani"]);
+    expect(kurucular.haberler.mock.calls[0][1].radarGetir).toBe(v.radarGetir);
+    const sekmeler = [...kok.querySelectorAll("[data-sekme]")].map((a) => a.dataset.sekme);
+    expect(sekmeler.slice(-3)).toEqual(["tahmin", "haberler", "asistan"]);
+    expect(kok.querySelector('[data-sekme="haberler"]').textContent).toBe("Haberler");
   });
 
   it("Asistan sekmesi soru gönderme ve bağlam hazırlama işlevini verir", async () => {

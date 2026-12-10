@@ -240,7 +240,7 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 
 .sekmeler {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(7, 1fr);
+  display: grid; grid-template-columns: repeat(8, 1fr);
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background: var(--yuzey);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
@@ -250,8 +250,8 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .sekmeler a {
   display: block; padding: 14px 0 15px;
   text-align: center; text-decoration: none;
-  font-size: 12px; font-weight: 600; color: var(--soluk);
-  letter-spacing: -0.01em; white-space: nowrap;
+  font-size: 11px; font-weight: 600; color: var(--soluk);
+  letter-spacing: -0.02em; white-space: nowrap;
 }
 .sekmeler a[aria-current="page"] { color: var(--murekkep); box-shadow: inset 0 3px 0 var(--vurgu); }
 
@@ -689,6 +689,34 @@ body::after {
 .bolum .yon-olasilik { font-size: 18px; }
 .bolum .araliklar { margin-top: 12px; }
 
+
+/* --- Haberler ekranı: patlama / sert düşüş adayları ---------------------- */
+.radar-bolum { margin-top: 18px; }
+.radar-bolum .not, .radar-olcum .not { margin: 4px 0 0; font-size: 13px; color: var(--soluk); }
+.radar-liste { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.radar-liste > li > .gelismeler { margin: 6px 4px 0; font-size: 14px; }
+.radar-kart {
+  display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px;
+  background: var(--yuzey); color: var(--murekkep); text-decoration: none;
+  box-shadow: 0 0 0 1px var(--cam-kenar), var(--cam-golge);
+}
+.radar-kart:active { transform: scale(0.99); }
+.radar-ust { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.radar-oran strong { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.radar-oran[data-ton="yukselis"] { color: var(--yukselis); }
+.radar-oran[data-ton="dusus"] { color: var(--dusus); }
+.radar-alt [data-ton="yukselis"] { color: var(--yukselis); }
+.radar-alt [data-ton="dusus"] { color: var(--dusus); }
+.radar-sinyaller { display: flex; flex-wrap: wrap; gap: 4px; }
+.radar-sinyaller .rozet { margin: 0; font-size: 11px; }
+.radar-olcum-metni { font-size: 13px; line-height: 1.35; color: var(--soluk); }
+.radar-olcum-metni b { color: var(--murekkep); }
+.radar-olcum { margin-top: 18px; padding: 12px 14px; background: var(--yuzey); border-radius: 14px; }
+.radar-olcum summary { font-weight: 700; }
+.radar-olcum tr[data-gecerli="false"] { color: var(--soluk); }
+.haber-sembol { font-weight: 800; color: var(--vurgu) !important; text-decoration: none; }
+.radar-alt { font-size: 13px; color: var(--soluk); font-variant-numeric: tabular-nums; }
+.radar-kart { grid-template-columns: minmax(0, 1fr); align-items: start; }
 /* --- Analiz özeti (10 üzerinden etken puanları) ve mum formasyonları --- */
 .analiz-ortalama { font-size: 18px; margin: 6px 0 10px; }
 .analiz-ortalama strong { font-size: 24px; font-variant-numeric: tabular-nums; }
