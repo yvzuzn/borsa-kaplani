@@ -3,7 +3,7 @@ import { CEVRIMDISI_METNI, tarayiciDeposu, uygulamaKur } from "../src/uygulama.j
 
 function sahteKurucular() {
   const k = {};
-  for (const e of ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan", "performans"]) {
+  for (const e of ["piyasa", "portfoy", "deneme", "model", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan", "performans"]) {
     const ekran = { yenile: vi.fn(), ac: vi.fn(), ciz: vi.fn() };
     k[e] = vi.fn(async (kok) => { kok.textContent = `${e} ekranı`; return ekran; });
     k[e].ekran = ekran;
@@ -69,6 +69,25 @@ describe("uygulama iskeleti (denetim #23)", () => {
     const ayar = kurucular.asistan.mock.calls[0][1];
     expect(typeof ayar.sor).toBe("function");
     expect(typeof ayar.baglamHazirla).toBe("function");
+  });
+
+  it("Deneme portföyü gerçek portföyden ayrı kayıtla açılır, Portföy sekmesi işaretli kalır", async () => {
+    const olustur = vi.fn((ayar) => ({ ad: ayar?.ad ?? "borsa-kaplani" }));
+    const { kok, kurucular, u } = kur("#/deneme", { portfoyDeposuOlustur: olustur });
+    await u.goster();
+    const ayar = kurucular.deneme.mock.calls[0][1];
+    expect(ayar.depo.ad).toBe("borsa-kaplani-deneme");
+    expect(ayar.tur).toBe("deneme");
+    expect(kok.querySelector('[data-sekme="portfoy"]').getAttribute("aria-current")).toBe("page");
+  });
+
+  it("Model portföy ekranı sanal portföy verisini okur", async () => {
+    const { kok, kurucular, u, v } = kur("#/model");
+    v.sanalPortfoyGetir = vi.fn();
+    await u.goster();
+    expect(kurucular.model).toHaveBeenCalledTimes(1);
+    expect(kurucular.model.mock.calls[0][1].sanalPortfoyGetir).toBe(v.sanalPortfoyGetir);
+    expect(kok.querySelector('[data-sekme="portfoy"]').getAttribute("aria-current")).toBe("page");
   });
 
   it("ekrana ikinci gelişte yeniden kurmaz, yeniler", async () => {

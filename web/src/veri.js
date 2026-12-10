@@ -127,3 +127,9 @@ export async function kiyasGetir() {
   const veri = await jsonGetir("kiyas.json");
   return veri && typeof veri.seriler === "object" ? veri : null;
 }
+
+/** Model (sanal) portföy: sanal_portfoy.json (python -m src.sanal_portfoy; kapanışta). Yoksa null. */
+export async function sanalPortfoyGetir() {
+  const veri = await jsonGetir("sanal_portfoy.json");
+  return veri && veri.durum ? veri : null;
+}

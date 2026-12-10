@@ -12,6 +12,7 @@ import {
   ayarAraligi, pozisyonBuyuklugu, riskAyarlari, yuklenmeUyarilari, zararKesDurumu, zararKesUyarilari,
 } from "../risk.js";
 import { RISK_OLCUMU } from "../risk_verisi.js";
+import { portfoySeciciHtml } from "../portfoy_secici.js";
 
 const isaretliTl = (x) => (x === null ? "–" : `${x > 0 ? "+" : ""}${tlBicimle(x)}`);
 const isaretliSayi = (x) => (x === null ? "–" : `${x > 0 ? "+" : ""}${sayiBicimle(x, 2)}`);
@@ -48,12 +49,19 @@ const AYAR_ALANLARI = [
       + `(${yuzdeBicimle(oz.bes_hisse_ayni_sektor)}) farklı sektörlerden 5 hisseyle neredeyse aynı düştü.` : "") },
 ];
 
-const sablon = (olcum) => `
+
+// tur "deneme": gerçek para koymadan elle tutulan portföy; ayrı kayıt, aynı ekran.
+const DENEME_NOTU = `<p class="not deneme-notu">Gerçek para yok: burada denemek istediğin alış ve
+  satışları gir, sonucunu izle. Kendi portföyünden tamamen ayrıdır.</p>`;
+
+const sablon = (olcum, tur) => `
   <header class="ust ust-duz">
     <p class="marka">Borsa Kaplanı</p>
-    <h1 class="ekran-adi">Portföy</h1>
+    <h1 class="ekran-adi">${tur === "deneme" ? "Deneme portföyü" : "Portföy"}</h1>
+    ${portfoySeciciHtml(tur === "deneme" ? "deneme" : "portfoy")}
   </header>
   <main class="icerik">
+    ${tur === "deneme" ? DENEME_NOTU : ""}
     <section class="toplam" aria-label="Portföy toplamı">
       <p class="toplam-etiket">Güncel değer</p>
       <p class="toplam-deger" data-alan="toplam-deger">–</p>
@@ -65,7 +73,7 @@ const sablon = (olcum) => `
       <p class="not" data-alan="fiyatsiz" hidden></p>
     </section>
 
-    <p class="bos" data-alan="bos" hidden>Portföyün boş. Aşağıdan ilk alışını gir.</p>
+    <p class="bos" data-alan="bos" hidden>${tur === "deneme" ? "Deneme portföyün" : "Portföyün"} boş. Aşağıdan ilk alışını gir.</p>
 
     <section class="risk-uyari" data-alan="risk-uyari-bolum" hidden aria-live="polite">
       <h2>Risk uyarıları</h2>
@@ -166,9 +174,9 @@ const sablon = (olcum) => `
 
 export async function portfoyEkraniKur(kok, {
   depo, ozetGetir, listeGetir, hisseAc, bugun = bugunIstanbul, ayarDepo = bellekDeposu(), olcum = RISK_OLCUMU,
-  alarmlar = null, kiyasGetir = null, hisseGetir = null,
+  alarmlar = null, kiyasGetir = null, hisseGetir = null, tur: portfoyTuru = "gercek",
 }) {
-  kok.innerHTML = sablon(olcum);
+  kok.innerHTML = sablon(olcum, portfoyTuru);
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
   // Karne: BIST 100, dolar, altın ve enflasyonla kıyas (kiyas.json yoksa gizli kalır).
   const karne = kiyasGetir ? karneBolumuKur($("karne-bolum"), { kiyasGetir, hisseGetir }) : null;
@@ -554,7 +562,7 @@ export async function portfoyEkraniKur(kok, {
   $("yedek-indir").addEventListener("click", async () => {
     try {
       const metin = await depo.disaAktar();
-      const ad = `borsa-kaplani-portfoy-${bugun()}.json`;
+      const ad = `borsa-kaplani-${portfoyTuru === "deneme" ? "deneme" : "portfoy"}-${bugun()}.json`;
       const dosya = new File([metin], ad, { type: "application/json" });
       const nav = globalThis.navigator;
       if (nav?.canShare?.({ files: [dosya] }) && nav.share) {
