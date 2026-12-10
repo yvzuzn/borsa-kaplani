@@ -90,6 +90,8 @@ def panel_kur(veriler: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     p["goreli_guc"] = sira >= GR_ESIK
     p["minervini_tam"] = p["trend_sablonu"] & (sira >= MINERVINI_GR)
     p["oneil_tam"] = p["zirve_kirilimi"] & (sira >= GR_ESIK)
+    # Uygulamada kırılım günü kaçırılabilir: son 5 iş gününde olduysa bugün almak işe yarıyor mu?
+    p["zirve_5g"] = p["zirve_kirilimi"].rolling(5, min_periods=1).max().astype(bool)
     p["kapanis"] = kapanis
     # Turtle "N": 20 günlük ortalama gerçek aralık, fiyata oranı
     atr = {}
@@ -114,10 +116,11 @@ def panel_kur(veriler: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     return p
 
 
-SINANAN = u.KURAL_ADLARI + ("goreli_guc", "minervini_tam", "oneil_tam")
+SINANAN = u.KURAL_ADLARI + ("goreli_guc", "minervini_tam", "oneil_tam", "zirve_5g")
 BASLIKLAR = {**u.KURAL_BASLIKLARI,
              "minervini_tam": "Minervini tam (trend şablonu + RS ≥ 70)",
-             "oneil_tam": "O'Neil tam (hacimli zirve kırılımı + RS ≥ 80)"}
+             "oneil_tam": "O'Neil tam (hacimli zirve kırılımı + RS ≥ 80)",
+             "zirve_5g": "O'Neil: hacimli zirve kırılımı son 5 iş gününde"}
 
 
 def kural_olcumu(p: dict, ad: str, h: int) -> dict:
