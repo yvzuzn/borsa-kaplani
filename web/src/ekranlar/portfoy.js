@@ -7,14 +7,47 @@ import { hisseAra } from "../hisse_adlari.js";
 import { hisseAdresi } from "../yonlendirme.js";
 import { UYARI_METNI } from "../ayarlar.js";
 import { enYeniCanli, istanbulSaati, sonIslemBicimle } from "../canli.js";
+import {
+  ayarAraligi, pozisyonBuyuklugu, riskAyarlari, yuklenmeUyarilari, zararKesDurumu, zararKesUyarilari,
+} from "../risk.js";
+import { RISK_OLCUMU } from "../risk_verisi.js";
 
 const isaretliTl = (x) => (x === null ? "–" : `${x > 0 ? "+" : ""}${tlBicimle(x)}`);
 const isaretliSayi = (x) => (x === null ? "–" : `${x > 0 ? "+" : ""}${sayiBicimle(x, 2)}`);
 // Hafta sonu + resmi tatil payı: bundan eski kapanış "güncellenmedi" sayılır.
 const ESKI_VERI_GUN = 4;
 const ton = tonu;
+const yuzdeYaz = (x) => `%${sayiBicimle(x, 1)}`;
+// Satır sonunda "-" ile "%18,7" ayrılmasın.
+const eksiYuzde = (x) => `<span class="bolunmez">${yuzdeBicimle(x)}</span>`;
+// Sermaye "100.000", "100000" ya da "100.000,50" yazılabilir.
+const tutarOku = (x) => {
+  const tam = adetOku(x);
+  return Number.isFinite(tam) ? tam : sayiOku(x);
+};
+const bellekDeposu = () => {
+  const m = new Map();
+  return { oku: (k) => m.get(k) ?? null, yaz: (k, v) => m.set(k, v) };
+};
 
-const SABLON = `
+const AYAR_ALANLARI = [
+  { ad: "zararKesYuzde", etiket: "Zarar-kes (%)",
+    not: "Alış ortalamasının bu kadar altına inen hisse için uyarır. Varsayılan %15: BIST 500'de "
+      + "2014–2026 backtest'inde %15 zarar-kes en kötü %5'lik 60 günlük kaybı yaklaşık -%34'ten "
+      + "-%20'ye indirdi, ortalama getiriyi yalnız ~1 puan düşürdü. O'Neil'in %8'i BIST'te dar kaldı: "
+      + "sinyallerin yarısından fazlasında çalışıp ortalamayı ~3 puan düşürdü." },
+  { ad: "riskYuzde", etiket: "İşlem başı risk (%)",
+    not: "Zarar-kes çalışırsa bir işlemde sermayenin en çok bu kadarını kaybedersin. Bu senin tercihin; "
+      + "%1 klasik kural (Turtle, O'Neil). Hesap: üst üste 10 zarar-kes, %1 riskle sermayenin ~%9,6'sı eder." },
+  { ad: "hisseSiniri", etiket: "Tek hisse sınırı (%)",
+    not: (oz) => "Bir hisse portföyün bundan fazlası olunca uyarır. Sınır senin tercihin (O'Neil 4–6 hisse önerir, "
+      + "hisse başı ~%20–25)." + (oz ? ` Neden önemli: BIST 500 ölçümünde kötü dönemde tek hisse (medyan) `
+      + `${yuzdeBicimle(oz.tek_hisse_medyan)}, farklı sektörlerden 5 hisselik sepet ${yuzdeBicimle(oz.bes_hisse_farkli_sektor)}, `
+      + `tüm piyasa ${yuzdeBicimle(oz.piyasa_sepeti)} düştü. Sektör ayrıca uyarılmıyor: aynı sektörden 5 hisse `
+      + `(${yuzdeBicimle(oz.bes_hisse_ayni_sektor)}) farklı sektörlerden 5 hisseyle neredeyse aynı düştü.` : "") },
+];
+
+const sablon = (olcum) => `
   <header class="ust ust-duz">
     <p class="marka">Borsa Kaplanı</p>
     <h1 class="ekran-adi">Portföy</h1>
@@ -32,6 +65,12 @@ const SABLON = `
     </section>
 
     <p class="bos" data-alan="bos" hidden>Portföyün boş. Aşağıdan ilk alışını gir.</p>
+
+    <section class="risk-uyari" data-alan="risk-uyari-bolum" hidden aria-live="polite">
+      <h2>Risk uyarıları</h2>
+      <ul class="risk-uyarilari" data-alan="risk-uyarilari"></ul>
+      <p class="not" data-alan="risk-uyari-notu"></p>
+    </section>
 
     <section data-alan="dagilim-bolum" hidden>
       <h2>Dağılım</h2>
@@ -73,6 +112,28 @@ const SABLON = `
       </form>
     </section>
 
+    <section class="risk-hesap">
+      <h2>Ne kadar almalıyım?</h2>
+      <form class="islem-formu risk-formu" data-alan="risk-formu" autocomplete="off" novalidate>
+        <label class="alan">Hisse<input name="risk-sembol" type="text" placeholder="ör. ASELS"
+          autocapitalize="characters" autocorrect="off" spellcheck="false" /></label>
+        <label class="alan">Fiyat (TL)<input name="risk-fiyat" type="text" inputmode="decimal" placeholder="70,50" /></label>
+        <label class="alan alan-genis">Sermaye (TL)<input name="risk-sermaye" type="text" inputmode="decimal"
+          placeholder="ör. 100.000" /></label>
+        <p class="tutar alan-genis pozisyon-sonuc" data-alan="pozisyon-sonuc" aria-live="polite"></p>
+      </form>
+      <details class="risk-ayarlari">
+        <summary>Risk ayarları</summary>
+        <form class="islem-formu" data-alan="ayar-formu" novalidate>
+          ${AYAR_ALANLARI.map((a) => `
+          <label class="alan alan-genis">${a.etiket}<input name="ayar-${a.ad}" type="text" inputmode="decimal" /></label>
+          <p class="not alan-genis">${typeof a.not === "function" ? a.not(olcum?.ozet) : a.not}</p>`).join("")}
+          <p class="form-mesaj alan-genis" data-alan="ayar-mesaj" role="status"></p>
+          <p class="not alan-genis" data-alan="olcum-notu"></p>
+        </form>
+      </details>
+    </section>
+
     <section data-alan="islemler-bolum" hidden>
       <h2>İşlemler</h2>
       <ul class="islemler" data-alan="islemler"></ul>
@@ -96,8 +157,10 @@ const SABLON = `
   </main>
 `;
 
-export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisseAc, bugun = bugunIstanbul }) {
-  kok.innerHTML = SABLON;
+export async function portfoyEkraniKur(kok, {
+  depo, ozetGetir, listeGetir, hisseAc, bugun = bugunIstanbul, ayarDepo = bellekDeposu(), olcum = RISK_OLCUMU,
+}) {
+  kok.innerHTML = sablon(olcum);
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
   const form = kok.querySelector("form");
   const alan = (ad) => form.querySelector(`[name="${ad}"]`);
@@ -105,6 +168,8 @@ export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisse
 
   let ozetler = {};
   let semboller = [];
+  const ayarlar = riskAyarlari(ayarDepo);
+  let portfoyDegeri = null;
 
   function formMesaji(metin, hata = false) {
     $("form-mesaj").textContent = metin;
@@ -126,6 +191,118 @@ export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisse
     return parcalar.join(" ");
   }
 
+  function zararKesHucresi(s, oran) {
+    const d = zararKesDurumu(s, oran);
+    const uzak = d.mesafeYuzde === null ? "" : d.tetiklendi ? ", altında" : `, ${yuzdeYaz(d.mesafeYuzde)} uzakta`;
+    return `<small class="zarar-kes">Zarar-kes ${sayiBicimle(d.fiyat, 2)}${uzak}</small>`;
+  }
+
+  function riskUyarilariniCiz(satirlar, ayar) {
+    const maddeler = [];
+    for (const u of zararKesUyarilari(satirlar, ayar.zararKesYuzde)) {
+      maddeler.push(`<li data-tur="zarar-kes"><b>${htmlKac(u.sembol)} zarar-kes seviyesinin altında.</b>
+        Fiyat ${sayiBicimle(u.guncel, 2)} TL, zarar-kes ${sayiBicimle(u.zararKes, 2)} TL
+        (alış ortalaması ${sayiBicimle(u.ortMaliyet, 2)} TL, ${eksiYuzde(u.kayipYuzde)}).</li>`);
+    }
+    for (const u of yuklenmeUyarilari(satirlar, olcum, ayar)) {
+      const etki = u.kotu60 === null ? ""
+        : ` Bu hissenin kötü dönem düşüşü ${eksiYuzde(u.kotu60)}; tekrarlanırsa portföy ${eksiYuzde(u.portfoyEtkisi)}.`;
+      maddeler.push(`<li data-tur="hisse"><b>${htmlKac(u.sembol)} portföyün %${sayiBicimle(u.agirlikYuzde, 1)}'ı</b>
+        (sınır %${sayiBicimle(ayar.hisseSiniri, 0)}).${etki}</li>`);
+    }
+    $("risk-uyari-bolum").hidden = maddeler.length === 0;
+    $("risk-uyarilari").innerHTML = maddeler.join("");
+    $("risk-uyari-notu").textContent = maddeler.some((m) => m.includes("kötü dönem"))
+      ? "Kötü dönem düşüşü: 60 iş günlük getirilerin en kötü %5'lik dilimi, "
+        + `BIST verisi ${olcumDonemi()}. Ayarları "Ne kadar almalıyım?" altından değiştirebilirsin.`
+      : "Ayarları \"Ne kadar almalıyım?\" altından değiştirebilirsin.";
+  }
+
+  const olcumDonemi = () => (olcum?.donem ? `${tarihBicimle(olcum.donem[0])} – ${tarihBicimle(olcum.donem[1])}` : "");
+
+  // --- Ne kadar almalıyım? ---
+  const riskAlan = (ad) => kok.querySelector(`[name="risk-${ad}"]`);
+  let otomatikRiskFiyati = null;
+
+  function riskFiyatDoldur() {
+    const sembol = sembolTemizle(riskAlan("sembol").value);
+    const o = sembol ? ozetler?.[sembol] : null;
+    const mevcut = riskAlan("fiyat").value.trim();
+    if (mevcut !== "" && mevcut !== otomatikRiskFiyati) return;
+    otomatikRiskFiyati = o && Number.isFinite(o.fiyat) ? sayiBicimle(o.fiyat, 2) : null;
+    riskAlan("fiyat").value = otomatikRiskFiyati ?? "";
+  }
+
+  function pozisyonHesapla() {
+    const ayar = ayarlar.oku();
+    riskAlan("sermaye").placeholder = portfoyDegeri > 0
+      ? `boşsa portföy değeri: ${sayiBicimle(portfoyDegeri, 2)}` : "ör. 100.000";
+    const yazilan = riskAlan("sermaye").value.trim();
+    const sermaye = yazilan === "" ? portfoyDegeri : tutarOku(yazilan);
+    const fiyat = sayiOku(riskAlan("fiyat").value);
+    const p = pozisyonBuyuklugu({ sermaye, riskYuzde: ayar.riskYuzde, fiyat, zararKesYuzde: ayar.zararKesYuzde });
+    const kutu = $("pozisyon-sonuc");
+    if (!p) {
+      kutu.textContent = "Fiyat ve sermaye gir; zarar-kes ve risk oranı ayarlardan gelir.";
+      return;
+    }
+    if (p.adet === 0) {
+      kutu.textContent = `Bu sermaye ve riskle 1 adet bile alınamaz (1 adetin riski ${tlBicimle(fiyat * ayar.zararKesYuzde / 100)}).`;
+      return;
+    }
+    const sembol = sembolTemizle(riskAlan("sembol").value);
+    const kotu = sembol ? olcum?.hisseler?.[sembol]?.kotu60 ?? null : null;
+    const parcalar = [
+      `<b>${p.adet} adet</b> ≈ ${tlBicimle(p.tutar)} (sermayenin %${sayiBicimle(p.agirlikYuzde, 1)}'i).`,
+      `Zarar-kes ${tlBicimle(p.zararKesFiyati)}; çalışırsa kayıp ${tlBicimle(p.riskTl)} `
+        + `(sermayenin %${sayiBicimle((p.riskTl / sermaye) * 100, 2)}'i).`,
+    ];
+    if (p.sermayeSiniri) parcalar.push("Sermayen bu kadarına yetiyor; risk sınırına ulaşılmadı.");
+    if (kotu !== null) {
+      parcalar.push(`${htmlKac(sembol)} kötü dönem düşüşü ${eksiYuzde(kotu)} (60 iş günü, en kötü %5)`
+        + (kotu <= -ayar.zararKesYuzde ? "; böyle bir dönemde zarar-kes büyük ihtimalle çalışır." : "."));
+    }
+    kutu.innerHTML = parcalar.join(" ");
+  }
+
+  for (const ad of ["sembol", "fiyat", "sermaye"]) {
+    riskAlan(ad).addEventListener("input", () => {
+      if (ad === "sembol") riskFiyatDoldur();
+      pozisyonHesapla();
+    });
+  }
+
+  // --- Risk ayarları ---
+  function ayarlariDoldur() {
+    const a = ayarlar.oku();
+    for (const { ad } of AYAR_ALANLARI) kok.querySelector(`[name="ayar-${ad}"]`).value = sayiBicimle(a[ad], a[ad] % 1 ? 1 : 0);
+  }
+  $("ayar-formu").addEventListener("change", async (e) => {
+    const ad = e.target.name?.replace(/^ayar-/, "");
+    const tanim = AYAR_ALANLARI.find((a) => a.ad === ad);
+    if (!tanim) return;
+    const deger = sayiOku(e.target.value);
+    const [alt, ust] = ayarAraligi(ad);
+    if (!(deger >= alt && deger <= ust)) {
+      $("ayar-mesaj").textContent = `${tanim.etiket.replace(/ \(%\)$/, "")} ${sayiBicimle(alt, alt % 1 ? 1 : 0)} ile ${ust} arasında olmalı.`;
+      $("ayar-mesaj").dataset.ton = "dusus";
+      ayarlariDoldur();
+      return;
+    }
+    ayarlar.yaz({ [ad]: deger });
+    $("ayar-mesaj").textContent = "Kaydedildi.";
+    $("ayar-mesaj").dataset.ton = "notr";
+    await ciz();
+  });
+  $("ayar-formu").addEventListener("submit", (e) => e.preventDefault());
+  $("risk-formu").addEventListener("submit", (e) => e.preventDefault());
+  ayarlariDoldur();
+  const oz = olcum?.ozet;
+  $("olcum-notu").textContent = oz
+    ? `Ölçüm: BIST 500 hisseleri, ${olcumDonemi()}; "kötü dönem düşüşü" 60 iş günlük getirilerin en kötü %5'lik dilimi. `
+      + "Uyarılar ortalama maliyete ve son fiyata göre, uygulama açıkken hesaplanır."
+    : "";
+
   async function ciz() {
     let islemler;
     try {
@@ -142,6 +319,7 @@ export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisse
       return;
     }
     const { satirlar, toplam } = ozet;
+    const ayar = ayarlar.oku();
 
     $("toplam-deger").textContent = tlBicimle(toplam.deger);
     const kz = $("toplam-kz");
@@ -160,14 +338,19 @@ export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisse
     $("hisseler-bolum").hidden = satirlar.length === 0;
     kok.querySelector("tbody").innerHTML = satirlar
       .map((s) => `
-        <tr data-sembol="${htmlKac(s.sembol)}">
+        <tr data-sembol="${htmlKac(s.sembol)}"${zararKesDurumu(s, ayar.zararKesYuzde).tetiklendi ? ' data-zarar-kes="tetiklendi"' : ""}>
           <td class="sembol"><a href="${htmlKac(hisseAdresi(s.sembol))}">${htmlKac(s.sembol)}</a>
             <small>${s.adet} adet, ort. ${sayiBicimle(s.ortMaliyet, 2)}</small>
             ${s.eskiFiyat ? `<small class="eski-fiyat">${tarihBicimle(s.fiyatTarihi)} fiyatı, güncel değil</small>` : ""}</td>
           <td class="sayi">${s.deger === null ? '<span class="soluk">Fiyat bulunamadı</span>' : sayiBicimle(s.deger, 2)}</td>
-          <td class="sayi" data-ton="${ton(s.kzTl)}">${isaretliSayi(s.kzTl)}<small>${yuzdeBicimle(s.kzYuzde)}</small></td>
+          <td class="sayi" data-ton="${ton(s.kzTl)}">${isaretliSayi(s.kzTl)}<small>${yuzdeBicimle(s.kzYuzde)}</small>
+            ${zararKesHucresi(s, ayar.zararKesYuzde)}</td>
         </tr>`)
       .join("");
+
+    riskUyarilariniCiz(satirlar, ayar);
+    portfoyDegeri = toplam.deger;
+    pozisyonHesapla();
 
     const fiyatli = satirlar.filter((s) => s.agirlik !== null);
     $("dagilim-bolum").hidden = fiyatli.length === 0;

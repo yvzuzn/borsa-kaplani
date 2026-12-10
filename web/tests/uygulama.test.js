@@ -187,6 +187,13 @@ describe("eski veri uyarısı (denetim 2 #4)", () => {
     expect(uyari(kok).hidden).toBe(false);
   });
 
+  it("portföy ekranı risk ayarlarını telefon deposundan alır", async () => {
+    const depo = { oku: () => null, yaz: () => {} };
+    const { kurucular, u } = kur("#/portfoy", { depo });
+    await u.goster();
+    expect(kurucular.portfoy.mock.calls[0][1].ayarDepo).toBe(depo);
+  });
+
   it("güncelleme bilgisi alınamazsa ekran yine açılır, uyarı bilinmediğini söyler", async () => {
     const { kok, kurucular, u, v } = kur("#/portfoy");
     v.metaGetir.mockRejectedValue(new Error("ağ yok"));
