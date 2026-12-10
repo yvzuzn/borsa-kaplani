@@ -112,3 +112,21 @@ describe("piyasaya uygula", () => {
     expect(yeni.gostergeler[3]).toEqual(piyasa.gostergeler[3]);
   });
 });
+
+describe("canlı kaynak ve e-posta girişi", () => {
+  it("varsayılan istek X-Requested-With başlığı taşır", async () => {
+    const sahte = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
+    await canliKaynagi({ simdi: () => 0 }).getir(["THYAO.IS"]);
+    expect(sahte.mock.calls[0][1].headers["X-Requested-With"]).toBe("XMLHttpRequest");
+    sahte.mockRestore();
+  });
+
+  it("oturum bittiyse (401) bk-oturum-bitti olayı yayar, boş döner", async () => {
+    const dinleyici = vi.fn();
+    addEventListener("bk-oturum-bitti", dinleyici);
+    const k = canliKaynagi({ getir: async () => new Response("", { status: 401 }), simdi: () => 0 });
+    expect(await k.getir(["THYAO.IS"])).toEqual({});
+    expect(dinleyici).toHaveBeenCalled();
+    removeEventListener("bk-oturum-bitti", dinleyici);
+  });
+});
