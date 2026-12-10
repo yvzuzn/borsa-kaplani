@@ -281,6 +281,23 @@ def test_main_beklenen_kisa_ozetini_ozet_jsona_yazar(tmp_path):
     assert set(k) >= {"yuzde", "guvenilir", "tarih"}
     v = json.loads((tmp_path / "tahmin" / "THYAO.json").read_text(encoding="utf-8"))
     assert k["yuzde"] == pytest.approx(v["beklenen"]["gunler"][0]["yuzde"])
+    # Tahmin ekranındaki sıralı liste için ölçülmüş yükselme ihtimali (1 ve 5 gün)
+    assert k["ihtimal_5"] == pytest.approx(v["yon"]["gerceklesen"])
+    assert k["ihtimal_5_ornek"] == v["yon"]["gerceklesen_ornek"]
+    assert k["ihtimal_1"] == pytest.approx(v["ertesi_gun"]["yon"]["gerceklesen"])
+
+
+def test_yon_olculmus_yukselme_ihtimalini_yazar(veri):
+    for y in (veri["yon"], veri["ertesi_gun"]["yon"]):
+        assert 0 <= y["gerceklesen"] <= 100
+        assert y["gerceklesen_ornek"] > 0
+
+
+def test_liste_ozeti_beklenen_yoksa_da_ihtimali_tasir():
+    v = {"beklenen": None, "yon": {"gerceklesen": 61.0, "gerceklesen_ornek": 40},
+         "ertesi_gun": None}
+    assert ta.liste_ozeti(v) == {"ihtimal_5": 61.0, "ihtimal_5_ornek": 40}
+    assert ta.liste_ozeti({"beklenen": None, "yon": {}, "ertesi_gun": None}) is None
 
 
 # --- Sıçrama öncesi atılır (Yavuz, 2026-12-09) -----------------------------------------

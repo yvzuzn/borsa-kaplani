@@ -7,6 +7,8 @@ import { bantGunu, beklenenMetni, ozellikAdi, tahminGrafigiSvg, UFUK_SECENEKLERI
 import { hisseAra } from "../hisse_adlari.js";
 import { VeriYokHatasi } from "../veri.js";
 import { gelismeKartiHtml } from "../gelisme.js";
+import { ihtimalEtiketi, SIRA_UFUKLARI, tahminSiralamasi, VARSAYILAN_SIRA_UFKU } from "../siralama.js";
+import { tahminAdresi } from "../yonlendirme.js";
 
 const isaretli = (n) => (n > 0 ? `+${n}` : `${n}`);
 const ton = (g) => (g === "Olumlu görünüm" ? "yukselis" : g === "Olumsuz görünüm" ? "dusus" : "notr");
@@ -34,7 +36,18 @@ const SABLON = `
   </header>
   <main class="icerik tahmin" data-alan="icerik">
     <p class="mesaj" data-alan="mesaj" role="status" hidden></p>
+    <section class="siralama" data-alan="siralama" hidden>
+      <h2 class="sira-baslik">Yükselme ihtimaline göre</h2>
+      <div class="araliklar sira-ufuk" role="group" aria-label="Ne zamana göre sırala">
+        ${SIRA_UFUKLARI.map((g) => `<button type="button" data-sira-ufuk="${g}" aria-pressed="false">${
+          g === 1 ? "Yarın" : `${g} iş günü`}</button>`).join("")}
+      </div>
+      <p class="mesaj" data-alan="sira-mesaj" role="status" hidden></p>
+      <ol class="sira-liste" data-alan="sira-liste"></ol>
+      <p class="not" data-alan="sira-not"></p>
+    </section>
     <div data-alan="govde" hidden>
+      <a class="geri" href="#/tahmin">‹ Sıralı liste</a>
       <section class="baslik">
         <h2 data-alan="sembol">–</h2>
         <p class="tarih" data-alan="tarih"></p>
@@ -114,7 +127,9 @@ const SABLON = `
   </main>
 `;
 
-export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGetir = null, depo, sembol: istenen = null }) {
+export async function tahminEkraniKur(kok, {
+  listeGetir, tahminGetir, gelismeGetir = null, ozetGetir = null, adresGit = null, depo, sembol: istenen = null,
+}) {
   kok.innerHTML = SABLON;
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
   const secici = kok.querySelector("#tahmin-hisse");
@@ -123,6 +138,9 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGet
   let veri = null;
   let gun = VARSAYILAN_TAHMIN_GUNU;
   let istekNo = 0;
+  let siraUfku = Number(depo.oku("tahmin-sira-ufku")) || VARSAYILAN_SIRA_UFKU;
+  if (!SIRA_UFUKLARI.includes(siraUfku)) siraUfku = VARSAYILAN_SIRA_UFKU;
+  let ozetler = null;
 
   function mesajGoster(metin) {
     $("mesaj").textContent = metin ?? "";
@@ -271,9 +289,75 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGet
     }
   }
 
+  // --- Sıralı liste: her hisse küçük bir kart, ölçülmüş yükselme ihtimaline göre ---
+  function siraKartiHtml(r, i) {
+    const e = ihtimalEtiketi(r.ihtimal);
+    const ihtimal = r.ihtimal === null ? "–" : `%${Math.round(r.ihtimal)}`;
+    return `<li><a class="sira-kart" href="${tahminAdresi(r.sembol)}" data-sembol="${kac(r.sembol)}">
+      <span class="sira-no">${i + 1}</span>
+      <span class="sira-hisse"><strong>${kac(r.sembol)}</strong><small>${kac(r.ad)}</small></span>
+      <span class="sira-ihtimal" data-ton="${e?.ton ?? "notr"}"><strong>${ihtimal}</strong><small>${
+        kac(e?.metin ?? "İhtimal yok")}</small></span>
+      <span class="sira-alt"><span>${tlBicimle(r.fiyat)}</span> · <span>bugün ${yuzdeBicimle(r.degisim_yuzde)}</span> · <span>beklenen ${
+        yuzdeBicimle(r.beklenen)}</span></span>
+    </a></li>`;
+  }
+
+  function siralamaCiz() {
+    kok.querySelectorAll("[data-sira-ufuk]").forEach((d) =>
+      d.setAttribute("aria-pressed", String(Number(d.dataset.siraUfuk) === siraUfku)));
+    const satirlar = tahminSiralamasi(ozetler, siraUfku);
+    $("sira-liste").innerHTML = satirlar.map(siraKartiHtml).join("");
+    const ihtimalli = satirlar.filter((r) => r.ihtimal !== null);
+    const mesaj = ozetler === null ? "Fiyat özeti alınamadı; liste gösterilemiyor."
+      : ihtimalli.length === 0 ? "Yükselme ihtimali henüz hesaplanmadı. Bir sonraki kapanış çalışmasında üretilir."
+        : null;
+    $("sira-mesaj").textContent = mesaj ?? "";
+    $("sira-mesaj").hidden = !mesaj;
+    const ornek = ihtimalli[0]?.ornek ?? 40;
+    const sure = siraUfku === 1 ? "ertesi gün" : `${siraUfku} iş günü sonra`;
+    $("sira-not").textContent = ihtimalli.length === 0 ? "" :
+      `Yükselme ihtimali: model geçmiş 2 yılda bugünküne en yakın olasılığı verdiği ${ornek} günde ` +
+      `fiyatın ${sure} gerçekten yükseldiği oran. %65 ve üstü "Yükselecek", %55–65 "Büyük ihtimalle ` +
+      `yükselecek", %45–55 "Sabit kalacak" (yön belirsiz), altı "Düşecek". Beklenen: ${sure} için ` +
+      `beklenen % değişim. Ayrıntı için karta bas.`;
+  }
+
+  async function listeGoster() {
+    ++istekNo;
+    $("govde").hidden = true;
+    mesajGoster(null);
+    secici.value = "";
+    $("siralama").hidden = false;
+    try { ozetler = ozetGetir ? await ozetGetir() : null; } catch { ozetler = null; }
+    siralamaCiz();
+  }
+
+  kok.querySelector(".sira-ufuk").addEventListener("click", (e) => {
+    const d = e.target.closest("[data-sira-ufuk]");
+    if (!d) return;
+    siraUfku = Number(d.dataset.siraUfuk);
+    depo.yaz("tahmin-sira-ufku", String(siraUfku));
+    siralamaCiz();
+  });
+
+  // Adres yönlendirmesi varsa bağlantı kendi işini yapar (iPhone'da geri hareketi listeye döner).
+  $("sira-liste").addEventListener("click", (e) => {
+    const kart = e.target.closest("[data-sembol]");
+    if (!kart || adresGit) return;
+    e.preventDefault();
+    ac(kart.dataset.sembol);
+  });
+  kok.querySelector("a.geri").addEventListener("click", (e) => {
+    if (adresGit) return;
+    e.preventDefault();
+    listeGoster();
+  });
+
   async function ac(sembol) {
     if (!sembol) return;
     const no = ++istekNo;
+    $("siralama").hidden = true;
     secici.value = sembol;
     try {
       const yeni = await tahminGetir(sembol);
@@ -293,7 +377,7 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGet
     }
   }
 
-  kok.querySelector(".araliklar").addEventListener("click", (e) => {
+  kok.querySelector('[data-alan="bant-kart"] .araliklar').addEventListener("click", (e) => {
     const d = e.target.closest("[data-gun]");
     if (!d || !veri) return;
     gun = Number(d.dataset.gun);
@@ -322,7 +406,8 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGet
   function sec(sembol) {
     oneriKapat();
     secici.blur();
-    ac(sembol);
+    if (adresGit) adresGit(tahminAdresi(sembol));
+    else ac(sembol);
   }
   // Dokunurken giriş alanı odağı kaybetmesin, yoksa liste tıklamadan önce kapanır.
   oneriKutusu.addEventListener("pointerdown", (e) => e.preventDefault());
@@ -336,7 +421,7 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGet
   secici.addEventListener("blur", () => {
     oneriKapat();
     // Seçmeden çıkılırsa açık hissenin kodu geri gelir.
-    if (veri && !secici.value.trim()) secici.value = veri.sembol;
+    if (veri && !secici.value.trim() && $("siralama").hidden) secici.value = veri.sembol;
   });
   secici.addEventListener("keydown", (e) => {
     if (e.key === "Escape") oneriKapat();
@@ -347,9 +432,9 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGet
   });
 
   try { liste = (await listeGetir()) ?? []; } catch { liste = []; }
-  const ilk = istenen ?? depo.oku("tahmin-sembol") ?? liste[0] ?? null;
-  if (ilk) await ac(ilk);
-  else mesajGoster("Henüz tahmin üretilmiş hisse yok.");
+  // Sekme açılışı sıralı listeyle başlar (Yavuz, 2026-12-10); sembollü adres detayı açar.
+  if (istenen) await ac(istenen);
+  else await listeGoster();
 
-  return { ac };
+  return { ac, listeGoster };
 }

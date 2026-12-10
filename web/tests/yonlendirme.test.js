@@ -11,6 +11,7 @@ describe("rotaCoz", () => {
   it("izleme listesi adresi", () => {
     expect(rotaCoz("#/izleme")).toEqual({ ekran: "izleme" });
     expect(rotaCoz("#/alarmlar")).toEqual({ ekran: "alarmlar" });
+    expect(rotaCoz("#/asistan")).toEqual({ ekran: "asistan" });
   });
   it("hisse adresini sembolle çözer", () => {
     expect(rotaCoz("#/hisse/thyao")).toEqual({ ekran: "hisse", sembol: "THYAO" });

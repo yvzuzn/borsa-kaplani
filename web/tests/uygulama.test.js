@@ -3,7 +3,7 @@ import { CEVRIMDISI_METNI, tarayiciDeposu, uygulamaKur } from "../src/uygulama.j
 
 function sahteKurucular() {
   const k = {};
-  for (const e of ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin"]) {
+  for (const e of ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "asistan"]) {
     const ekran = { yenile: vi.fn(), ac: vi.fn(), ciz: vi.fn() };
     k[e] = vi.fn(async (kok) => { kok.textContent = `${e} ekranı`; return ekran; });
     k[e].ekran = ekran;
@@ -41,6 +41,16 @@ describe("uygulama iskeleti (denetim #23)", () => {
     expect(sekmeler[0]).toBe("piyasa");
   });
 
+  it("Asistan sekmesi soru gönderme ve bağlam hazırlama işlevini verir", async () => {
+    const { kok, kurucular, u } = kur("#/asistan");
+    await u.goster();
+    expect(gorunen(kok)).toEqual(["asistan-ekrani"]);
+    expect(kok.querySelector('[data-sekme="asistan"]').textContent).toBe("Asistan");
+    const ayar = kurucular.asistan.mock.calls[0][1];
+    expect(typeof ayar.sor).toBe("function");
+    expect(typeof ayar.baglamHazirla).toBe("function");
+  });
+
   it("ekrana ikinci gelişte yeniden kurmaz, yeniler", async () => {
     const { konum, kurucular, u } = kur("#/izleme");
     await u.goster();
@@ -56,6 +66,19 @@ describe("uygulama iskeleti (denetim #23)", () => {
     const { kurucular, u } = kur("#/tahmin/THYAO");
     await Promise.all([u.goster(), u.goster()]);
     expect(kurucular.tahmin).toHaveBeenCalledTimes(1);
+  });
+
+  it("tahmin sekmesine sembolsüz dönünce sıralı listeyi gösterir", async () => {
+    const { konum, kurucular, u } = kur("#/tahmin/THYAO");
+    kurucular.tahmin.ekran.listeGoster = vi.fn();
+    await u.goster();
+    konum.hash = "#/tahmin";
+    await u.goster();
+    expect(kurucular.tahmin.ekran.listeGoster).toHaveBeenCalledTimes(1);
+    const ayar = kurucular.tahmin.mock.calls[0][1];
+    ayar.adresGit("#/tahmin/ASELS");
+    expect(konum.hash).toBe("#/tahmin/ASELS");
+    expect(typeof ayar.ozetGetir).toBe("function");
   });
 
   it("hisse ekranında sembol değişince o hisseyi açar", async () => {

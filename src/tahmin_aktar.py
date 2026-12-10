@@ -38,7 +38,7 @@ from src.tahmin.beklenen import beklenen_ozeti, kisa_ozet
 from src.tahmin.ertesi_gun import ertesi_gun_araligi
 from src.tahmin.mum import ADLAR, formasyonlar
 from src.tahmin.yon import (
-    LightGBMYonModel, guncel_olasilik, kalibrasyon_hukmu, olasilik_kalibrasyonu, walk_forward_yon,
+    LightGBMYonModel, benzer_gun_orani, guncel_olasilik, kalibrasyon_hukmu, olasilik_kalibrasyonu, walk_forward_yon,
     yon_degerlendir, yon_hukmu,
 )
 from src.takvim import sonraki_is_gunleri
@@ -127,7 +127,9 @@ def _yon_ozeti(df: pd.DataFrame, ufuk: int, esik: float) -> tuple[dict, pd.DataF
     d = yon_degerlendir(sonuc, ufuk, esik=esik)
     k = olasilik_kalibrasyonu(sonuc)
     olasilik, _ = guncel_olasilik(df, LightGBMYonModel(), EGITIM_GUN, ufuk)
+    benzer = benzer_gun_orani(sonuc, olasilik)
     return {"ufuk": ufuk, "olasilik": olasilik, "anlamli": d["anlamli"],
+            "gerceklesen": benzer["oran"], "gerceklesen_ornek": benzer["ornek"],
             "olasilik_guvenilir": k["guvenilir"], "kalibrasyon_hatasi": k["kalibrasyon_hatasi"],
             "olasilik_hukmu": kalibrasyon_hukmu(k),
             "dogruluk": d["dogruluk"], "p_degeri": d["p_degeri"], "esik": esik,
@@ -237,6 +239,18 @@ def tahmin_verisi(df: pd.DataFrame, sembol: str, temel: dict | None = None,
     })
 
 
+def liste_ozeti(veri: dict) -> dict | None:
+    """ozet.json'daki `beklenen` alanı: beklenen % (1 ve 5 gün) + ölçülmüş yükselme
+    ihtimali (Tahmin ekranındaki sıralı liste bununla sıralar)."""
+    o = dict(kisa_ozet(veri.get("beklenen")) or {})
+    yonler = {5: veri.get("yon"), 1: (veri.get("ertesi_gun") or {}).get("yon")}
+    for ufuk, y in sorted(yonler.items(), reverse=True):
+        if y and y.get("gerceklesen") is not None:
+            o[f"ihtimal_{ufuk}"] = y["gerceklesen"]
+            o[f"ihtimal_{ufuk}_ornek"] = y["gerceklesen_ornek"]
+    return _temizle(o) or None
+
+
 def ozete_beklenen_yaz(klasor: Path, sembol: str, kisa: dict | None) -> None:
     """İzleme/Piyasa listesi için `ozet.json`'daki hissenin `beklenen` alanını günceller."""
     yol = klasor / "ozet.json"
@@ -332,7 +346,7 @@ def main(argv=None, getirici=gunluk_veri_getir) -> int:
                 veri["veri_baslangici"] = sicramalar[-1]["tarih"]
             yol = klasor / "tahmin" / f"{veri['sembol']}.json"
             _json_yaz(yol, veri)
-            ozete_beklenen_yaz(klasor, veri["sembol"], kisa_ozet(veri["beklenen"]))
+            ozete_beklenen_yaz(klasor, veri["sembol"], liste_ozeti(veri))
             return f"{veri['sembol']} → {yol}"
 
         return toplu_calistir(semboller, isle)

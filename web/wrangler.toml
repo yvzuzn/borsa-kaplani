@@ -1,0 +1,9 @@
+# Cloudflare Pages ayarı (yayın: .github/workflows/toplayici.yml, "pages deploy dist").
+# AI bağlaması: Asistan ekranı (functions/api/asistan.js) Workers AI'nin ücretsiz günlük
+# kotasını (10.000 neuron) kullanır. Anahtar ya da ödeme bilgisi gerekmez.
+name = "borsa-kaplani"
+pages_build_output_dir = "./dist"
+compatibility_date = "2025-09-01"
+
+[ai]
+binding = "AI"
