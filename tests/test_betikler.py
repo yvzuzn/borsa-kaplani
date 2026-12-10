@@ -104,7 +104,8 @@ def test_ustalar_testi_tablosu_ve_raporu():
     assert t["sonuc"].isin(["İşe yarıyor", "İşe yaramıyor", "Ters çalışıyor"]).all()
     endeks = veriler["H0"]["kapanis"]
     mm = m.piyasa_yonu(p, endeks)
-    z = [m.zarar_kes_olcumu(p, ad) for ad in m.SINANAN]
-    assert all(r["olay"] == 0 or r["ort_kesli"] >= -1 for r in z)
+    z = [r for ad in m.SINANAN for r in m.zarar_kes_olcumu(p, ad)]
+    assert z and all(r["ort"] >= -1 and r["kesilen"] <= 1 for r in z)
+    assert {r["zarar_kes"] for r in z} == {"yok", *m.ZARAR_KESLER}
     metin = m.rapor(t, mm, z, len(veriler))
     assert "Minervini" in metin and "yatırım tavsiyesi değildir" in metin

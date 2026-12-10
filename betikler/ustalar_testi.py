@@ -5,13 +5,15 @@ etkili olsun." Kurallar src/tahmin/ustalar.py'de; burada her biri BIST 500 hisse
 sınanır.
 
 Yöntem
-- Sinyal günü kapanışta alındığı varsayılır; h iş günü sonraki kapanışla kıyaslanır (h = 5, 20, 60).
+- Sinyal akşam (kapanıştan sonra) görülür; ertesi günün AÇILIŞINDA alındığı varsayılır ve sinyal
+  gününden h iş günü sonraki kapanışla kıyaslanır (h = 5, 20, 60).
 - "Fazla getiri" = hissenin getirisi − aynı gün tüm hisselerin ortalama getirisi. Böylece TL
   enflasyonu ve genel piyasa yönü çıkar; kuralın hisse SEÇMEYE katkısı ölçülür.
 - Her gün sinyal veren hisselerin ortalama fazla getirisi alınır; örtüşme olmasın diye yalnız her
   h. gün kullanılır (bağımsız örnekler) ve ortalamanın 0'dan büyük olduğu tek örneklem t testiyle
   sınanır. Kural × ufuk sayısı kadar Bonferroni düzeltmesi yapılır.
-- "İşe yarıyor" için: p < Bonferroni eşiği VE ilk yarı ile ikinci yarı dönemde ortalama > 0.
+- "İşe yarıyor" için: p < Bonferroni eşiği, aşırı uçlar kırpılınca da (%1–%99) p < eşik, VE ilk
+  yarı ile ikinci yarı dönemde ortalama > 0. Birkaç dev yükselişin ortalamayı şişirmesi böyle elenir.
 - Günlük |getiri| > %25 olan pencereler (bölünme/veri hatası; BIST limiti ±%10) atlanır.
 - Uyarı: yalnız bugün BIST 500'de olan hisseler var (batanlar yok, hayatta kalan yanlılığı).
 
@@ -37,7 +39,7 @@ BOZUK = 0.25
 EN_AZ_HISSE = 30      # bir gün kesit ortalaması için en az bu kadar geçerli hisse
 GR_ESIK = 0.80        # O'Neil: RS puanı ≥ 80
 MINERVINI_GR = 0.70   # Minervini: trend şablonunda RS ≥ 70
-ZARAR_KES = 0.08
+ZARAR_KESLER = {"%8 (O'Neil)": 0.08, "%15": 0.15, "2N (Turtle, 2×ATR20)": "2N"}
 SEYREK = 20
 
 
@@ -73,6 +75,8 @@ def endeks_indir(baslangic: str) -> pd.Series:
 def panel_kur(veriler: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     """Tarih × hisse tabloları: her kural (bool), kapanış, gelecekteki ham ve fazla getiriler."""
     kapanis = pd.DataFrame({s: d["kapanis"] for s, d in veriler.items()}).sort_index()
+    giris = pd.DataFrame({s: d["acilis"] for s, d in veriler.items()}).reindex(kapanis.index).shift(-1)
+    giris = giris.where(giris > 0)
     kural = {ad: {} for ad in u.KURAL_ADLARI}
     gg = {}
     for s, d in veriler.items():
@@ -87,9 +91,17 @@ def panel_kur(veriler: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     p["minervini_tam"] = p["trend_sablonu"] & (sira >= MINERVINI_GR)
     p["oneil_tam"] = p["zirve_kirilimi"] & (sira >= GR_ESIK)
     p["kapanis"] = kapanis
+    # Turtle "N": 20 günlük ortalama gerçek aralık, fiyata oranı
+    atr = {}
+    for s_, d in veriler.items():
+        onceki = d["kapanis"].shift(1)
+        tr = pd.concat([d["en_yuksek"] - d["en_dusuk"], (d["en_yuksek"] - onceki).abs(),
+                        (d["en_dusuk"] - onceki).abs()], axis=1).max(axis=1)
+        atr[s_] = tr.rolling(20, min_periods=20).mean() / d["kapanis"]
+    p["atr_oran"] = pd.DataFrame(atr).reindex(kapanis.index)
     gunluk = kapanis.pct_change(fill_method=None).abs()
     for h in UFUKLAR:
-        ham = kapanis.shift(-h) / kapanis - 1
+        ham = kapanis.shift(-h) / giris - 1
         bozuk = gunluk[::-1].rolling(h, min_periods=1).max()[::-1].shift(-1) > BOZUK
         ham = ham.mask(bozuk)
         gecerli = ham.notna().sum(axis=1)
@@ -97,6 +109,8 @@ def panel_kur(veriler: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         p[f"ham{h}"] = ham
         p[f"ort{h}"] = ort
         p[f"fazla{h}"] = ham.sub(ort, axis=0)
+        alt, ust = np.nanpercentile(p[f"fazla{h}"].to_numpy(), [1, 99])
+        p[f"kirpik{h}"] = p[f"fazla{h}"].clip(alt, ust)
     return p
 
 
@@ -112,14 +126,20 @@ def kural_olcumu(p: dict, ad: str, h: int) -> dict:
     gun = f.where(s).mean(axis=1)                         # sinyal verenlerin günlük ortalaması
     olay = int((s & f.notna()).to_numpy().sum())
     isabet = float((f.where(s) > 0).to_numpy().sum() / olay) if olay else np.nan
+    taban = float((f > 0).to_numpy().sum() / f.notna().to_numpy().sum())
+    medyan = float(np.nanmedian(f.where(s).to_numpy())) if olay else np.nan
     ornek = gun.iloc[::h].dropna()
+    kirpik = p[f"kirpik{h}"].where(s).mean(axis=1).iloc[::h].dropna()
     if len(ornek) < 10:
         return {"kural": ad, "ufuk": h, "olay": olay, "ornek": len(ornek), "fazla": np.nan,
-                "isabet": isabet, "p": np.nan, "ilk": np.nan, "ikinci": np.nan}
+                "isabet": isabet, "taban": taban, "medyan": medyan, "p": np.nan, "p_kirpik": np.nan,
+                "ilk": np.nan, "ikinci": np.nan}
     yari = len(ornek) // 2
     p_deger = ttest_1samp(ornek, 0, alternative="greater").pvalue
+    p_kirpik = ttest_1samp(kirpik, 0, alternative="greater").pvalue
     return {"kural": ad, "ufuk": h, "olay": olay, "ornek": len(ornek),
-            "fazla": float(ornek.mean()), "isabet": isabet, "p": float(p_deger),
+            "fazla": float(ornek.mean()), "isabet": isabet, "taban": taban, "medyan": medyan,
+            "p": float(p_deger), "p_kirpik": float(p_kirpik), "kirpik": float(kirpik.mean()),
             "ilk": float(ornek.iloc[:yari].mean()), "ikinci": float(ornek.iloc[yari:].mean()),
             "donem": (ornek.index[0], ornek.index[yari], ornek.index[-1])}
 
@@ -128,7 +148,7 @@ def tablo(p: dict) -> pd.DataFrame:
     t = pd.DataFrame([kural_olcumu(p, ad, h) for ad in SINANAN for h in UFUKLAR])
     esik = ALFA / len(t)
     t["sonuc"] = [
-        "İşe yarıyor" if (r.p < esik and r.ilk > 0 and r.ikinci > 0)
+        "İşe yarıyor" if (r.p < esik and r.p_kirpik < esik and r.ilk > 0 and r.ikinci > 0)
         else ("Ters çalışıyor" if (r.fazla < 0 and (1 - r.p) < esik) else "İşe yaramıyor")
         for r in t.itertuples()]
     t.attrs["esik"] = esik
@@ -151,27 +171,32 @@ def piyasa_yonu(p: dict, endeks: pd.Series, h: int = 20) -> pd.DataFrame:
     return pd.DataFrame(satir)
 
 
-def zarar_kes_olcumu(p: dict, ad: str, ufuk: int = 60) -> dict:
-    """Sinyal olaylarında (aynı hissede ≥ 20 gün arayla) %8 zarar kes kuralı ile ve onsuz getiri."""
+def zarar_kes_olcumu(p: dict, ad: str, ufuk: int = 60) -> list[dict]:
+    """Sinyal olaylarında (aynı hissede ≥ 20 gün arayla, sinyal günü kapanışında giriş) zarar kes
+    kurallarıyla ve onsuz `ufuk` günlük getiri."""
     k = p["kapanis"]
     gecerli = p[f"ham{ufuk}"].notna()
-    duz, kesli = [], []
+    duz, kesli = [], {z: [] for z in ZARAR_KESLER}
     for s in k.columns:
         seri = k[s].to_numpy()
+        atr = p["atr_oran"][s].to_numpy()
         son = -10**9
         for i in np.flatnonzero((p[ad][s] & gecerli[s]).to_numpy()):
-            if i - son < SEYREK:
+            if i - son < SEYREK or np.isnan(atr[i]):
                 continue
             son = i
             duz.append(seri[i + ufuk] / seri[i] - 1)
-            kesli.append(u.zarar_kesli_getiri(seri, i, ufuk, ZARAR_KES))
-    duz, kesli = np.array(duz), np.array(kesli)
-    if not len(duz):
-        return {"kural": ad, "olay": 0}
-    return {"kural": ad, "olay": len(duz), "ort": duz.mean(), "ort_kesli": kesli.mean(),
-            "medyan": np.median(duz), "medyan_kesli": np.median(kesli),
-            "kotu5": np.percentile(duz, 5), "kotu5_kesli": np.percentile(kesli, 5),
-            "kesilen": float((kesli != duz).mean())}
+            for z, oran in ZARAR_KESLER.items():
+                kesli[z].append(u.zarar_kesli_getiri(seri, i, ufuk, 2 * atr[i] if oran == "2N" else oran))
+    duz = np.array(duz)
+    satir = []
+    for z, liste in (("yok", duz), *kesli.items()):
+        x = np.array(liste)
+        if len(x):
+            satir.append({"kural": ad, "zarar_kes": z, "olay": len(x), "ort": x.mean(),
+                          "medyan": np.median(x), "kotu5": np.percentile(x, 5),
+                          "kesilen": float((x != duz).mean())})
+    return satir
 
 
 # --- Rapor -----------------------------------------------------------------------
@@ -184,11 +209,12 @@ def _y(x, isaret=True):
 
 def rapor(t: pd.DataFrame, m: pd.DataFrame | None, z: list[dict], hisse: int) -> str:
     L = [f"Hisse sayısı: {hisse}. Bonferroni eşiği: {t.attrs['esik']:.4f}.".replace(".", ",", 1), "",
-         "| Kural | Ufuk (gün) | Olay | Bağımsız örnek | Fazla getiri (%) | Fazla > 0 oranı (%) | p | İlk yarı (%) | İkinci yarı (%) | Sonuç |",
-         "|---|---|---|---|---|---|---|---|---|---|"]
+         "| Kural | Ufuk (gün) | Olay | Bağımsız örnek | Fazla getiri (%) | Uçlar kırpık (%) | Medyan (%) | Fazla > 0 (%) | Her hisse fazla > 0 (%) | p | p (kırpık) | İlk yarı (%) | İkinci yarı (%) | Sonuç |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in t.itertuples():
         L.append(f"| {BASLIKLAR[r.kural]} | {r.ufuk} | {r.olay} | {r.ornek} | {_y(r.fazla)} | "
-                 f"{_y(r.isabet, False)} | {r.p:.4f} | {_y(r.ilk)} | {_y(r.ikinci)} | {r.sonuc} |")
+                 f"{_y(getattr(r, 'kirpik', np.nan))} | {_y(r.medyan)} | {_y(r.isabet, False)} | {_y(r.taban, False)} | "
+                 f"{r.p:.4f} | {r.p_kirpik:.4f} | {_y(r.ilk)} | {_y(r.ikinci)} | {r.sonuc} |")
     d = t.dropna(subset=["p"]).iloc[0].get("donem")
     if isinstance(d, tuple):
         L += ["", f"Dönem: {d[0]} – {d[2]}; ikinci yarı {d[1]} itibarıyla."]
@@ -197,14 +223,12 @@ def rapor(t: pd.DataFrame, m: pd.DataFrame | None, z: list[dict], hisse: int) ->
               "| Kural | BIST 100 | Sinyal | Tüm hisseler | Örnek |", "|---|---|---|---|---|"]
         for r in m.itertuples():
             L.append(f"| {BASLIKLAR[r.kural]} | {r.piyasa} | {_y(r.sinyal)} | {_y(r.tum)} | {r.ornek} |")
-    L += ["", f"### %{ZARAR_KES * 100:.0f} zarar kes (60 gün tutma, HAM getiri %)", "",
-          "| Kural | Olay | Ort. | Ort. (zarar kesli) | Medyan | Medyan (kesli) | En kötü %5 | En kötü %5 (kesli) | Kesilen (%) |",
-          "|---|---|---|---|---|---|---|---|---|"]
+    L += ["", "### Zarar kes kuralları (60 gün tutma, HAM getiri %)", "",
+          "| Kural | Zarar kes | Olay | Ortalama | Medyan | En kötü %5 | Zarar kesle çıkılan (%) |",
+          "|---|---|---|---|---|---|---|"]
     for r in z:
-        if r["olay"]:
-            L.append(f"| {BASLIKLAR[r['kural']]} | {r['olay']} | {_y(r['ort'])} | {_y(r['ort_kesli'])} | "
-                     f"{_y(r['medyan'])} | {_y(r['medyan_kesli'])} | {_y(r['kotu5'])} | "
-                     f"{_y(r['kotu5_kesli'])} | {_y(r['kesilen'], False)} |")
+        L.append(f"| {BASLIKLAR[r['kural']]} | {r['zarar_kes']} | {r['olay']} | {_y(r['ort'])} | "
+                 f"{_y(r['medyan'])} | {_y(r['kotu5'])} | {_y(r['kesilen'], False)} |")
     L += ["", "Bilgilendirme amaçlıdır, yatırım tavsiyesi değildir."]
     return "\n".join(L)
 
@@ -225,7 +249,7 @@ def main(argv=None):
     except Exception as hata:  # endeks alınamazsa rapor yine çıkar
         print(f"Endeks alınamadı: {hata}", file=sys.stderr)
         m = None
-    z = [zarar_kes_olcumu(p, ad) for ad in SINANAN]
+    z = [r for ad in SINANAN for r in zarar_kes_olcumu(p, ad)]
     print("=====RAPOR=====")
     print(rapor(t, m, z, len(veriler)))
     print("=====SON=====")
