@@ -117,6 +117,40 @@ def test_olcum_sinyalden_sonraki_orani_sıradan_gunle_karsilastirir():
     assert o["hisse"] == 12
 
 
+def _oynak_evren(seed=2):
+    """Hacim patlamasından sonra yarı yarıya %15 yükselen ya da %15 düşen hisseler: iki yön de
+    sık ama yön yok. 'hacimli_yukselis' geçerli SAYILMAMALI (oynaklık yön değildir)."""
+    rng = np.random.default_rng(seed)
+    tablolar = {}
+    for i in range(12):
+        kapanis, hacim = [], []
+        fiyat = 100.0
+        g = 0
+        while g < 600:
+            if rng.random() < 0.03 and g > 30:
+                fiyat *= 1.02
+                kapanis.append(fiyat); hacim.append(5000)
+                adim = 1.015 if rng.random() < 0.5 else 0.985
+                for _ in range(10):
+                    fiyat *= adim
+                    kapanis.append(fiyat); hacim.append(1000)
+                g += 11
+            else:
+                fiyat *= 1 + rng.normal(0, 0.003)
+                kapanis.append(fiyat); hacim.append(1000)
+                g += 1
+        tablolar[f"O{i:02d}"] = tablo(kapanis, hacim)
+    return tablolar
+
+
+def test_oynaklik_yon_sayilmaz():
+    o = r.olcum(_oynak_evren())
+    hy = o["sinyaller"]["hacimli_yukselis"]
+    assert hy["yukari_oran"] > o["taban"]["yukari_oran"]   # %10+ yükselen oranı yüksek ...
+    assert hy["asagi_oran"] > o["taban"]["asagi_oran"]     # ... ama düşen oranı da yüksek
+    assert hy["gecerli"] is False
+
+
 def test_az_olayli_sinyal_gecerli_sayilmaz():
     o = r.olcum({"A": tablo([100] * 300)})
     for kod, s in o["sinyaller"].items():

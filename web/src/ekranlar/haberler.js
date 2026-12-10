@@ -42,7 +42,7 @@ const SABLON = `
         <div class="tablo-kap"><table class="backtest">
           <thead><tr><th scope="col">Sinyal</th><th scope="col" class="sayi">Olay</th>
             <th scope="col" class="sayi">%10+ yükselen</th><th scope="col" class="sayi">%10+ düşen</th>
-            <th scope="col" class="sayi">Ort. getiri</th><th scope="col">Sıraya</th></tr></thead>
+            <th scope="col" class="sayi">Piyasaya göre</th><th scope="col">Sıraya</th></tr></thead>
           <tbody></tbody>
         </table></div>
         <p class="not" data-alan="not"></p>
@@ -75,7 +75,8 @@ function adayHtml(a, yon, olcum) {
     <span class="radar-sinyaller">${sinyaller}</span>
     <span class="radar-olcum-metni">Geçmişte bu sinyalden sonra ${gun} iş gününde %10+ ${y.fiil}ler
       <b>${yuzde(a.oran)}</b> (${sayiBicimle(a.n, 0)} olay; sıradan günde ${yuzde(a.taban)}).
-      Aynı sinyalden sonra %10+ ${ters}ler ${yuzde(a.ters_oran)}.</span>
+      Aynı sinyalden sonra %10+ ${ters}ler ${yuzde(a.ters_oran)}${a.ters_taban == null ? "" : ` (sıradan günde ${yuzde(a.ters_taban)})`}.
+      ${a.ort_fazla == null ? "" : `${gun} günde aynı gün bütün hisselere göre ortalama ${yuzdeBicimle(a.ort_fazla)}.`}</span>
   </a>${haberler}</li>`;
 }
 
@@ -83,7 +84,7 @@ function olcumSatiri(ad, s, gecerli) {
   return `<tr data-gecerli="${gecerli}">
     <td>${kac(ad)}</td><td class="sayi">${sayiBicimle(s.n, 0)}</td>
     <td class="sayi">${yuzde(oranYuzde(s.yukari_oran))}</td><td class="sayi">${yuzde(oranYuzde(s.asagi_oran))}</td>
-    <td class="sayi">${yuzdeBicimle(oranYuzde(s.ort_getiri))}</td>
+    <td class="sayi">${gecerli === "taban" ? "–" : yuzdeBicimle(oranYuzde(s.ort_fazla))}</td>
     <td>${gecerli === "taban" ? "–" : gecerli ? "Evet" : "Hayır"}</td></tr>`;
 }
 

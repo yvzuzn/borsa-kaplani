@@ -36,6 +36,7 @@ HACIM_KAT = 2.0      # olağandışı hacim
 SERT_HAREKET = 0.05  # günlük %5
 SERT_HACIM_KAT = 1.5
 EN_AZ_OLAY = 30
+EN_AZ_GUN = 20      # olaylar en az bu kadar farklı günde olmalı
 Z_ESIK = 1.96
 EN_FAZLA_ADAY = 30
 HABER_SAAT = 48
@@ -116,31 +117,47 @@ def _oran(seri: pd.Series):
     return float(seri.mean()) if len(seri) else None
 
 
+def _tarihli(df: pd.DataFrame) -> pd.DataFrame:
+    b = pd.concat([sinyaller(df), sonuclar(df)], axis=1)
+    b["tarih"] = list(df.index)
+    return b[b["yukari"].notna()]
+
+
 def olcum(tablolar: dict[str, pd.DataFrame]) -> dict:
-    """Bütün hisse-günlerinde sinyal sonrası oranlar ve sıradan gün (taban) oranları."""
-    parcalar = []
-    for df in tablolar.values():
-        if len(df) < 2:
-            continue
-        birlesik = pd.concat([sinyaller(df), sonuclar(df)], axis=1)
-        parcalar.append(birlesik[birlesik["yukari"].notna()])
+    """Bütün hisse-günlerinde sinyal sonrası oranlar ve sıradan gün (taban) oranları.
+
+    Geçerlilik yalnız "%10+ oranı yüksek" diye verilmez: oynak hisselerde her iki yön de
+    sık olur (oynaklık yönü göstermez). Sinyal ayrıca yönünde, aynı gün bütün hisselerin
+    ortalamasına göre fazla getiri vermeli (piyasanın genel hareketi çıkarılır) ve bu fazla,
+    olayların aynı günlerde kümelenmesi hesaba katılarak (gün ortalamaları üzerinden t)
+    anlamlı olmalı."""
+    parcalar = [_tarihli(df) for df in tablolar.values() if len(df) >= 2]
+    parcalar = [p for p in parcalar if len(p)]
     hepsi = pd.concat(parcalar, ignore_index=True) if parcalar else pd.DataFrame(
-        columns=["yukari", "asagi", "getiri", *SINYALLER])
+        columns=["yukari", "asagi", "getiri", "tarih", *SINYALLER])
+    if len(hepsi):
+        hepsi["fazla"] = hepsi["getiri"] - hepsi.groupby("tarih")["getiri"].transform("mean")
+    else:
+        hepsi["fazla"] = pd.Series(dtype=float)
     taban = {"n": int(len(hepsi)), "yukari_oran": _oran(hepsi["yukari"]),
              "asagi_oran": _oran(hepsi["asagi"]), "ort_getiri": _oran(hepsi["getiri"])}
     sonuc = {}
     for kod, bilgi in SINYALLER.items():
         alt = hepsi[hepsi[kod].astype(bool)] if len(hepsi) else hepsi
         n = int(len(alt))
-        kayit = {**bilgi, "n": n, "yukari_oran": _oran(alt["yukari"]),
-                 "asagi_oran": _oran(alt["asagi"]), "ort_getiri": _oran(alt["getiri"]),
-                 "z": None, "gecerli": False}
-        p0 = taban[f"{bilgi['yon']}_oran"]
-        p1 = kayit[f"{bilgi['yon']}_oran"]
-        if n and p0 is not None and 0 < p0 < 1:
-            z = (p1 - p0) / math.sqrt(p0 * (1 - p0) / n)
-            kayit["z"] = round(z, 2)
-            kayit["gecerli"] = bool(n >= EN_AZ_OLAY and z >= Z_ESIK)
+        kayit = {**bilgi, "n": n, "gun": int(alt["tarih"].nunique()) if n else 0,
+                 "yukari_oran": _oran(alt["yukari"]), "asagi_oran": _oran(alt["asagi"]),
+                 "ort_getiri": _oran(alt["getiri"]), "ort_fazla": _oran(alt["fazla"]),
+                 "t": None, "gecerli": False}
+        if n >= EN_AZ_OLAY and kayit["gun"] >= EN_AZ_GUN:
+            gunluk = alt.groupby("tarih")["fazla"].mean()
+            sapma = float(gunluk.std(ddof=1))
+            if sapma > 0:
+                t = float(gunluk.mean()) / (sapma / math.sqrt(len(gunluk)))
+                kayit["t"] = round(t, 2)
+                yon = bilgi["yon"]
+                oran_iyi = kayit[f"{yon}_oran"] > taban[f"{yon}_oran"]
+                kayit["gecerli"] = bool(oran_iyi and (t >= Z_ESIK if yon == "yukari" else t <= -Z_ESIK))
         sonuc[kod] = kayit
     donem = None
     if len(tablolar):
@@ -188,7 +205,9 @@ def adaylar(tablolar: dict[str, pd.DataFrame], olc: dict, haberler: dict | None 
                 "oran": _yuzde(oran),
                 "taban": _yuzde(olc["taban"][f"{yon}_oran"]),
                 "ters_oran": _yuzde(m["asagi_oran" if yon == "yukari" else "yukari_oran"]),
+                "ters_taban": _yuzde(olc["taban"]["asagi_oran" if yon == "yukari" else "yukari_oran"]),
                 "ort_getiri": _yuzde(m.get("ort_getiri")),
+                "ort_fazla": _yuzde(m.get("ort_fazla")),
                 "n": m["n"],
                 "haberler": _aday_haberleri(haberler.get(sembol, []), son_gun),
             })
@@ -307,12 +326,14 @@ def main(argv=None, db_yolu=VERITABANI_YOLU, simdi=None) -> int:
     veri = radar_verisi(tablolar, haberleri_oku(args.klasor), simdi)
     _json_yaz(Path(args.klasor) / "radar.json", veri)
     o = veri["olcum"]
+    print(f"  taban ort getiri %{_yuzde(o['taban']['ort_getiri'])}")
     print(f"✓ radar: {o['hisse']} hisse, taban yukarı %{_yuzde(o['taban']['yukari_oran'])}, "
           f"aşağı %{_yuzde(o['taban']['asagi_oran'])}; {len(veri['yukari'])} patlama, "
           f"{len(veri['asagi'])} düşüş adayı, {len(veri['haberler'])} haber")
     for kod, s in o["sinyaller"].items():
         print(f"  {kod}: n={s['n']} yukarı %{_yuzde(s['yukari_oran'])} aşağı %{_yuzde(s['asagi_oran'])} "
-              f"ort %{_yuzde(s['ort_getiri'])} z={s['z']} {'GEÇERLİ' if s['gecerli'] else '-'}")
+              f"ort %{_yuzde(s['ort_getiri'])} fazla %{_yuzde(s['ort_fazla'])} gün={s['gun']} t={s['t']} "
+              f"{'GEÇERLİ' if s['gecerli'] else '-'}")
     return 0
 
 

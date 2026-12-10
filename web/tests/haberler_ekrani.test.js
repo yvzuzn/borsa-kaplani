@@ -7,7 +7,7 @@ const VERI = {
   zaman: "2026-12-10T19:05:00+03:00",
   yukari: [
     { sembol: "THYAO", fiyat: 330, degisim_yuzde: 4.2, hacim_kat: 3.1, sinyaller: ["hacimli_yukselis", "zirve_kirilimi"],
-      olcum_sinyali: "zirve_kirilimi", oran: 31.5, taban: 18.2, ters_oran: 12.0, ort_getiri: 2.1, n: 812,
+      olcum_sinyali: "zirve_kirilimi", oran: 31.5, taban: 18.2, ters_oran: 12.0, ters_taban: 10.5, ort_getiri: 2.1, ort_fazla: 1.4, n: 812,
       haberler: [{ baslik: "THY yeni uçak siparişi", zaman: "2026-12-10T09:00+03:00", kaynak: "AA",
         baglanti: "https://news.google.com/a", ton: "olumlu", neden: ["sipariş"] }] },
   ],
@@ -63,6 +63,8 @@ describe("Haberler ekranı", () => {
     expect(metin).toContain("3,1 kat");
     expect(metin).toContain("THY yeni uçak siparişi");
     expect(metin).toContain("%12,0"); // aynı sinyalden sonra %10+ düşenler de yazılır
+    expect(metin).toContain("%10,5"); // ... ve sıradan gündeki düşen oranı
+    expect(metin).toContain("+%1,4"); // piyasaya göre fazla getiri
     expect(kok.textContent).not.toMatch(/güvenilmez|güvenme/i);
   });
 
