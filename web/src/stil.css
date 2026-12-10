@@ -788,3 +788,28 @@ body::after {
 .lejant.referans { border-top: 1.5px dashed var(--soluk); }
 .lejant.yari { border-top: 1px solid var(--cizgi); }
 .performans .geri { display: inline-block; margin-top: 8px; }
+/* --- Portföy risk araçları ----------------------------------------------- */
+.zarar-kes { display: block; color: var(--soluk); font-size: 11px; font-weight: 500; }
+tr[data-zarar-kes="tetiklendi"] .zarar-kes { color: var(--dusus); font-weight: 700; }
+tr[data-zarar-kes="tetiklendi"] td.sembol { box-shadow: inset 3px 0 0 var(--dusus); }
+.bolunmez { white-space: nowrap; }
+.risk-uyari {
+  margin-top: 16px; padding: 12px 14px; border-radius: 14px;
+  background: var(--dikkat-zemin); color: var(--dikkat-yazi);
+}
+.risk-uyari h2 { margin-top: 0; color: inherit; }
+.risk-uyarilari { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.45; }
+.risk-uyarilari li + li { margin-top: 8px; }
+.risk-uyarilari li[data-tur="zarar-kes"] b { color: var(--dusus); }
+.risk-uyari .not { margin: 8px 0 0; color: inherit; opacity: 0.85; font-size: 12px; line-height: 1.4; }
+.pozisyon-sonuc { font-weight: 500; line-height: 1.45; }
+.pozisyon-sonuc b { font-size: 17px; }
+.risk-ayarlari { margin-top: 12px; font-size: 14px; }
+.risk-ayarlari summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.risk-ayarlari .islem-formu { margin-top: 8px; }
+.zarar-kes-alarm { margin-top: 10px; }
+.zarar-kes-alarm button {
+  padding: 9px 14px; border: 1px solid var(--cizgi); border-radius: 10px;
+  background: none; color: var(--murekkep); font-weight: 600; cursor: pointer;
+}
+.zarar-kes-alarm .not:empty { display: none; }

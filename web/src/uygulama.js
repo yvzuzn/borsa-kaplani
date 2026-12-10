@@ -112,7 +112,9 @@ export function uygulamaKur(kok, {
 
   const ayarlar = {
     piyasa: () => ({ piyasaGetir: v.piyasaGetir, ozetGetir: v.ozetGetir, karneGetir: v.karneGetir, hisseAc }),
-    portfoy: () => ({ depo: portfoyDeposuOlustur(), ozetGetir: v.ozetGetir, listeGetir: v.listeGetir, hisseAc }),
+    portfoy: () => ({
+      depo: portfoyDeposuOlustur(), ozetGetir: v.ozetGetir, listeGetir: v.listeGetir, hisseAc, ayarDepo: depo, alarmlar,
+    }),
     izleme: () => ({ ozetGetir: v.ozetGetir, depo, hisseAc }),
     alarmlar: () => ({ alarmlar, ozetGetir: v.ozetGetir, kontrolEt: bildirim.kontrolEt, bildirimler }),
     hisse: (rota) => ({
