@@ -238,7 +238,12 @@
   - Yapılan: Formasyon + hacim teyidi / destek-direnç / trend / RSI / MACD kombinasyonları, iki aşamalı test (keşif Bonferroni + ayrı doğrulama dönemi). Mum özellikleri LightGBM'e eklendi ve eski modelle kıyaslandı.
   - Sonuç: 32 kombinasyonun hiçbiri iki aşamayı geçmedi. Mum özellikleri LightGBM'i hiçbir hissede anlamlı iyileştirmedi. Ücretsiz geçmiş F/K yok (yfinance ~6 çeyrek) → F/K yalnız güncel bilgi olarak gösterilebilir, testlenemez.
 
-> **Not (2026-12-09):** 5.1–5.4 `src/puanlama.py` içinde yazıldı. Plandan farkı: `kisa_vade_puanla(df)` ve `uzun_vade_puanla(df, temel)` gösterge tablosu yerine ham OHLCV tablosu alır, göstergeleri kendisi hesaplar. Ağırlıklar `src/ayarlar.py` → `AGIRLIKLAR`. ATR için `gostergeler.atr(df, 14)` eklendi (2.3'ün ATR kısmı). Mum formasyonları puana katılmaz (5.0d sonucu).
+- [x] **5.0h Tüm mum formasyonları, mum puanı ve Analiz özeti** (Yavuz'un isteğiyle, 2026-12-10)
+  - Dosyalar: `src/tahmin/mum_katalog.py` (86 formasyon: Yavuz'un listesi + TA-Lib kapsamı, açıklamalarıyla), `src/tahmin/mum_istatistik.py`, `src/tahmin/mum_istatistik.json`, `betikler/mum_tum_testi.py`, `src/tahmin/etken_puanlari.py`, `src/tahmin_aktar.py`, `web/src/mum.js`, `web/src/ekranlar/tahmin.js`, ilgili testler
+  - Yapılan: Her formasyon BIST 500'ün 5 yıllık verisinde iki aşamalı test edildi (keşif %60 + doğrulama %40, Bonferroni, aynı gün tek gözlem). Mum puanı = 10 × doğrulama döneminde ölçülen yükselme oranı; yalnız iki aşamayı geçen formasyonlar puanı etkiler. Tahmin ekranında "Analiz özeti": her etken 10 üzerinden (geçmişte aynı durumdan sonra gerçekleşen yükselme oranı) + ortalama, "Neden bu şekilde?" altında ayrı "Mum grafiği yorumu" başlığı. "Tüm mum formasyonları" listesi (`mum_formasyonlari.json`).
+  - Sonuç: `docs/sonuclar/2026-12-10-tum-mum-formasyonlari.md`.
+
+> **Not (2026-12-09):** 5.1–5.4 `src/puanlama.py` içinde yazıldı. Plandan farkı: `kisa_vade_puanla(df)` ve `uzun_vade_puanla(df, temel)` gösterge tablosu yerine ham OHLCV tablosu alır, göstergeleri kendisi hesaplar. Ağırlıklar `src/ayarlar.py` → `AGIRLIKLAR`. ATR için `gostergeler.atr(df, 14)` eklendi (2.3'ün ATR kısmı). Mum formasyonları kural puanına katılmaz (5.0d sonucu); 2026-12-10 itibarıyla ayrı "mum puanı" olarak Analiz özetinde (5.0h).
 
 - [x] **5.1 Puan veri yapıları ve görünüm eşikleri**
   - Dosyalar: `src/puanlama.py`, `src/ayarlar.py` (`AGIRLIKLAR`), `tests/test_puanlama.py`
@@ -399,6 +404,7 @@ Yavuz'un seçimiyle yalnız önemli bulgular düzeltildi (tam liste proje hafız
 
 ### Büyük yatırımcıların kuralları (2026-12-10, Yavuz: "en büyük borsacıların kitaplarını oku, önerilerde etkili olsun")
 - [x] **U1 Ustaların kuralları ve BIST backtest'i** – `src/tahmin/ustalar.py`: Minervini trend şablonu, O'Neil hacimli 52 haftalık zirve kırılımı ve göreli güç, Darvas kutusu, Turtle 20/55 gün kırılımı, Weinstein 2. evre, zarar kes. `betikler/ustalar_testi.py` BIST 500'ün 462 hissesinde 2014–2026 (ertesi gün açılışta giriş, piyasa ortalamasına göre fazla getiri, Bonferroni + uçlar kırpık + iki dönem). İşe yarayanlar kısa vade puanına girdi: O'Neil kırılımı (+20; 20 günde %5,9 fazla) ve Minervini şablonu (+5; 5 günde %0,22 fazla); O'Neil gerekçesinde %15 zarar kes fiyatı. Darvas, Turtle, Weinstein, göreli güç tek başına, piyasa yönü filtresi işe yaramadı; Graham/Buffett/Lynch geçmiş bilanço verisi ücretsiz olmadığı için test edilemedi. Rapor: `docs/sonuclar/2026-12-10-buyuk-yatirimcilar.md`.
+- [x] **U2 İşe yaramayanlar ve temel analiz bilgi olarak** (Yavuz: "diğerlerini de es geçme") – Darvas, Turtle 20/55, Weinstein, göreli güç: kısa vade gerekçelerinde var/yok + ölçülen sonuç; Graham/Buffett/Lynch: uzun vade gerekçelerinde Yahoo'dan bugünkü F/K, PD/DD, özsermaye kârlılığı (`src/yahoo_ozet.py: temel_ozetleri`, 100'erli tek istek). Hepsi puana katılmaz; F/K ve PD/DD puan katkısı kaldırıldı. Bilançosu USD/EUR olan şirkette oranlar yanlış olduğu için gösterilmez.
 
 ### E-posta koduyla giriş (2026-12-09, Yavuz isteği)
 - [x] **G1 Uygulama tarafı** – Veri ve canlı fiyat istekleri `X-Requested-With` başlığıyla; oturum bitince (401) sayfa bir kez yenilenir, giriş ekranı gelir (`web/src/giris.js`, `veri.js`, `canli.js`). Manifest giriş çereziyle istenir.

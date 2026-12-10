@@ -119,3 +119,14 @@ def test_kisa_ozet_izleme_icin():
     assert set(k) == {"tarih", "yuzde", "guvenilir", "yon_dogrulugu", "yuzde_5", "guvenilir_5"}
     assert k["guvenilir"] is False
     assert bk.kisa_ozet(None) is None
+
+
+def test_ayni_yonu_soyledigi_gunlerde_yukselis_orani(ar):
+    d = ar
+    assert 0 < d["ayni_yon_ornek"] <= d["ornek"]
+    assert 0 <= d["ayni_yon_yukselis"] <= 100
+    # öngörülebilir seride model yükseliş dediğinde çoğunlukla yükselir, düşüş dediğinde düşer
+    if d["yuzde"] > 0:
+        assert d["ayni_yon_yukselis"] > 50
+    else:
+        assert d["ayni_yon_yukselis"] < 50

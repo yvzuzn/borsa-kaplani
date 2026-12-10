@@ -9,6 +9,8 @@ geçmiş veriyle doğrulanır ya da "doğrulanmadı / güvenilmez" diye işaretl
   pencereler örtüşmesin diye başlangıçlar h gün arayla seçilir (bağımsız örnek).
 - `gorunum_dogrula`: "Olumlu görünüm" dendiği günlerde fiyat `ufuk` gün sonra
   gerçekten daha sık yükseldi mi? Taban: tüm başlangıç günlerindeki yükseliş oranı.
+  Her grup (Nötr dahil) için `yukselis`: o gruptaki günlerde fiyatın yükselme oranı
+  (Analiz özetindeki 10 üzerinden puanın dayanağı).
 """
 from collections.abc import Callable
 
@@ -93,6 +95,10 @@ def gorunum_dogrula(df: pd.DataFrame, puanla: Callable[[pd.DataFrame], str], ufu
         isabet = dogru / ornek if ornek else float("nan")
         guvenilir = bool(ornek >= min_ornek and isabet > taban and p < esik)
         sonuc[gorunum] = {"ornek": ornek, "isabet": isabet * 100, "taban": taban * 100,
+                          "yukselis": float(np.mean(secili > 0) * 100) if ornek else None,
                           "ortalama_getiri": float(secili.mean() * 100) if ornek else float("nan"),
                           "p_degeri": p, "esik": esik, "guvenilir": guvenilir}
+    notr = np.array([r for g, r in kayit if g == "Nötr"])
+    sonuc["Nötr"] = {"ornek": len(notr),
+                     "yukselis": float(np.mean(notr > 0) * 100) if len(notr) else None}
     return sonuc

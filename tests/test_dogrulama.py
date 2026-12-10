@@ -119,3 +119,15 @@ def test_gorunum_dogrulama_esik_disaridan():
     s = dg.gorunum_dogrula(df, puanla, ufuk=10, baslangic=40, esik=1e-30)
     assert s["Olumlu görünüm"]["guvenilir"] is False
     assert s["Olumlu görünüm"]["esik"] == 1e-30
+
+
+def test_gorunum_dogrulama_her_grup_icin_yukselis_orani_notr_dahil():
+    g = ([0.01] * 10 + [-0.01] * 10) * 60
+    df = seri(g)
+    def puanla(d):
+        n = len(d) - 1
+        return "Olumlu görünüm" if n % 20 == 0 else "Olumsuz görünüm" if n % 20 == 10 else "Nötr"
+    s = dg.gorunum_dogrula(df, puanla, ufuk=10, baslangic=40)
+    assert s["Olumlu görünüm"]["yukselis"] == pytest.approx(100.0)
+    assert s["Olumsuz görünüm"]["yukselis"] == pytest.approx(0.0)
+    assert "Nötr" in s and s["Nötr"]["ornek"] == 0 and s["Nötr"]["yukselis"] is None

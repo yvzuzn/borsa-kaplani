@@ -92,7 +92,7 @@ export function uygulamaKur(kok, {
     }),
     tahmin: (rota) => ({
       listeGetir: v.listeGetir, tahminGetir: v.tahminGetir, gelismeGetir: v.gelismeGetir,
-      ozetGetir: v.ozetGetir, adresGit: (a) => { konum.hash = a; }, depo, sembol: rota.sembol,
+      mumKataloguGetir: v.mumKataloguGetir, ozetGetir: v.ozetGetir, adresGit: (a) => { konum.hash = a; }, depo, sembol: rota.sembol,
     }),
     haberler: () => ({ radarGetir: v.radarGetir }),
     asistan: () => {

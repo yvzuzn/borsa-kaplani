@@ -18,9 +18,20 @@ def ohlcv(n=600, tohum=11):
     }, index=pd.Index(pd.bdate_range("2024-07-01", periods=n).date, name="tarih"))
 
 
+def sahte_mum_istatistigi():
+    """Gerçek backtest dosyasına bağlı kalmamak için: her formasyon 'İşe yaramıyor'."""
+    from src.tahmin.mum_katalog import KODLAR
+    return {"ufuk": 5, "baz_yukselis": 51.0, "tum_gun": 1000, "hisse_sayisi": 500,
+            "dogrulama_baz_yukselis": 52.0, "dogrulama_gun": 400,
+            "donem": ["2021-12-01", "2026-12-01"], "bolme": "2024-12-01",
+            "formasyonlar": {k: {"olay": 30, "yukselis": 51.0, "sonuc": "İşe yaramıyor",
+                                 "dogrulama_olay": 12, "dogrulama_yukselis": 50.0}
+                             for k in KODLAR}}
+
+
 @pytest.fixture(scope="module")
 def veri():
-    return ta.tahmin_verisi(ohlcv(), "thyao.is")
+    return ta.tahmin_verisi(ohlcv(), "thyao.is", mum_ist=sahte_mum_istatistigi())
 
 
 # --- Referans bant ----------------------------------------------------------------
@@ -98,10 +109,30 @@ def test_sinyal_ve_gerekceler(veri):
     assert {g["vade"] for g in s["gerekceler"]} == {"kisa", "uzun"}
 
 
-def test_mum_bilgisi_puana_katilmadigini_soyler(veri):
+def test_mum_alani_formasyon_detayi_yorum_ve_puan(veri):
     m = veri["mum"]
-    assert "formasyonlar" in m and isinstance(m["formasyonlar"], list)
-    assert "puana katılmaz" in m["not"]
+    assert isinstance(m["formasyonlar"], list) and isinstance(m["detay"], list)
+    assert len(m["detay"]) == len(m["formasyonlar"])
+    for d in m["detay"]:
+        assert {"kod", "ad", "yapi", "yorum", "sinyal", "sonuc"} <= set(d)
+    assert m["yorum"]
+    assert m["puan"]["puan"] == pytest.approx(5.2)  # hiçbiri işe yaramıyor → tüm günlerin oranı
+    assert "500 BIST hissesi" in m["not"]
+
+
+def test_analiz_ozeti_etken_puanlari_ve_mum_grafigi_yorumu(veri):
+    a = veri["analiz"]
+    assert any(e["ad"].startswith("Mum grafiği") for e in a["etkenler"])
+    assert all(0 <= e["puan"] <= 10 for e in a["etkenler"])
+    assert a["ortalama"] == pytest.approx(sum(e["puan"] for e in a["etkenler"]) / len(a["etkenler"]), abs=1e-3)
+    assert "Mum grafiği yorumu" in [n["baslik"] for n in a["nedenler"]]
+
+
+def test_mum_istatistigi_yoksa_puan_yok_formasyon_yine_gorunur():
+    v = ta.tahmin_verisi(ohlcv(), "ZZZZ", mum_ist={})
+    assert v["mum"]["puan"] is None
+    assert "henüz" in v["mum"]["not"]
+    assert not any(e["ad"].startswith("Mum") for e in v["analiz"]["etkenler"])
 
 
 def test_gecmis_son_60_kapanis(veri):
@@ -129,6 +160,16 @@ def test_main_dosya_yazar_ve_hatali_hisseyi_atlar(tmp_path):
     assert yol.exists()
     assert json.loads(yol.read_text(encoding="utf-8"))["sembol"] == "THYAO"
     assert not (tmp_path / "tahmin" / "BOZUK.json").exists()
+
+
+def test_main_tum_mum_formasyonlari_listesini_yazar(tmp_path, monkeypatch):
+    from src.tahmin import mum_istatistik as mi
+    monkeypatch.setattr(mi, "istatistik_oku", lambda *a, **k: sahte_mum_istatistigi())
+    ta.main(["--klasor", str(tmp_path), "--dosya", str(tmp_path / "yok.txt"), "THYAO"],
+            getirici=lambda s: ohlcv(400))
+    j = json.loads((tmp_path / "mum_formasyonlari.json").read_text(encoding="utf-8"))
+    assert len(j["formasyonlar"]) >= 80
+    assert j["hisse_sayisi"] == 500
 
 
 # --- Ertesi gün -------------------------------------------------------------------
@@ -204,17 +245,8 @@ def test_backtest_satirlarinda_aralik_kapsama_hukmu(veri):
         assert isinstance(s["aralik_guvenilir"], bool)
 
 
-def test_mum_notu_test_listesini_ve_hayatta_kalan_yanliligini_soyler(veri):
-    from src.ayarlar import MUM_TEST_HISSELERI
-    n = veri["mum"]["not"]
-    assert f"{len(MUM_TEST_HISSELERI)} " in n
-    assert "hayatta kalan" in n
-    assert "bu hisse o testte vardı" in n  # THYAO listede
-
-
-def test_listede_olmayan_hissede_mum_notu_bunu_soyler():
-    v = ta.tahmin_verisi(ohlcv(), "ZZZZ")
-    assert "bu hisse o testte yoktu" in v["mum"]["not"]
+def test_mum_notu_hayatta_kalan_yanliligini_soyler(veri):
+    assert "hayatta kalan" in veri["mum"]["not"]
 
 
 # --- Denetim #19 -------------------------------------------------------------------------
@@ -396,3 +428,20 @@ def test_main_yeni_hisse_bir_yildan_kisa_veride_atlanir_hata_sayilmaz(tmp_path, 
     assert (tmp_path / "tahmin" / "THYAO.json").exists()
     cikti = capsys.readouterr().out
     assert "VEYAS atlandı" in cikti and "78" in cikti
+
+
+def test_main_temel_veriyi_bir_kez_ceker_ve_gerekceye_yazar(tmp_path):
+    istenen = []
+
+    def temelci(semboller):
+        istenen.append(list(semboller))
+        return {"THYAO.IS": {"fk": 8.0, "pddd": 1.5, "ozk": 0.2}}
+    df = ohlcv(600)
+    ta.main(["THYAO", "ASELS", "--klasor", str(tmp_path), "--isci", "1"],
+            getirici=lambda s: df, temelci=temelci)
+    assert istenen == [["THYAO.IS", "ASELS.IS"]]
+    metin = lambda ad: " ".join(  # noqa: E731
+        g["metin"] for g in json.loads((tmp_path / "tahmin" / f"{ad}.json").read_text(
+            encoding="utf-8"))["sinyal"]["gerekceler"])
+    assert "F/K 8,0" in metin("THYAO")
+    assert "Graham (F/K, PD/DD): temel veri yok" in metin("ASELS")

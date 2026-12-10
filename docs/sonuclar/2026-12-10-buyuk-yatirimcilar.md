@@ -25,6 +25,10 @@ Kurallar: `src/tahmin/ustalar.py`. Hesap: `betikler/ustalar_testi.py` (GitHub Ac
 
 **Önemli:** İşe yarayan kurallarda bile sinyallerin çoğu (%57) ortalama hisseden kötü gitti; ortalamayı birkaç büyük yükseliş taşıyor (her sinyalde "medyan" fazla getiri negatif). Bu, O'Neil ve Minervini'nin kitaplarında söylediğiyle aynı: kazananı bulmak için birçok küçük kayıp kabul edilir, bu yüzden zarar kes şarttır.
 
+## Uygulamada işe yaramayanlar da görünür (Yavuz: "diğerlerini de es geçme")
+
+Hisse detayındaki kısa vade gerekçelerinde Darvas, Turtle 20/55, Weinstein ve göreli güç için "bugün var/yok" ve yukarıdaki ölçülmüş sonuç yazılır; puana katılmaz. Uzun vade gerekçelerinde Graham (F/K, PD/DD, F/K × PD/DD ≤ 22,5), Buffett (özsermaye kârlılığı) ve Lynch (PEG; kâr büyümesi verisi yok) bugünkü değerleriyle yazılır; test edilemedikleri için puana katılmaz (önceki F/K ve PD/DD puan katkısı kaldırıldı; zaten veri hiç çekilmediği için hiç çalışmamıştı). Veri: Yahoo fiyat özeti (v7/finance/quote). Bilançosunu başka para biriminde raporlayan şirketlerde (ör. THYAO, USD) Yahoo'nun oranları yanlış (2026-12-10: THYAO PD/DD 18,6), gösterilmez. Piyasa yönü filtresi tüm hisseler için aynı olduğundan yalnız bu raporda.
+
 ## Yöntem
 
 - 462 BIST 500 hissesi (Yahoo'da en az ~1,25 yıl verisi olanlar), 2014-11 – 2026-12.
