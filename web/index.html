@@ -12,9 +12,72 @@
     <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials" />
     <link rel="icon" type="image/png" href="./ikon-192.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./acilis-1179x2556.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./acilis-1290x2796.png" />
     <title>Borsa Kaplanı</title>
+    <style>
+      /* Açılış efekti (src/acilis.js kaldırır). Satır içi: stil.css beklenmeden ilk karede görünür.
+         Zemin giriş ekranı ve iPhone açılış görüntüsüyle aynı: geçişte flaş olmaz. */
+      .acilis { position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center;
+        gap: 18px; overflow: hidden; color: #F4F7FB; -webkit-user-select: none; user-select: none;
+        background: radial-gradient(120% 80% at 20% 0%, #3B2A78 0%, transparent 60%),
+          radial-gradient(120% 80% at 100% 100%, #123E6B 0%, transparent 55%), #0D1620;
+        transition: opacity .28s ease, transform .28s ease;
+        animation: acilis-cik .3s ease 1.8s forwards; }
+      .acilis.bitiyor { opacity: 0; transform: scale(1.06); pointer-events: none; }
+      .acilis-hale { position: absolute; left: 50%; top: 50%; width: 340px; height: 340px; margin: -230px 0 0 -170px;
+        border-radius: 50%; background: radial-gradient(circle, rgba(240,164,54,.38) 0%, rgba(123,92,255,.18) 40%, transparent 70%);
+        opacity: 0; animation: acilis-hale 1.2s ease-out .1s forwards; }
+      .acilis-kafa { position: relative; width: 128px; height: 138px; opacity: 0;
+        filter: drop-shadow(0 10px 28px rgba(240,164,54,.35));
+        animation: acilis-kafa .7s cubic-bezier(.2,.9,.25,1.2) forwards; }
+      .acilis-cizgi { stroke-dasharray: 190; stroke-dashoffset: 190; animation: acilis-ciz .5s ease-out .38s forwards; }
+      .acilis-parilti { transform: translateX(-140%) skewX(-20deg); transform-box: fill-box;
+        animation: acilis-parla .6s ease-in-out .75s forwards; }
+      .acilis-yazi { position: relative; font: 700 27px/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+        letter-spacing: .32em; opacity: 0; animation: acilis-yazi .65s cubic-bezier(.2,.8,.2,1) .42s forwards; }
+      .acilis-yazi span { background: linear-gradient(90deg, #F4F7FB, #F6C878 50%, #F4F7FB);
+        -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .acilis-alt { position: relative; font: 600 11px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        letter-spacing: .3em; color: #A9B6C4; opacity: 0; animation: acilis-belir .5s ease .75s forwards; }
+      @keyframes acilis-kafa { 0% { opacity: 0; transform: scale(.55) translateY(14px); }
+        60% { opacity: 1; transform: scale(1.06) translateY(0); } 100% { opacity: 1; transform: scale(1); } }
+      @keyframes acilis-hale { 0% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; } 100% { opacity: .75; transform: scale(1); } }
+      @keyframes acilis-ciz { to { stroke-dashoffset: 0; } }
+      @keyframes acilis-parla { to { transform: translateX(340%) skewX(-20deg); } }
+      @keyframes acilis-yazi { to { opacity: 1; letter-spacing: .04em; } }
+      @keyframes acilis-belir { to { opacity: 1; } }
+      @keyframes acilis-cik { to { opacity: 0; visibility: hidden; } }
+      @media (prefers-reduced-motion: reduce) {
+        .acilis-hale, .acilis-kafa, .acilis-cizgi, .acilis-yazi, .acilis-alt { animation: none; opacity: 1; stroke-dashoffset: 0; letter-spacing: .04em; }
+        .acilis-hale { opacity: .75; }
+        .acilis-parilti { display: none; }
+        .acilis, .acilis.bitiyor { transform: none; animation-delay: .8s; }
+      }
+    </style>
   </head>
   <body>
+    <div id="acilis" class="acilis" aria-hidden="true">
+      <div class="acilis-hale"></div>
+      <svg class="acilis-kafa" viewBox="92 84 328 352" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="acilis-kirp"><path d="M256 122 L356 145 L412 248 L384 362 L256 428 L128 362 L100 248 L156 145 Z" /></clipPath>
+          <linearGradient id="acilis-isik" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".5" stop-color="#fff" stop-opacity=".55" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+        </defs>
+        <path d="M150 92 L118 200 L205 150Z M362 92 L394 200 L307 150Z" fill="#F0A436" />
+        <path d="M152 118 L138 178 L186 152Z M360 118 L374 178 L326 152Z" fill="#0D1620" />
+        <path d="M256 122 L356 145 L412 248 L384 362 L256 428 L128 362 L100 248 L156 145 Z" fill="#F0A436" />
+        <polyline class="acilis-cizgi" points="196,222 226,196 256,222 286,186 322,206" fill="none" stroke="#0D1620" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" />
+        <path d="M100 248 L176 262 L106 286Z M412 248 L336 262 L406 286Z M118 322 L184 312 L132 346Z M394 322 L328 312 L380 346Z" fill="#0D1620" />
+        <path d="M182 282 Q208 262 236 286 Q208 300 182 282Z M330 282 Q304 262 276 286 Q304 300 330 282Z" fill="#0D1620" />
+        <path d="M256 300 L314 330 L304 384 L256 410 L208 384 L198 330 Z" fill="#F4F7FB" />
+        <path d="M232 318 L280 318 L256 346Z" fill="#0D1620" />
+        <path d="M256 346 L256 368 M256 368 Q240 382 226 374 M256 368 Q272 382 286 374" fill="none" stroke="#0D1620" stroke-width="7" stroke-linecap="round" />
+        <g clip-path="url(#acilis-kirp)"><rect class="acilis-parilti" x="100" y="100" width="110" height="340" fill="url(#acilis-isik)" /></g>
+      </svg>
+      <div class="acilis-yazi"><span>Borsa Kaplanı</span></div>
+      <div class="acilis-alt">BIST · PORTFÖY · TAHMİN</div>
+    </div>
     <div id="uygulama"></div>
     <script type="module" src="/src/main.js"></script>
   </body>

@@ -3,10 +3,14 @@ import { grafikOlustur } from "./grafik.js";
 import { oturumBittiDinleyicisi } from "./giris.js";
 import { uygulamaKur } from "./uygulama.js";
 import { acilisRotasi } from "./yonlendirme.js";
+import { acilisKur } from "./acilis.js";
 
 // Her açılış Piyasa ekranıyla başlar (geri tuşu geçmişine ekleme yapmadan).
 const acilis = acilisRotasi(location.hash);
 if (acilis !== location.hash) history.replaceState(null, "", acilis);
+
+// Açılış efekti üstte oynarken uygulama altta kurulur (veri beklenmez).
+acilisKur(document);
 
 const uygulama = uygulamaKur(document.getElementById("uygulama"), { grafikOlustur });
 uygulama.goster();
