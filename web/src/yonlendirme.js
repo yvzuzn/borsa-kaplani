@@ -10,6 +10,7 @@ export function rotaCoz(hash) {
   if (parcalar[0] === "portfoy") return { ekran: "portfoy" };
   if (parcalar[0] === "asistan") return { ekran: "asistan" };
   if (parcalar[0] === "haberler") return { ekran: "haberler" };
+  if (parcalar[0] === "performans") return { ekran: "performans" };
   return { ekran: "piyasa" }; // açılış ekranı (Yavuz, 2026-12-09)
 }
 

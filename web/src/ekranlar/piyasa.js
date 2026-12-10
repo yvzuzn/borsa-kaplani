@@ -6,6 +6,7 @@ import { beklenenHucresi } from "../tahmin.js";
 import { hisseAdresi } from "../yonlendirme.js";
 import { UYARI_METNI } from "../ayarlar.js";
 import { CANLI_KAYNAK, sonIslemBicimle } from "../canli.js";
+import { karneDurumu } from "../karne.js";
 
 const ILK_N = 5;
 const VERI_YOK = "Piyasa verisi henüz yok. Toplayıcı bir sonraki çalışmasında getirecek.";
@@ -20,6 +21,7 @@ const SABLON = `
     <p class="mesaj" data-alan="mesaj" role="status" hidden></p>
     <div class="gostergeler" data-alan="gostergeler"></div>
     <p class="dipnot" data-alan="gosterge-notu" hidden></p>
+    <a class="kart karne-kart" href="#/performans" data-alan="karne" hidden></a>
     <div class="hareketliler">
       <section class="kart"><h2>Günün yükselenleri</h2><ol data-alan="yukselenler"></ol></section>
       <section class="kart"><h2>Günün düşenleri</h2><ol data-alan="dusenler"></ol></section>
@@ -45,6 +47,19 @@ const SABLON = `
   </main>
 `;
 
+const oran = (x) => (x === null || x === undefined ? "–" : `%${Math.round(x)}`);
+
+/** Ana ekrandaki kısa karne: yarın tahminlerinin yön isabeti (son gün, son hafta, tümü). */
+function karneKartiHtml(karne) {
+  const d = karneDurumu(karne, 1);
+  const baslik = '<span class="karne-kart-baslik">Performans karnesi <span aria-hidden="true">›</span></span>';
+  if (d.durum !== "var") return `${baslik}<span class="not">${htmlKac(d.metin)}</span>`;
+  const hucre = (ad, x) => `<span class="karne-hucre"><small>${ad}</small><strong>${oran(x?.yon_isabet)}</strong></span>`;
+  return `${baslik}
+    <span class="karne-hucreler">${hucre("Son gün", d.son_gun)}${hucre("Son hafta", d.son_hafta)}${hucre("Tümü", d.toplam)}</span>
+    <span class="not">Yarın tahminlerinin yön isabeti · yazı-tura %50 · hep "yükselecek" deseydik ${oran(d.toplam.hep_yukari)}</span>`;
+}
+
 function gostergeHtml(g) {
   const not = g.aciklama ? "<sup>*</sup>" : "";
   return `<div class="gosterge" data-gosterge="${htmlKac(g.kod)}">
@@ -69,13 +84,14 @@ function satirHtml(h, enYeni) {
     <td class="sayi beklenen">${beklenenHucresi(h.beklenen)}</td></tr>`;
 }
 
-export async function piyasaEkraniKur(kok, { piyasaGetir, ozetGetir = null, hisseAc }) {
+export async function piyasaEkraniKur(kok, { piyasaGetir, ozetGetir = null, karneGetir = null, hisseAc }) {
   kok.innerHTML = SABLON;
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
   const kutu = kok.querySelector("#piyasa-ara");
   const sirala = kok.querySelector("#piyasa-sirala");
   let veri = null;
   let ozet = {};
+  let karneZamani = -Infinity;
 
   function mesajGoster(metin) {
     $("mesaj").textContent = metin ?? "";
@@ -116,6 +132,14 @@ export async function piyasaEkraniKur(kok, { piyasaGetir, ozetGetir = null, hiss
 
   kutu.addEventListener("input", listeyiCiz);
   sirala.addEventListener("change", listeyiCiz);
+  async function karneCiz() {
+    if (!karneGetir) return;
+    let karne = null;
+    try { karne = await karneGetir(); } catch { return; } // kart yalnız gizli kalır
+    $("karne").innerHTML = karneKartiHtml(karne);
+    $("karne").hidden = false;
+  }
+
   kok.addEventListener("click", (e) => {
     const yer = e.target.closest("tr[data-sembol], li[data-sembol]");
     if (!yer) return;
@@ -133,6 +157,8 @@ export async function piyasaEkraniKur(kok, { piyasaGetir, ozetGetir = null, hiss
       mesajGoster(hata?.message ?? String(hata));
     }
     ciz();
+    // Karne günde bir (kapanışta) değişir: dakikalık anlık yenilemelerde saatte bir istenir.
+    if (Date.now() - karneZamani > 3_600_000) { karneZamani = Date.now(); await karneCiz(); }
   }
 
   await yenile();

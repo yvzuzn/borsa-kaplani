@@ -114,3 +114,9 @@ export async function radarGetir() {
   const veri = await jsonGetir("radar.json");
   return veri && Array.isArray(veri.yukari) ? veri : null;
 }
+
+/** Performans karnesi: karne.json (python -m src.karne; tahminlerin gerçekleşenle puanı). Yoksa null. */
+export async function karneGetir() {
+  const veri = await jsonGetir("karne.json");
+  return veri && veri.arsiv ? veri : null;
+}
