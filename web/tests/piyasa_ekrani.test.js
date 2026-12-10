@@ -130,4 +130,29 @@ describe("Piyasa ekranı: anlık fiyat", () => {
     const { kok } = await kur(vi.fn(async () => ({ ...VERI, canli_zaman: 1796903160 })));
     expect(kok.querySelector('[data-alan="zaman"]').textContent).toBe("Anlık · son işlem 10 Ara 2026, 14:46 · Yahoo Finance, ~15 dk gecikmeli");
   });
+
+  it("ana ekranda performans karnesi kartı: dürüst boş durum ve ayrıntıya bağlantı", async () => {
+    document.body.innerHTML = '<section id="p"></section>';
+    const kok = document.getElementById("p");
+    const karne = { arsiv: { gun: 1, tahmin: 480 }, ufuklar: { 1: { toplam: { n: 0 }, gunluk: [], ilk_sonuc: "2026-12-11" } } };
+    await piyasaEkraniKur(kok, { piyasaGetir: async () => VERI, hisseAc: vi.fn(), karneGetir: async () => karne });
+    const kart = kok.querySelector('[data-alan="karne"]');
+    expect(kart.getAttribute("href")).toBe("#/performans");
+    expect(kart.textContent).toContain("Performans");
+    expect(kart.textContent).toContain("11 Ara 2026");
+  });
+
+  it("karne sonuçları varsa kartta son gün, son hafta ve tümü", async () => {
+    document.body.innerHTML = '<section id="p"></section>';
+    const kok = document.getElementById("p");
+    const d = (donem, yon) => ({ donem, n: 400, yon_n: 300, yon_isabet: yon, hep_yukari: 50 });
+    const karne = { arsiv: { gun: 6, tahmin: 2900 }, ufuklar: { 1: { toplam: d("", 56), gunluk: [d("2026-12-17", 61)],
+      haftalik: [d("2026-12-14", 58)] } } };
+    await piyasaEkraniKur(kok, { piyasaGetir: async () => VERI, hisseAc: vi.fn(), karneGetir: async () => karne });
+    const metin = kok.querySelector('[data-alan="karne"]').textContent;
+    expect(metin).toContain("%61");
+    expect(metin).toContain("%58");
+    expect(metin).toContain("%56");
+  });
 });
+

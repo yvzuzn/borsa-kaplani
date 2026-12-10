@@ -48,3 +48,15 @@ def test_yayin_web_klasorunden_yapilir_ki_asistan_api_ve_ai_baglamasi_yuklensin(
     assert 'pages_build_output_dir = "./dist"' in ayar
     assert '[ai]' in ayar and 'binding = "AI"' in ayar
     assert Path("web/functions/api/asistan.js").exists()
+
+
+def test_tahmin_arsivi_onbellekten_bagimsiz_karne_dalinda_kalici():
+    # Önbellek silinebilir: tahmin arşivi repodaki "karne" dalına yazılır (değişmez geçmiş).
+    assert "contents: write" in AKIS
+    al = adim("Tahmin arşivini al")
+    assert "karne" in al and "path: arsiv" in al
+    kaydet = adim("Tahmin arşivini kaydet")
+    assert "git push" in kaydet and "HEAD:karne" in kaydet
+    assert "kapanis" in kaydet
+    # Yayın kontrolü başarısız olsa da arşiv kaydedilir: kontrolden önce gelir.
+    assert AKIS.index("- name: Tahmin arşivini kaydet") < AKIS.index("- name: Yayın kontrolü")

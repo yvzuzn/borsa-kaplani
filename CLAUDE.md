@@ -47,6 +47,7 @@ python -m src.disa_aktar           # semboller izlenecekler.txt'den
 python -m src.gelismeler THYAO      # Tahmin ekranı haberleri: gelisme/<SYM>.json (açılış + kapanış, BIST 500)
 python -m src.piyasa_aktar         # Piyasa ekranı: piyasa.json (endeks, döviz, altın, BIST 500)
 python -m src.radar --dosya bist500.txt  # Haberler ekranı: radar.json (patlama / sert düşüş adayları; veritabanından, açılış + kapanış)
+python -m src.karne                 # Performans ekranı: karne.json (tahmin arşivi arsiv/ + gerçek kapanışla puan; yalnız kapanışta, tahminden sonra; Actions'ta arşiv repodaki "karne" dalında)
 
 # Web arayüzü
 cd web && npm ci && npm run dev    # npm test ile Vitest
