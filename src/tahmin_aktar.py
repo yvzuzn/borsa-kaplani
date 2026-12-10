@@ -28,7 +28,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.ayarlar import CIKTI_KLASORU, HAYATTA_KALAN_UYARISI, MUM_TEST_HISSELERI, UYARI
+from src.ayarlar import CIKTI_KLASORU, HAYATTA_KALAN_UYARISI, UYARI
 from src.disa_aktar import IZLENECEKLER_DOSYASI, _json_yaz, _sayi, _soneksiz, sicrama_sonrasi
 from src.komut import semboller_al
 from src.puanlama import gorunum, hisse_sinyali, kisa_vade_puanla
@@ -38,7 +38,9 @@ from src.tahmin.modeller import ArimaModel
 from src.tahmin.dogrulama import bant_isabeti, gorunum_dogrula, kapsama_hukmu
 from src.tahmin.beklenen import beklenen_ozeti, kisa_ozet
 from src.tahmin.ertesi_gun import ertesi_gun_araligi
-from src.tahmin.mum import ADLAR, formasyonlar
+from src.tahmin import mum_istatistik as mi
+from src.tahmin.etken_puanlari import analiz_ozeti
+from src.tahmin.mum_katalog import SOZLUK as MUM_SOZLUK, tespit as mum_tespit
 from src.tahmin.yon import (
     LightGBMYonModel, benzer_gun_orani, guncel_olasilik, kalibrasyon_hukmu, olasilik_kalibrasyonu, walk_forward_yon,
     yon_degerlendir, yon_hukmu,
@@ -153,9 +155,36 @@ def _yon_ozeti(df: pd.DataFrame, ufuk: int, esik: float) -> tuple[dict, pd.DataF
             "hukum": yon_hukmu(d)}, sonuc
 
 
+def mum_ozeti(df: pd.DataFrame, ist: dict | None) -> dict:
+    """Son mumdaki formasyonlar, açıklamaları, BIST geçmişindeki başarıları, yorum ve puan."""
+    son = mum_tespit(df).iloc[-1]
+    bugun = [k for k, var in son.items() if var]
+    f = (ist or {}).get("formasyonlar") or {}
+    detay = [{**{a: MUM_SOZLUK[k][a] for a in ("kod", "ad", "grup", "yon", "sinyal", "yapi", "yorum")},
+              "olay": f.get(k, {}).get("olay"), "yukselis": f.get(k, {}).get("yukselis"),
+              "sonuc": f.get(k, {}).get("sonuc", "Test edilmedi")} for k in bugun]
+    if f:
+        not_ = (f"Formasyonlar {ist.get('hisse_sayisi', '?')} BIST hissesinin "
+                f"{_tarih(ist['donem'][0])}–{_tarih(ist['donem'][1])} verisinde test edildi; puana "
+                f"yalnız geçmişte işe yaradığı doğrulanan formasyonlar etki eder. "
+                f"{HAYATTA_KALAN_UYARISI}")
+    else:
+        not_ = ("Mum formasyonlarının BIST geçmişi henüz ölçülmedi (betikler/mum_tum_testi.py); "
+                "formasyonlar yalnız bilgi olarak gösterilir, puana katılmaz.")
+    return {"formasyonlar": [MUM_SOZLUK[k]["ad"] for k in bugun], "detay": detay,
+            "yorum": mi.mum_yorumu(bugun, ist if f else None),
+            "puan": mi.mum_puani(bugun, ist) if f else None, "not": not_}
+
+
+def _tarih(iso: str) -> str:
+    y, a, g = iso.split("-")
+    return f"{g}.{a}.{y}"
+
+
 def tahmin_verisi(df: pd.DataFrame, sembol: str, temel: dict | None = None,
-                  hisse_sayisi: int = 1) -> dict:
-    """`hisse_sayisi`: aynı çalıştırmada test edilen hisse sayısı (çoklu test düzeltmesi)."""
+                  hisse_sayisi: int = 1, mum_ist: dict | None = None) -> dict:
+    """`hisse_sayisi`: aynı çalıştırmada test edilen hisse sayısı (çoklu test düzeltmesi).
+    `mum_ist`: mum formasyonlarının BIST backtest'i (verilmezse kayıtlı dosyadan okunur)."""
     test_sayisi = HISSE_BASI_TEST * max(1, hisse_sayisi)
     esik = ALFA / test_sayisi
     sembol = _soneksiz(sembol)
@@ -223,19 +252,13 @@ def tahmin_verisi(df: pd.DataFrame, sembol: str, temel: dict | None = None,
               "gerekceler": [{"vade": g.vade, "katki": g.katki, "metin": g.metin}
                              for g in s.gerekceler]}
 
-    # 5) Son günün mum formasyonu (bilgi amaçlı)
-    son_f = formasyonlar(df).iloc[-1]
-    bu_hisse = ("bu hisse o testte vardı" if sembol in MUM_TEST_HISSELERI
-                else "bu hisse o testte yoktu, kendi verisinde ayrıca test edilmedi")
-    mum = {"formasyonlar": [ADLAR[a] for a, var in son_f.items() if var],
-           "not": (f"Mum formasyonları {len(MUM_TEST_HISSELERI)} büyük BIST hissesinin 5 yıllık "
-                   f"verisinde rastgele bir günden anlamlı biçimde iyi çıkmadı ({bu_hisse}); "
-                   f"bilgi olarak gösterilir, puana katılmaz. {HAYATTA_KALAN_UYARISI}")}
+    # 5) Son mumdaki formasyonlar: BIST backtest'iyle ağırlıklandırılmış mum puanı
+    mum = mum_ozeti(df, mi.istatistik_oku() if mum_ist is None else mum_ist)
 
     gecmis = [{"tarih": t.date().isoformat(), "kapanis": v}
               for t, v in df["kapanis"].iloc[-GECMIS_GUN:].items()]
     bt_gun = len(sonuclar[REFERANS])
-    return _temizle({
+    veri = {
         "sembol": sembol,
         "tarih": df.index[-1].date().isoformat(),
         "son_kapanis": float(df["kapanis"].iloc[-1]),
@@ -255,7 +278,10 @@ def tahmin_verisi(df: pd.DataFrame, sembol: str, temel: dict | None = None,
                                f"'geçti' çıkmasın diye her test %{ALFA * 100:g} yerine "
                                f"{esik:.4f} eşiğiyle değerlendirildi (Bonferroni).")},
         "uyari": UYARI,
-    })
+    }
+    # 6) Analiz özeti: her etken 10 üzerinden (geçmişte gerçekleşen yükselme oranından)
+    veri["analiz"] = analiz_ozeti(veri)
+    return _temizle(veri)
 
 
 def liste_ozeti(veri: dict) -> dict | None:
@@ -333,6 +359,8 @@ def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic) -> int:
     if semboller is None:
         return 2
     klasor = Path(args.klasor)
+    # Uygulamadaki "Tüm mum formasyonları" listesi: açıklamalar + BIST geçmişindeki başarı
+    _json_yaz(klasor / "mum_formasyonlari.json", _temizle(mi.katalog_json(mi.istatistik_oku())))
     isci = max(1, min(args.isci, len(semboller)))
     bitis = saat() + args.sure * 60 if args.sure > 0 else None
     print(f"  {len(semboller)} hisse, {isci} paralel süreç, süre sınırı "
