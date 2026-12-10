@@ -36,7 +36,7 @@ const SABLON = `
       </select>
     </div>
     <table class="izleme piyasa-liste">
-      <thead><tr><th scope="col">Hisse</th><th scope="col">Fiyat</th><th scope="col">Günlük</th><th scope="col" title="Yarın için beklenen % değişim; geçmişte tutmadıysa güvenilmez yazar">Beklenen</th></tr></thead>
+      <thead><tr><th scope="col">Hisse</th><th scope="col">Fiyat</th><th scope="col">Günlük</th><th scope="col" title="Yarın için beklenen % değişim">Beklenen</th></tr></thead>
       <tbody data-alan="liste"></tbody>
     </table>
     <p class="dipnot" data-alan="dipnot"></p>

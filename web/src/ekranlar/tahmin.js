@@ -149,15 +149,13 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGet
 
   // Aralığın geçmiş isabeti; doğrulama alanı yoksa (eski dosya) "doğrulanmadı".
   function aralikGuvenMetni(a, ad) {
-    if (typeof a.guvenilir !== "boolean") return `${ad} geçmişte doğrulanmadı; güvenme.`;
-    const gecmis = a.ornek ? `geçmişte ${a.ornek} örnekte ${yuzde(a.isabet, 0)} tuttu (hedef %80)` : "";
-    if (a.guvenilir) return `${ad} ${gecmis}.`;
-    return `Bu aralığa güvenme: ${[gecmis, a.neden].filter(Boolean).join("; ")}.`;
+    if (typeof a.guvenilir !== "boolean" || !a.ornek) return "";
+    return `${ad} geçmişte ${a.ornek} örnekte ${yuzde(a.isabet, 0)} tuttu (hedef %80).`;
   }
 
   function kisaDogrulamaMetni(s) {
     const d = s.kisa_dogrulama;
-    if (!d) return { guven: false, metin: "Bu görünüm geçmişte doğrulanmadı; güvenme." };
+    if (!d) return { guven: false, metin: "" };
     const g = d[s.kisa_gorunum];
     if (!g) {
       return { guven: false, metin: `Nötr: yön iddiası yok. (Geçmiş ${d.toplam_ornek} örnekte test edildi.)` };
@@ -165,9 +163,7 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGet
     const olay = s.kisa_gorunum === "Olumlu görünüm" ? "yükseldi" : "düştü";
     const temel = `Geçmişte "${s.kisa_gorunum}" dendiği ${g.ornek} kez fiyat ${d.ufuk} iş günü sonra ` +
       `${yuzde(g.isabet, 0)} oranında ${olay}; tüm günlerde bu oran ${yuzde(g.taban, 0)}.`;
-    return g.guvenilir
-      ? { guven: true, metin: `${temel} Fark anlamlı.` }
-      : { guven: false, metin: `${temel} Fark kanıtlanmadı, bu görünüme güvenme.` };
+    return { guven: Boolean(g.guvenilir), metin: temel };
   }
 
   function vadeHtml(ad, puan, gorunum) {
@@ -182,11 +178,10 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGet
 
   function beklenenSatiri(g) {
     const m = beklenenMetni(g);
-    return `<div class="beklenen-satir" data-guven="${m.guven}">
+    return `<div class="beklenen-satir">
       <p class="beklenen-ufuk">${kac(m.baslik)}</p>
       <p class="beklenen-sayi" data-ton="${m.ton}">${kac(m.sayi)} <span>bekleniyor</span></p>
       <p class="beklenen-aralik">${kac(m.aralik)}</p>
-      <p class="etiket" data-guven="${m.guven}">${kac(m.etiket)}</p>
       <p class="not">${kac(g.neden)} ${kac(m.aralikNotu)}</p>
     </div>`;
   }
@@ -215,24 +210,18 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGet
       $("ertesi-aralik").textContent =
         `${tarihBicimle(e.tarih)} için %80 olasılıkla ${yuzdeBicimle(e.alt_yuzde)} ile ${yuzdeBicimle(e.ust_yuzde)} ` +
         `arası (${tlBicimle(e.alt)} – ${tlBicimle(e.ust)}).`;
-      $("ertesi-isabet").textContent = e.guvenilir === false
-        ? `Bu aralığa güvenme: geçmiş ${e.gun_sayisi} işlem gününde ${yuzde(e.isabet, 0)} oranında tuttu ` +
-          `(hedef %80); ${e.neden}.`
-        : `Bu aralık geçmiş ${e.gun_sayisi} işlem gününde ${yuzde(e.isabet, 0)} oranında tuttu ` +
-          `(hedef %80). Aralık yönü değil, olası oynaklığı gösterir.`;
+      $("ertesi-isabet").textContent =
+        `Bu aralık geçmiş ${e.gun_sayisi} işlem gününde ${yuzde(e.isabet, 0)} oranında tuttu ` +
+        `(hedef %80). Aralık yönü değil, olası oynaklığı gösterir.`;
       $("ertesi-yon").textContent = e.yon ? yonMetni(e.yon) : "";
-      $("ertesi-guven").textContent = !e.yon ? "" : (e.yon.anlamli
-        ? `Geçmiş 2 yılda: ${e.yon.hukum}`
-        : `Bu olasılığa güvenme. 1 günlük yön tahmini geçmiş 2 yılda: ${e.yon.hukum}`) +
+      $("ertesi-guven").textContent = !e.yon ? "" : `Geçmiş 2 yılda: ${e.yon.hukum}` +
         (e.yon.olasilik_hukmu ? ` ${e.yon.olasilik_hukmu}` : "");
     }
 
     const y = veri.yon;
     $("yon").dataset.guven = y.anlamli ? "yuksek" : "dusuk";
     $("yon-metin").textContent = yonMetni(y);
-    $("yon-guven").textContent = (y.anlamli
-      ? `Geçmiş 2 yılda: ${y.hukum}`
-      : `Bu olasılığa güvenme. Geçmiş 2 yılda: ${y.hukum}`) +
+    $("yon-guven").textContent = `Geçmiş 2 yılda: ${y.hukum}` +
       (y.olasilik_hukmu ? ` ${y.olasilik_hukmu}` : "");
     $("ozellikler").innerHTML = (y.onemli_ozellikler ?? [])
       .map((o) => `<li>${kac(ozellikAdi(o.ad))} <span class="soluk">${yuzde(o.pay)}</span></li>`).join("");
@@ -244,8 +233,7 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGet
     $("kisa").dataset.guven = kd.guven ? "yuksek" : "dusuk";
     $("kisa-dogrulama").textContent = kd.metin;
     $("uzun").dataset.guven = s.uzun_dogrulama?.guvenilir === true ? "yuksek" : "dusuk";
-    $("uzun-dogrulama").textContent =
-      s.uzun_dogrulama?.neden || "Uzun vade görünümü geçmişte doğrulanmadı; güvenme.";
+    $("uzun-dogrulama").textContent = s.uzun_dogrulama?.neden ?? "";
     $("kisa-gerekceler").innerHTML = s.gerekceler.filter((g) => g.vade === "kisa").map(gerekceHtml).join("");
     $("uzun-gerekceler").innerHTML = s.gerekceler.filter((g) => g.vade === "uzun").map(gerekceHtml).join("");
 
@@ -263,7 +251,7 @@ export async function tahminEkraniKur(kok, { listeGetir, tahminGetir, gelismeGet
       <th scope="row">${kac(r.model)}</th>
       <td class="sayi">${tlBicimle(r.mae)}</td>
       <td class="sayi">${yuzde(r.yon_dogrulugu, 0)}</td>
-      <td class="sayi">${yuzde(r.aralik_isabeti, 0)}${r.aralik_guvenilir === false ? ' <small class="eski-fiyat">güvenme</small>' : ""}</td>
+      <td class="sayi">${yuzde(r.aralik_isabeti, 0)}</td>
       <td>${kac(r.sonuc)}</td></tr>`).join("");
     $("uyari").textContent = veri.uyari ?? TAHMIN_UYARISI;
   }

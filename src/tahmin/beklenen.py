@@ -199,9 +199,9 @@ def beklenen_degisim(df: pd.DataFrame, ufuk: int = 1, esik: float = 0.05,
 
 
 ACIKLAMA = ("Beklenen değişim, 14 teknik göstergeden öğrenen bir regresyon modelinin merkez "
-            "tahminidir. Her gün yalnız o güne kadarki veriyle geçmişte denendi: yönü hep aynı "
-            "yönü söylemekten (yazı-tura) ve büyüklüğü \"değişmez\" demekten (referans) "
-            "anlamlı biçimde iyi değilse sayı \"güvenilmez\" yazılır.")
+            "tahminidir. Her gün yalnız o güne kadarki veriyle geçmişte denendi; altındaki notta "
+            "yönünün ne kadar tuttuğu yazı-tura ile, hatası \"değişmez\" (referans) demekle "
+            "karşılaştırılır.")
 
 
 def beklenen_ozeti(df: pd.DataFrame, esik: float = 0.05) -> dict:

@@ -99,13 +99,13 @@ describe("Piyasa ekranı: beklenen değişim sütunu", () => {
   }
   const hucre = (kok, s) => kok.querySelector(`[data-alan="liste"] tr[data-sembol="${s}"] td.beklenen`)?.textContent.trim();
 
-  it("her hissede yarın için beklenen yüzdeyi ve güven etiketini gösterir", async () => {
+  it("her hissede yarın için beklenen yüzdeyi gösterir, güven etiketi yazmaz", async () => {
     const kok = await kurOzetli();
     const basliklar = [...kok.querySelectorAll(".piyasa-liste thead th")].map((t) => t.textContent.trim());
     expect(basliklar).toEqual(["Hisse", "Fiyat", "Günlük", "Beklenen"]);
     expect(hucre(kok, "THYAO")).toMatch(/^\+%0,8/);
-    expect(hucre(kok, "THYAO")).toContain("güvenilmez");
-    expect(hucre(kok, "GARAN")).toContain("tuttu");
+    expect(hucre(kok, "THYAO")).toBe("+%0,8");
+    expect(hucre(kok, "GARAN")).not.toMatch(/güven|tuttu/i);
     expect(hucre(kok, "ASELS")).toBe("–");
   });
 

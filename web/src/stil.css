@@ -431,12 +431,6 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .renk-tahmin-bant { background: var(--vurgu); opacity: 0.35; height: 8px; }
 .tahmin .aralik { margin: 10px 0 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .yon-olasilik { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
-[data-guven="dusuk"] .yon-olasilik { color: var(--soluk); }
-[data-guven="dusuk"] [data-alan="yon-guven"],
-[data-guven="dusuk"] [data-alan="ertesi-guven"] {
-  padding: 8px 10px; border-radius: 10px;
-  color: var(--dikkat-yazi); background: var(--dikkat-zemin); font-size: 14px;
-}
 .tahmin details { margin-top: 10px; font-size: 14px; }
 .tahmin details ol { margin: 6px 0 0; padding-left: 20px; }
 .vade { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
@@ -467,14 +461,6 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .kart.haber .not { margin: 8px 0 0; font-size: 13px; color: var(--soluk); }
 .kart.haber .soluk { color: var(--soluk); }
 
-/* Doğrulanmamış / tutmayan sayılar soluk gösterilir (denetim #4) */
-[data-guven="dusuk"] .aralik,
-.vade[data-guven="dusuk"] .rozet { opacity: 0.6; }
-[data-guven="dusuk"] > .guven-notu,
-.vade[data-guven="dusuk"] + .guven-notu {
-  padding: 8px 10px; border-radius: 10px;
-  color: var(--dikkat-yazi); background: var(--dikkat-zemin);
-}
 .eski-fiyat { display: block; color: var(--dikkat-yazi); font-size: 12px; }
 .cevrimdisi { margin: 0; padding: 8px 16px; padding-top: calc(8px + env(safe-area-inset-top));
   text-align: center; font-size: 13px; color: var(--dikkat-yazi); background: var(--dikkat-zemin); }
@@ -501,10 +487,6 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .beklenen-sayi[data-ton="yukselis"] { color: var(--yukselis); }
 .beklenen-sayi[data-ton="dusus"] { color: var(--dusus); }
 .beklenen-aralik { margin: 4px 0 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.beklenen .etiket { display: inline-block; margin: 8px 0 0; padding: 5px 10px; border-radius: 999px;
-  font-size: 14px; font-weight: 700; }
-.beklenen .etiket[data-guven="dusuk"] { color: #fff; background: var(--dusus); }
-.beklenen .etiket[data-guven="yuksek"] { color: #fff; background: var(--yukselis); }
 .izleme td.beklenen { font-size: 13px; white-space: nowrap; font-weight: 700; }
 .izleme td.beklenen [data-ton="yukselis"] { color: var(--yukselis); }
 .izleme td.beklenen [data-ton="dusus"] { color: var(--dusus); }

@@ -73,9 +73,9 @@ describe("Tahmin ekranı", () => {
     expect(metin(kok, "yon-guven")).toContain("Yüzde gösterilmiyor");
   });
 
-  it("model geçmişte anlamlı değilse olasılığa güvenilmemesini açıkça yazar", async () => {
+  it("model geçmişte anlamlı değilse sonucu yazar, güvenme uyarısı vermez", async () => {
     const { kok } = await kur(ornek({ anlamli: false }));
-    expect(metin(kok, "yon-guven")).toContain("güvenme");
+    expect(metin(kok, "yon-guven")).not.toMatch(/güvenme/i);
     expect(metin(kok, "yon-guven")).toContain("GEÇEMEDİ");
     expect(kok.querySelector('[data-alan="yon"]').dataset.guven).toBe("dusuk");
   });
@@ -211,13 +211,13 @@ describe("Tahmin ekranı: ertesi gün kartı", () => {
     expect(m).toContain("500");
   });
 
-  it("anlamsız 1 günlük yön olasılığını soluk ve uyarıyla gösterir", async () => {
+  it("anlamsız 1 günlük yön olasılığında yüzde yazmaz, güvenme uyarısı da vermez", async () => {
     const { kok } = await kur({ ...ornek(), ertesi_gun: ertesi(false) });
     const kart = kok.querySelector('[data-alan="ertesi"]');
     expect(kart.dataset.guven).toBe("dusuk");
     expect(kart.textContent).toContain("Yön: yükseliş (1 iş günü sonra)");
     expect(kart.textContent).not.toContain("%54");
-    expect(kart.textContent).toContain("Bu olasılığa güvenme");
+    expect(kart.textContent).not.toMatch(/güvenme/i);
   });
 
   it("ertesi gün verisi yoksa kart gizlenir", async () => {
@@ -244,23 +244,24 @@ describe("Tahmin ekranı: doğrulanmamış sayılar işaretlenir (denetim #3–#
     expect(kok.querySelector('[data-alan="bant-kart"]').dataset.guven).toBe("yuksek");
   });
 
-  it("bant tutmadıysa güvenme der ve nedenini yazar", async () => {
+  it("bant tutmadıysa da yalnız isabeti yazar, güvenme demez", async () => {
     const { kok } = await kur(bantli(false, "aralık olması gerekenden dar"));
-    expect(metin(kok, "aralik-guven")).toContain("Bu aralığa güvenme");
-    expect(metin(kok, "aralik-guven")).toContain("olması gerekenden dar");
+    expect(metin(kok, "aralik-guven")).toContain("100 örnekte %70 tuttu");
+    expect(metin(kok, "aralik-guven")).not.toMatch(/güvenme/i);
     expect(kok.querySelector('[data-alan="bant-kart"]').dataset.guven).toBe("dusuk");
   });
 
-  it("eski dosyada doğrulama yoksa doğrulanmadı der", async () => {
+  it("eski dosyada doğrulama yoksa not boş kalır", async () => {
     const { kok } = await kur(ornek());
-    expect(metin(kok, "aralik-guven")).toContain("doğrulanmadı");
+    expect(metin(kok, "aralik-guven")).toBe("");
   });
 
-  it("ertesi gün aralığı tutmadıysa güvenme der", async () => {
+  it("ertesi gün aralığı tutmadıysa da isabeti yazar, güvenme demez", async () => {
     const e = { tarih: "2026-12-10", alt_yuzde: -2, ust_yuzde: 2, alt: 294, ust: 306,
       isabet: 75, gun_sayisi: 500, guvenilir: false, neden: "aralık olması gerekenden dar" };
     const { kok } = await kur({ ...ornek(), ertesi_gun: e });
-    expect(metin(kok, "ertesi-isabet")).toContain("Bu aralığa güvenme");
+    expect(metin(kok, "ertesi-isabet")).toContain("%75 oranında tuttu");
+    expect(metin(kok, "ertesi-isabet")).not.toMatch(/güvenme/i);
   });
 
   const dogrulamali = (guvenilir) => {
@@ -274,14 +275,13 @@ describe("Tahmin ekranı: doğrulanmamış sayılar işaretlenir (denetim #3–#
     return v;
   };
 
-  it("kısa vade görünümünün geçmiş başarısını yazar, tutmadıysa güvenme der", async () => {
+  it("kısa vade görünümünün geçmiş başarısını yazar, güvenme demez", async () => {
     const { kok } = await kur(dogrulamali(false));
     const m = metin(kok, "kisa-dogrulama");
     expect(m).toContain("30 kez");
     expect(m).toContain("%53");
     expect(m).toContain("%52");
-    expect(m).toContain("güvenme");
-    expect(kok.querySelector('[data-alan="kisa"]').dataset.guven).toBe("dusuk");
+    expect(m).not.toMatch(/güvenme/i);
   });
 
   it("kısa vade görünümü geçmişte tuttuysa güvenilir yazar", async () => {
@@ -325,11 +325,11 @@ describe("Tahmin ekranı: beklenen değişim", () => {
     etiket: guvenilir ? "Geçmişte tuttu" : "Güvenilmez — yazı-turadan iyi değil", neden: "Son 2 yılda (480 gün) yönü ...",
   });
   const beklenen = (g1 = false) => ({
-    model: "Ridge regresyon (14 teknik gösterge)", aciklama: "Beklenen değişim ... güvenilmez yazılır.",
+    model: "Ridge regresyon (14 teknik gösterge)", aciklama: "Beklenen değişim ...",
     gunler: [gun(1, 0.83, g1), gun(5, -1.2, false)],
   });
 
-  it("ekranın en üstünde büyük sayı ve güvenilmez etiketi gösterir", async () => {
+  it("ekranın en üstünde büyük sayıyı gösterir, güvenilmez etiketi yok", async () => {
     const { kok } = await kur({ ...ornek(), beklenen: beklenen() });
     const kart = kok.querySelector('[data-alan="beklenen"]');
     expect(kart.hidden).toBe(false);
@@ -337,19 +337,12 @@ describe("Tahmin ekranı: beklenen değişim", () => {
     expect(satirlar).toHaveLength(2);
     expect(satirlar[0].querySelector(".beklenen-sayi").textContent).toContain("+%0,8");
     expect(satirlar[0].querySelector(".beklenen-sayi").textContent).toContain("bekleniyor");
-    expect(satirlar[0].querySelector(".etiket").textContent).toBe("Güvenilmez — yazı-turadan iyi değil");
-    expect(satirlar[0].dataset.guven).toBe("dusuk");
+    expect(satirlar[0].querySelector(".etiket")).toBeNull();
+    expect(kart.textContent).not.toMatch(/güvenilmez/i);
     expect(satirlar[1].querySelector(".beklenen-sayi").textContent).toContain("-%1,2");
     expect(satirlar[1].querySelector(".beklenen-sayi").dataset.ton).toBe("dusus");
     // Kart ilk kart: başlıktan hemen sonra
     expect(kok.querySelector(".baslik").nextElementSibling).toBe(kart);
-  });
-
-  it("geçmişte tuttuysa güvenilir işaretler", async () => {
-    const { kok } = await kur({ ...ornek(), beklenen: beklenen(true) });
-    const s = kok.querySelector(".beklenen-satir");
-    expect(s.dataset.guven).toBe("yuksek");
-    expect(s.querySelector(".etiket").textContent).toBe("Geçmişte tuttu");
   });
 
   it("eski dosyada beklenen yoksa kartı gizler", async () => {
