@@ -77,7 +77,7 @@ def test_gecersiz_tur_reddedilir(tmp_path, dosya):
 
 def test_varsayilan_adimlar_gercek_modulleri_cagirir():
     adlar = [a for a, _ in toplayici.varsayilan_adimlar()]
-    assert adlar == ["piyasa", "fiyat", "tahmin"]
+    assert adlar == ["piyasa", "fiyat", "gelisme", "tahmin"]
 
 
 def test_haber_adimi_yeni_model_dogrulanana_kadar_kapali():
@@ -171,3 +171,13 @@ def test_depodaki_bist500_listesi_bist100u_kapsar():
 def test_varsayilan_evrenler():
     assert str(toplayici.EVREN_DOSYASI) == "bist500.txt"
     assert str(toplayici.TAHMIN_EVRENI) == "bist100.txt"
+
+
+# --- Şirket gelişmeleri (Yavuz, 2026-12-09): bütün hisseler, açılış ve kapanışta ---
+
+def test_gelisme_adimi_bist500_ve_izlenenlerle_acilis_ve_kapanista(tmp_path, dosya, evren, tahmin_evreni):
+    kayit = []
+    adimlar = [("gelisme", lambda argv: kayit.append(_okunan(argv)) or 0)]
+    for tur in ("acilis", "ogle", "ogleden_sonra", "kapanis"):
+        _calistir(tur, tmp_path, dosya, evren, tahmin_evreni, adimlar)
+    assert kayit == [["THYAO", "ASELS", "AKBNK", "GARAN", "KUYAS", "IZFAS"]] * 2
