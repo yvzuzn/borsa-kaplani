@@ -22,6 +22,14 @@ class EskiDosyaHatasi extends Error {
   }
 }
 
+/** Katlanabilir gerekçe bölümü: başlık + tek satırlık özet (kapalıyken de bilgi verir). */
+function bolumHtml(ad, baslik, icerik, gizli = false) {
+  return `<details class="kart bolum" data-bolum="${ad}"${gizli ? " hidden" : ""}>
+    <summary><span class="bolum-baslik">${baslik}</span><span class="bolum-ozet" data-ozet="${ad}"></span></summary>
+    <div class="bolum-govde">${icerik}</div>
+  </details>`;
+}
+
 const SABLON = `
   <header class="ust">
     <p class="marka">Borsa Kaplanı</p>
@@ -53,75 +61,86 @@ const SABLON = `
         <p class="tarih" data-alan="tarih"></p>
       </section>
 
-      <section class="kart beklenen" data-alan="beklenen" hidden>
-        <h3>Beklenen değişim</h3>
-        <div data-alan="beklenen-satirlar"></div>
-        <p class="not" data-alan="beklenen-aciklama"></p>
+      <!-- 1) Tek bakışta sonuç: ölçülmüş yükselme ihtimali + beklenen % (Yarın / 5 iş günü) -->
+      <section class="kart sonuc" data-alan="sonuc" hidden>
+        <div class="sonuc-ufuklar" data-alan="sonuc-ufuklar"></div>
+        <p class="not" data-alan="sonuc-not"></p>
       </section>
 
-      <section class="kart" data-alan="bant-kart" data-guven="dusuk">
-        <h3>Fiyat aralığı tahmini</h3>
-        <p class="model">Kullanılan model: <strong data-alan="model"></strong></p>
-        <p class="not" data-alan="model-not"></p>
-        <div class="araliklar" role="group" aria-label="Kaç gün sonrası">
-          ${UFUK_SECENEKLERI.map((g) => `<button type="button" data-gun="${g}" aria-pressed="false">${g} gün</button>`).join("")}
-        </div>
-        <div class="tahmin-grafik" data-alan="grafik"></div>
-        <ul class="lejant">
-          <li><i class="renk renk-gecmis"></i>Kapanış</li>
-          <li><i class="renk renk-tahmin-bant"></i>%80 olasılıklı aralık</li>
-        </ul>
-        <p class="aralik" data-alan="aralik"></p>
-        <p class="not guven-notu" data-alan="aralik-guven"></p>
-      </section>
-
-      <section class="kart" data-alan="ertesi" data-guven="dusuk" hidden>
-        <h3>Ertesi gün</h3>
-        <p class="aralik" data-alan="ertesi-aralik"></p>
-        <p class="not" data-alan="ertesi-isabet"></p>
-        <p class="yon-olasilik" data-alan="ertesi-yon"></p>
-        <p class="not" data-alan="ertesi-guven"></p>
-      </section>
-
-      <section class="kart" data-alan="yon" data-guven="dusuk">
-        <h3>Yön</h3>
-        <p class="yon-olasilik" data-alan="yon-metin"></p>
-        <p class="not" data-alan="yon-guven"></p>
-        <details>
-          <summary>Modelin en çok baktığı göstergeler</summary>
-          <ol data-alan="ozellikler"></ol>
-          <p class="not">Bu liste modelin neye baktığını gösterir, işe yaradığını göstermez.</p>
-        </details>
-      </section>
-
-      <section class="kart vadeler">
-        <h3>Göstergelere göre görünüm</h3>
+      <!-- 2) Kısa / uzun vade görünümü (gerekçeleri aşağıda "Göstergeler" bölümünde) -->
+      <section class="kart vadeler" data-alan="vadeler">
         <div class="vade" data-alan="kisa" data-guven="dusuk"></div>
-        <p class="not guven-notu" data-alan="kisa-dogrulama"></p>
-        <ul class="gerekceler" data-alan="kisa-gerekceler"></ul>
         <div class="vade" data-alan="uzun" data-guven="dusuk"></div>
-        <p class="not guven-notu" data-alan="uzun-dogrulama"></p>
-        <ul class="gerekceler" data-alan="uzun-gerekceler"></ul>
       </section>
 
-      <section class="kart gelisme" data-alan="gelisme" hidden></section>
+      <!-- 3) Gerekçeler: her konu katlanabilir bir bölüm. Yeni bölüm eklemek için
+           bolumHtml(...) ile bir <details class="kart bolum"> ekleyin; özetini bolumOzeti() yazar. -->
+      <h3 class="bolumler-baslik">Neden? Ayrıntılar</h3>
+      <div class="bolumler" data-alan="bolumler">
+        ${bolumHtml("gostergeler", "Göstergeler", `
+          <h4>Kısa vade (1–10 gün)</h4>
+          <p class="not guven-notu" data-alan="kisa-dogrulama"></p>
+          <ul class="gerekceler" data-alan="kisa-gerekceler"></ul>
+          <h4>Uzun vade (3–12 ay)</h4>
+          <p class="not guven-notu" data-alan="uzun-dogrulama"></p>
+          <ul class="gerekceler" data-alan="uzun-gerekceler"></ul>`)}
 
-      <section class="kart" data-alan="mum"></section>
+        ${bolumHtml("fiyat-araligi", "Fiyat aralığı", `
+          <div data-alan="bant-kart" data-guven="dusuk">
+            <div class="araliklar" role="group" aria-label="Kaç gün sonrası">
+              ${UFUK_SECENEKLERI.map((g) => `<button type="button" data-gun="${g}" aria-pressed="false">${g} gün</button>`).join("")}
+            </div>
+            <div class="tahmin-grafik" data-alan="grafik"></div>
+            <ul class="lejant">
+              <li><i class="renk renk-gecmis"></i>Kapanış</li>
+              <li><i class="renk renk-tahmin-bant"></i>%80 olasılıklı aralık</li>
+            </ul>
+            <p class="aralik" data-alan="aralik"></p>
+            <p class="not guven-notu" data-alan="aralik-guven"></p>
+            <p class="not">Kullanılan model: <strong data-alan="model"></strong>. <span data-alan="model-not"></span></p>
+          </div>`)}
 
-      <section class="kart">
-        <h3>Modellerin geçmiş başarısı</h3>
-        <p class="not" data-alan="backtest-donem"></p>
-        <p class="not" data-alan="coklu-test"></p>
-        <div class="tablo-kap">
-          <table class="backtest" data-alan="backtest">
-            <thead><tr>
-              <th scope="col">Model</th><th scope="col">Ort. hata</th><th scope="col">Yön</th>
-              <th scope="col">%80 aralık tuttu</th><th scope="col">Sonuç</th>
-            </tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </section>
+        ${bolumHtml("modeller", "Tahmin modelleri", `
+          <div class="alt-bolum beklenen" data-alan="beklenen" hidden>
+            <h4>Beklenen değişim</h4>
+            <div data-alan="beklenen-satirlar"></div>
+            <p class="not" data-alan="beklenen-aciklama"></p>
+          </div>
+          <div class="alt-bolum" data-alan="ertesi" data-guven="dusuk" hidden>
+            <h4>Ertesi gün</h4>
+            <p class="yon-olasilik" data-alan="ertesi-yon"></p>
+            <p class="not" data-alan="ertesi-guven"></p>
+            <p class="aralik" data-alan="ertesi-aralik"></p>
+            <p class="not" data-alan="ertesi-isabet"></p>
+          </div>
+          <div class="alt-bolum" data-alan="yon" data-guven="dusuk">
+            <h4>5 günlük yön</h4>
+            <p class="yon-olasilik" data-alan="yon-metin"></p>
+            <p class="not" data-alan="yon-guven"></p>
+            <details>
+              <summary>Modelin en çok baktığı göstergeler</summary>
+              <ol data-alan="ozellikler"></ol>
+              <p class="not">Bu liste modelin neye baktığını gösterir, işe yaradığını göstermez.</p>
+            </details>
+          </div>`)}
+
+        ${bolumHtml("mum", "Mum grafiği", `<div data-alan="mum"></div>`)}
+
+        ${bolumHtml("haberler", "Haberler", `<div class="gelisme" data-alan="gelisme"></div>`, true)}
+
+        ${bolumHtml("gecmis-basari", "Geçmiş başarı", `
+          <p class="not" data-alan="backtest-donem"></p>
+          <div class="tablo-kap">
+            <table class="backtest" data-alan="backtest">
+              <thead><tr>
+                <th scope="col">Model</th><th scope="col">Ort. hata</th><th scope="col">Yön</th>
+                <th scope="col">%80 aralık tuttu</th><th scope="col">Sonuç</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="not" data-alan="coklu-test"></p>`)}
+      </div>
     </div>
     <p class="uyari tahmin-uyari" data-alan="uyari">${TAHMIN_UYARISI}</p>
   </main>
@@ -147,6 +166,42 @@ export async function tahminEkraniKur(kok, {
     $("mesaj").hidden = !metin;
   }
 
+  // Kapalı bölüm başlığındaki tek satırlık özet.
+  function bolumOzeti(ad, metin) {
+    const yer = kok.querySelector(`[data-ozet="${ad}"]`);
+    if (yer) yer.textContent = metin ?? "";
+  }
+
+  // En üstteki sonuç: sıralı listedeki kartla aynı ölçülmüş ihtimal + beklenen %.
+  function sonucSutunu(ufuk, y, b) {
+    const ihtimal = typeof y?.gerceklesen === "number" ? y.gerceklesen : null;
+    const etiket = ihtimalEtiketi(ihtimal);
+    const ad = ufuk === 1 ? "Yarın" : `${ufuk} iş günü`;
+    const beklenenTon = b ? tonu(Math.round(b.yuzde * 10)) : "notr";
+    return `<div class="sonuc-ufuk">
+      <p class="sonuc-adi">${ad}</p>
+      <p class="sonuc-ihtimal" data-ton="${etiket?.ton ?? "notr"}">${ihtimal === null ? "–" : `%${Math.round(ihtimal)}`}</p>
+      <p class="sonuc-etiket" data-ton="${etiket?.ton ?? "notr"}">${kac(etiket?.metin ?? "İhtimal yok")}</p>
+      ${b ? `<p class="sonuc-beklenen">Beklenen <strong data-ton="${beklenenTon}">${yuzdeBicimle(b.yuzde)}</strong></p>
+      <p class="sonuc-aralik">${tlBicimle(b.alt)} – ${tlBicimle(b.ust)}</p>` : ""}
+    </div>`;
+  }
+
+  function sonucCiz() {
+    const gunler = veri.beklenen?.gunler ?? [];
+    const yonler = { 1: veri.ertesi_gun?.yon, 5: veri.yon?.ufuk === 5 ? veri.yon : null };
+    const sutunlar = SIRA_UFUKLARI.map((u) => {
+      const y = yonler[u];
+      const b = gunler.find((g) => g.ufuk === u) ?? null;
+      return typeof y?.gerceklesen === "number" || b ? sonucSutunu(u, y, b) : "";
+    }).filter(Boolean);
+    $("sonuc").hidden = sutunlar.length === 0;
+    $("sonuc-ufuklar").innerHTML = sutunlar.join("");
+    const ornek = veri.yon?.gerceklesen_ornek ?? veri.ertesi_gun?.yon?.gerceklesen_ornek ?? 40;
+    $("sonuc-not").textContent = `Yüzde: model geçmiş 2 yılda bugünküne en yakın olasılığı verdiği ${ornek} ` +
+      `günde fiyatın gerçekten yükseldiği oran. Altındaki aralık %80 olasılıklı fiyat aralığı.`;
+  }
+
   function bandiCiz() {
     kok.querySelectorAll("[data-gun]").forEach((d) =>
       d.setAttribute("aria-pressed", String(Number(d.dataset.gun) === gun)));
@@ -156,11 +211,13 @@ export async function tahminEkraniKur(kok, {
       $("aralik").textContent = `${gun} gün için aralık yok.`;
       $("bant-kart").dataset.guven = "dusuk";
       $("aralik-guven").textContent = "";
+      bolumOzeti("fiyat-araligi", "");
       return;
     }
     $("aralik").textContent =
       `${gun} iş günü sonra (${tarihBicimle(b.tarih)}): ${tlBicimle(b.alt)} – ${tlBicimle(b.ust)} ` +
       `(%80 olasılıkla). Orta değer ${tlBicimle(b.orta)}.`;
+    bolumOzeti("fiyat-araligi", `${gun} iş günü: ${tlBicimle(b.alt)} – ${tlBicimle(b.ust)}`);
     $("bant-kart").dataset.guven = b.guvenilir === true ? "yuksek" : "dusuk";
     $("aralik-guven").textContent = aralikGuvenMetni(b, `Bu ${gun} günlük aralık`);
   }
@@ -218,6 +275,7 @@ export async function tahminEkraniKur(kok, {
     $("tarih").textContent = `${tarihBicimle(veri.tarih)} kapanışı: ${tlBicimle(veri.son_kapanis)}`;
     $("model").textContent = veri.model.ad;
     $("model-not").textContent = veri.model.not;
+    sonucCiz();
     beklenenCiz();
     bandiCiz();
 
@@ -245,6 +303,7 @@ export async function tahminEkraniKur(kok, {
       .map((o) => `<li>${kac(ozellikAdi(o.ad))} <span class="soluk">${yuzde(o.pay)}</span></li>`).join("");
 
     const s = veri.sinyal;
+    bolumOzeti("gostergeler", `Kısa ${isaretli(s.kisa_puan)} · Uzun ${isaretli(s.uzun_puan)}`);
     $("kisa").innerHTML = vadeHtml("Kısa vade (1–10 gün)", s.kisa_puan, s.kisa_gorunum);
     $("uzun").innerHTML = vadeHtml("Uzun vade (3–12 ay)", s.uzun_puan, s.uzun_gorunum);
     const kd = kisaDogrulamaMetni(s);
@@ -256,11 +315,13 @@ export async function tahminEkraniKur(kok, {
     $("uzun-gerekceler").innerHTML = s.gerekceler.filter((g) => g.vade === "uzun").map(gerekceHtml).join("");
 
     const f = veri.mum.formasyonlar;
-    $("mum").innerHTML = `<h3>Son mum</h3>
-      <p>${f.length ? `Görülen formasyon: <strong>${f.map(kac).join(", ")}</strong>` : "Belirgin bir formasyon yok."}</p>
+    bolumOzeti("mum", f.length ? f.join(", ") : "Belirgin formasyon yok");
+    $("mum").innerHTML = `<p>${f.length ? `Son mumda görülen formasyon: <strong>${f.map(kac).join(", ")}</strong>` : "Belirgin bir formasyon yok."}</p>
       <p class="not">${kac(veri.mum.not)}</p>`;
 
     const bt = veri.backtest;
+    bolumOzeti("gecmis-basari", `${bt.satirlar.length} model, 2 yıl`);
+    bolumOzeti("modeller", veri.beklenen?.model ?? veri.model.ad);
     $("backtest-donem").textContent =
       `Son 2 yıl, ${bt.gun_sayisi} işlem günü (${tarihBicimle(bt.donem[0])} – ${tarihBicimle(bt.donem[1])}), ` +
       `1 gün sonrası tahmini. Bir model ancak referanstan anlamlı biçimde iyiyse "geçti" sayılır.`;
@@ -276,14 +337,16 @@ export async function tahminEkraniKur(kok, {
 
   // Haber kartı ayrı yüklenir: haber dosyası yoksa ya da alınamazsa tahmin yine görünür.
   async function gelismeYukle(sembol, no) {
+    const bolum = kok.querySelector('[data-bolum="haberler"]');
     const kart = $("gelisme");
-    kart.hidden = true;
+    bolum.hidden = kart.hidden = true;
     if (!gelismeGetir) return;
     try {
       const g = await gelismeGetir(sembol);
       if (no !== istekNo || !g) return;
-      kart.innerHTML = gelismeKartiHtml(g);
-      kart.hidden = false;
+      $("gelisme").innerHTML = gelismeKartiHtml(g);
+      bolumOzeti("haberler", `${(g.onemli ?? []).length} önemli haber`);
+      bolum.hidden = kart.hidden = false;
     } catch {
       // kart gizli kalır
     }
