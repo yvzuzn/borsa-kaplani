@@ -7,6 +7,7 @@ import importlib.util
 from pathlib import Path
 
 import numpy as np
+import pytest
 import pandas as pd
 
 KOK = Path(__file__).resolve().parents[1]
@@ -119,3 +120,51 @@ def test_mum_tum_testi_istatistik_ve_tablo():
     assert ist["tum_gun"] > 0
     tablo = m.markdown_tablo(ist)
     assert "| Formasyon |" in tablo and "Çekiç (Hammer)" in tablo
+
+
+# --- Risk ölçümü (portföy risk araçlarının varsayılanları) ---
+
+def test_risk_kotu_donem_getirisi_bozuk_pencereyi_atlar():
+    m = betik("risk_olcumu")
+    k = pd.Series(np.linspace(100, 70, 200))  # düzenli %30 düşüş
+    p5 = m.kotu_donem_getirisi(k, gun=60, yuzdelik=0.05)
+    assert -0.15 < p5 < -0.10
+    bozuk = k.copy()
+    bozuk.iloc[100:] = bozuk.iloc[100:] * 0.5  # bölünme benzeri tek günlük -%50
+    assert m.kotu_donem_getirisi(bozuk, gun=60) == pytest.approx(p5, abs=0.02)
+
+
+def test_risk_sepet_esit_agirlikli_gunluk_ortalama():
+    m = betik("risk_olcumu")
+    df = pd.DataFrame({"A": [100, 110, 121], "B": [100, 90, 81]}, dtype=float)
+    s = m.sepet_kapanisi(df)
+    assert list(s.round(6)) == [1.0, 1.0, 1.0]
+
+
+def test_risk_sektor_turkce():
+    m = betik("risk_olcumu")
+    assert m.sektor_tr("Financial Services") == "Finans"
+    assert m.sektor_tr(None) is None
+    assert m.sektor_tr("Bilinmeyen Şey") == "Bilinmeyen Şey"
+
+
+def test_risk_ayni_sektor_sepeti_daha_kotu():
+    m = betik("risk_olcumu")
+    rng = np.random.default_rng(1)
+    n = 600
+    ortak = {"X": rng.normal(0, 0.03, n), "Y": rng.normal(0, 0.03, n)}
+    kol, sektor = {}, {}
+    for i in range(10):
+        sek = "X" if i < 5 else "Y"
+        r = ortak[sek] + rng.normal(0, 0.005, n)
+        kol[f"H{i}"] = 100 * np.exp(np.cumsum(r))
+        sektor[f"H{i}"] = sek
+    df = pd.DataFrame(kol)
+    sonuc = m.sepet_karsilastir(df, sektor, adet=2, deneme=50, tohum=0)
+    assert sonuc["ayni_sektor"] < sonuc["farkli_sektor"]
+
+
+def test_risk_js_modulu():
+    m = betik("risk_olcumu")
+    js = m.js_modulu({"ozet": {"a": 1}, "hisseler": {"Ş": {"sektor": "Finans"}}})
+    assert js.splitlines()[-1] == 'export const RISK_OLCUMU = {"ozet":{"a":1},"hisseler":{"Ş":{"sektor":"Finans"}}};'

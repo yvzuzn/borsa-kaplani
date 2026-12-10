@@ -2,6 +2,7 @@ import "fake-indexeddb/auto";
 import { describe, expect, it, vi } from "vitest";
 import { portfoyEkraniKur } from "../src/ekranlar/portfoy.js";
 import { portfoyDeposu } from "../src/portfoy_deposu.js";
+import { alarmDeposu } from "../src/alarm.js";
 
 const OZETLER = {
   THYAO: { tarih: "2026-12-09", fiyat: 301.5, degisim_yuzde: 1, rsi: 50, rsi_sinyal: "nötr" },
@@ -9,15 +10,28 @@ const OZETLER = {
 };
 let n = 0;
 
-async function kur({ ozetler = OZETLER, depo: verilenDepo, bugun = "2026-12-09" } = {}) {
+const OLCUM = {
+  ozet: { tek_hisse_medyan: -29.8, bes_hisse_ayni_sektor: -20.4, bes_hisse_farkli_sektor: -19.5, piyasa_sepeti: -12.5 },
+  donem: ["2014-01-01", "2026-12-10"],
+  hisseler: { THYAO: { sektor: "Sanayi", kotu60: -28.4 }, ASELS: { sektor: "Sanayi", kotu60: -24.1 } },
+  sektorler: { Sanayi: { adet: 80, kotu60: -21.5 } },
+};
+const bellekDepo = () => {
+  const m = new Map();
+  return { oku: (k) => m.get(k) ?? null, yaz: (k, v) => m.set(k, v) };
+};
+
+async function kur({ ozetler = OZETLER, depo: verilenDepo, bugun = "2026-12-09", ayarDepo = bellekDepo(),
+  alarmlar = alarmDeposu(bellekDepo()) } = {}) {
   document.body.innerHTML = '<div id="k"></div>';
   const kok = document.getElementById("k");
   const depo = verilenDepo ?? portfoyDeposu({ ad: `ekran-${++n}`, bugun: () => bugun });
   const hisseAc = vi.fn();
   const ekran = await portfoyEkraniKur(kok, {
     depo, ozetGetir: async () => ozetler, listeGetir: async () => ["ASELS", "THYAO"], hisseAc, bugun: () => bugun,
+    ayarDepo, olcum: OLCUM, alarmlar,
   });
-  return { kok, depo, hisseAc, ekran };
+  return { kok, depo, hisseAc, ekran, ayarDepo, alarmlar };
 }
 
 async function islemGir(kok, { tur = "alis", sembol, adet, fiyat, tarih = "2026-11-01", komisyon = "" }) {
@@ -384,5 +398,108 @@ describe("portföy karnesi", () => {
   it("kıyas fonksiyonu verilmezse karne gizli kalır", async () => {
     const { kok } = await kur();
     expect(kok.querySelector('[data-alan="karne-bolum"]').hidden).toBe(true);
+  });
+});
+
+describe("portföy ekranı: risk araçları", () => {
+  const yazAlan = (kok, ad, deger) => {
+    const g = kok.querySelector(`[name=${ad}]`);
+    g.value = deger;
+    g.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+
+  it("her hissede zarar-kes fiyatını ve uzaklığını gösterir", async () => {
+    const { kok } = await kur();
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "300" });
+    const [satir] = hisseSatirlari(kok);
+    // 300 × 0,85 = 255; güncel 301,5 → %15,4 uzakta
+    expect(satir.textContent).toContain("Zarar-kes 255,00");
+    expect(satir.textContent).toContain("%15,4 uzakta");
+    expect(satir.dataset.zararKes).toBeUndefined();
+    expect(kok.querySelector('[data-tur="zarar-kes"]')).toBeNull();
+  });
+
+  it("fiyat zarar-kes seviyesine inince üstte uyarır", async () => {
+    const { kok } = await kur();
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "360" });
+    expect(kok.querySelector("[data-alan=risk-uyari-bolum]").hidden).toBe(false);
+    const u = metin(kok, "risk-uyarilari");
+    expect(u).toContain("THYAO zarar-kes seviyesinin altında");
+    expect(u).toContain("301,50");
+    expect(u).toContain("306,00");
+    expect(hisseSatirlari(kok)[0].dataset.zararKes).toBe("tetiklendi");
+  });
+
+  it("tek hisseye fazla yüklenmeyi ölçülen kötü dönem düşüşüyle anlatır", async () => {
+    const { kok } = await kur();
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "280" });
+    const u = metin(kok, "risk-uyarilari");
+    expect(u).toContain("THYAO portföyün %100,0'ı");
+    expect(u).toContain("-%28,4");
+    expect(u).toContain("portföy -%28,4");
+  });
+
+  it("sınır altındaki hisseler için uyarmaz", async () => {
+    const { kok } = await kur();
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "280" });
+    await islemGir(kok, { sembol: "asels", adet: "43", fiyat: "70" });
+    yazAlan(kok, "ayar-hisseSiniri", "60");
+    kok.querySelector("[name=ayar-hisseSiniri]").dispatchEvent(new Event("change", { bubbles: true }));
+    await vi.waitFor(() => expect(kok.querySelector("[data-alan=risk-uyari-bolum]").hidden).toBe(true));
+  });
+
+  it("ne kadar almalıyım: sermaye, risk ve zarar-kesle adet hesaplar", async () => {
+    const { kok } = await kur();
+    yazAlan(kok, "risk-sembol", "asels");
+    expect(kok.querySelector("[name=risk-fiyat]").value).toBe("70,00");
+    yazAlan(kok, "risk-sermaye", "100.000");
+    // 1.000 TL risk / (70 × 0,15 = 10,5) = 95 adet
+    const s = metin(kok, "pozisyon-sonuc");
+    expect(s).toContain("95 adet");
+    expect(s).toContain("6.650,00 TL");
+    expect(s).toContain("59,50 TL");
+    expect(s).toContain("997,50 TL");
+    expect(s).toContain("-%24,1");
+  });
+
+  it("sermaye boşken portföy değerini kullanır", async () => {
+    const { kok } = await kur();
+    await islemGir(kok, { sembol: "thyao", adet: "100", fiyat: "280" });
+    expect(kok.querySelector("[name=risk-sermaye]").placeholder).toContain("30.150");
+  });
+
+  it("ayar değişince hesap ve uyarılar yenilenir, ayar telefonda kalır", async () => {
+    const { kok, ayarDepo } = await kur();
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "300" });
+    yazAlan(kok, "ayar-zararKesYuzde", "10");
+    kok.querySelector("[name=ayar-zararKesYuzde]").dispatchEvent(new Event("change", { bubbles: true }));
+    await vi.waitFor(() => expect(hisseSatirlari(kok)[0].textContent).toContain("Zarar-kes 270,00"));
+    expect(JSON.parse(ayarDepo.oku("risk")).zararKesYuzde).toBe(10);
+  });
+
+  it("tek dokunuşla eldeki hisselere zarar-kes fiyat alarmı kurar, ikinci kez kurmaz", async () => {
+    const { kok, alarmlar } = await kur();
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "300" });
+    await islemGir(kok, { sembol: "asels", adet: "10", fiyat: "80" });
+    const dugme = kok.querySelector("[data-alan=zarar-kes-alarm]");
+    expect(dugme.hidden).toBe(false);
+    dugme.click();
+    const kurulan = alarmlar.oku().map(({ sembol, olcu, yon, esik }) => ({ sembol, olcu, yon, esik }));
+    expect(kurulan).toEqual([
+      { sembol: "THYAO", olcu: "fiyat", yon: "altina", esik: 255 },
+      { sembol: "ASELS", olcu: "fiyat", yon: "altina", esik: 68 },
+    ]);
+    expect(metin(kok, "zarar-kes-alarm-mesaj")).toContain("2 hisseye zarar-kes alarmı kuruldu");
+    dugme.click();
+    expect(alarmlar.oku()).toHaveLength(2);
+    expect(metin(kok, "zarar-kes-alarm-mesaj")).toContain("Hepsinde zarar-kes alarmı zaten var");
+  });
+
+  it("geçersiz ayar yazılınca eski değer kalır ve neden söylenir", async () => {
+    const { kok, ayarDepo } = await kur();
+    yazAlan(kok, "ayar-riskYuzde", "50");
+    kok.querySelector("[name=ayar-riskYuzde]").dispatchEvent(new Event("change", { bubbles: true }));
+    expect(metin(kok, "ayar-mesaj")).toContain("0,1 ile 10");
+    expect(ayarDepo.oku("risk")).toBeNull();
   });
 });
