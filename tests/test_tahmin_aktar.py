@@ -371,8 +371,10 @@ def test_main_sure_dolunca_kalan_hisseler_atlanir_hata_sayilmaz(tmp_path, capsys
     assert "süre sınırı" in capsys.readouterr().out
 
 
-def test_main_varsayilan_sure_siniri_var():
-    assert 0 < ta.TAHMIN_SURE_DK <= 45
+def test_main_varsayilan_sure_siniri_is_zaman_asimina_pay_birakir():
+    # Repo açık (2026-12-10, Yavuz): dakika sınırsız, 4 çekirdek → 500 hissenin hepsi her akşam.
+    # Sınır yalnız emniyet: iş 120 dk'da kesilir, öncesindeki ~10 dk + sonrasındaki ~5 dk'ya pay.
+    assert 60 <= ta.TAHMIN_SURE_DK <= 100
 
 
 def test_liste_ozeti_tahmin_tarihini_tasir():
