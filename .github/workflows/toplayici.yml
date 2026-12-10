@@ -119,13 +119,16 @@ jobs:
           wranglerVersion: "4"
           command: pages project create borsa-kaplani --production-branch=main
 
+      # web/ içinden yayınlanır: web/functions (Asistan API'si) ve web/wrangler.toml
+      # (Workers AI bağlaması, ücretsiz kota) de yüklensin.
       - name: Cloudflare Pages'e yayınla
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4"
-          command: pages deploy web/dist --project-name=borsa-kaplani --branch=main
+          workingDirectory: web
+          command: pages deploy dist --project-name=borsa-kaplani --branch=main
 
       - name: Toplayıcı hatasını bildir
         if: steps.topla.outcome == 'failure'
