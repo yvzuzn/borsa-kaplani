@@ -381,3 +381,18 @@ def test_liste_ozeti_tahmin_tarihini_tasir():
     # Süre sınırıyla bazı hisseler eski tahminde kalır; sıralı liste bunu tarihten anlar.
     v = {"tarih": "2026-12-10", "yon": {"gerceklesen": 61.0, "gerceklesen_ornek": 40}}
     assert ta.liste_ozeti(v)["tarih"] == "2026-12-10"
+
+
+def test_main_yeni_hisse_bir_yildan_kisa_veride_atlanir_hata_sayilmaz(tmp_path, capsys):
+    # 2026-12-10: 34 yeni halka arz (< 251 işlem günü) işi kırmızı bitiriyordu; backtest
+    # yapılamayan hisseye tahmin uydurulmaz, atlandığı yazılır, iş başarılı sayılır.
+    eski = tmp_path / "tahmin" / "VEYAS.json"
+    eski.parent.mkdir()
+    eski.write_text('{"eski": true}', encoding="utf-8")
+    kod = ta.main(["VEYAS", "THYAO", "--klasor", str(tmp_path), "--isci", "1"],
+                  getirici=lambda s: ohlcv(78) if s == "VEYAS.IS" else ohlcv(400))
+    assert kod == 0
+    assert not eski.exists()
+    assert (tmp_path / "tahmin" / "THYAO.json").exists()
+    cikti = capsys.readouterr().out
+    assert "VEYAS atlandı" in cikti and "78" in cikti
