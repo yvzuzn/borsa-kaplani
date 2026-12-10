@@ -16,6 +16,7 @@ const KOD = "bk_kod";
 // Girişsiz de açılabilen dosyalar: ana ekran simgesi ve adı bunlardan gelir.
 const ACIK = new Set([
   "/manifest.webmanifest", "/apple-touch-icon.png", "/ikon-192.png", "/ikon-512.png", "/ikon-maskable-512.png",
+  "/acilis-1179x2556.png", "/acilis-1290x2796.png",
 ]);
 
 const metin = new TextEncoder();
