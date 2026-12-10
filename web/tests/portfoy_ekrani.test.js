@@ -361,3 +361,28 @@ describe("portföy ekranı: anlık fiyat", () => {
     expect(metin(kok, "fiyat-notu")).toBe("Anlık fiyat (14:46) dolduruldu; alış fiyatın farklıysa değiştir.");
   });
 });
+
+describe("portföy karnesi", () => {
+  it("kıyas verisi varsa işlemlerden sonra karne bölümü BIST 100 ile kıyaslar", async () => {
+    document.body.innerHTML = '<div id="k"></div>';
+    const kok = document.getElementById("k");
+    const depo = portfoyDeposu({ ad: `karne-${++n}`, bugun: () => "2026-12-09" });
+    await depo.ekle({ tur: "alis", sembol: "THYAO", adet: "10", fiyat: "300", tarih: "2026-11-02" });
+    const kiyas = { zaman: "2026-12-09T18:45:00+03:00", seriler: {
+      XU100: { ad: "BIST 100", aylik: false, noktalar: [["2026-11-02", 10000], ["2026-12-09", 11000]] } } };
+    await portfoyEkraniKur(kok, {
+      depo, ozetGetir: async () => OZETLER, listeGetir: async () => ["THYAO"], hisseAc: vi.fn(),
+      bugun: () => "2026-12-09", kiyasGetir: async () => kiyas, hisseGetir: vi.fn(),
+    });
+    const bolum = kok.querySelector('[data-alan="karne-bolum"]');
+    await vi.waitFor(() => expect(bolum.hidden).toBe(false));
+    // 3.000 TL → BIST 100'de 3.300 TL; portföy 10 × 301,5 = 3.015 TL
+    expect(bolum.querySelector('tr[data-kod="XU100"]').textContent).toContain("3.300,00");
+    expect(bolum.querySelector('tr[data-kod="XU100"]').textContent).toContain("285,00 TL geride");
+  });
+
+  it("kıyas fonksiyonu verilmezse karne gizli kalır", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector('[data-alan="karne-bolum"]').hidden).toBe(true);
+  });
+});

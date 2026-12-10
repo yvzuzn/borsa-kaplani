@@ -7,6 +7,7 @@ import { hisseAra } from "../hisse_adlari.js";
 import { hisseAdresi } from "../yonlendirme.js";
 import { UYARI_METNI } from "../ayarlar.js";
 import { enYeniCanli, istanbulSaati, sonIslemBicimle } from "../canli.js";
+import { karneBolumuKur } from "./karne.js";
 
 const isaretliTl = (x) => (x === null ? "–" : `${x > 0 ? "+" : ""}${tlBicimle(x)}`);
 const isaretliSayi = (x) => (x === null ? "–" : `${x > 0 ? "+" : ""}${sayiBicimle(x, 2)}`);
@@ -37,6 +38,8 @@ const SABLON = `
       <h2>Dağılım</h2>
       <ol class="dagilim" data-alan="dagilim"></ol>
     </section>
+
+    <section class="karne" data-alan="karne-bolum" hidden></section>
 
     <section data-alan="hisseler-bolum" hidden>
       <h2>Hisseler</h2>
@@ -96,9 +99,13 @@ const SABLON = `
   </main>
 `;
 
-export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisseAc, bugun = bugunIstanbul }) {
+export async function portfoyEkraniKur(kok, {
+  depo, ozetGetir, listeGetir, hisseAc, bugun = bugunIstanbul, kiyasGetir = null, hisseGetir = null,
+}) {
   kok.innerHTML = SABLON;
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
+  // Karne: BIST 100, dolar, altın ve enflasyonla kıyas (kiyas.json yoksa gizli kalır).
+  const karne = kiyasGetir ? karneBolumuKur($("karne-bolum"), { kiyasGetir, hisseGetir }) : null;
   const form = kok.querySelector("form");
   const alan = (ad) => form.querySelector(`[name="${ad}"]`);
   alan("tarih").value = bugun();
@@ -142,6 +149,7 @@ export async function portfoyEkraniKur(kok, { depo, ozetGetir, listeGetir, hisse
       return;
     }
     const { satirlar, toplam } = ozet;
+    karne?.ciz(islemler, toplam, bugun()).catch(() => {});
 
     $("toplam-deger").textContent = tlBicimle(toplam.deger);
     const kz = $("toplam-kz");
