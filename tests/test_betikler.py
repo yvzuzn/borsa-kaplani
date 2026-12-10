@@ -91,3 +91,21 @@ def test_beklenen_backtest_satirlari():
     s = betik("beklenen_backtest").satirlar(ohlcv(), "DENEME", 0.05)
     assert [r["Ufuk"] for r in s] == [1, 5]
     assert all(r["Hüküm"] for r in s)
+
+
+def test_ustalar_testi_tablosu_ve_raporu():
+    m = betik("ustalar_testi")
+    veriler = {f"H{i}": ohlcv(n=900, tohum=i) for i in range(40)}
+    p = m.panel_kur(veriler)
+    # fazla getiri her gün kesitte ~0 ortalamalı
+    assert abs(p["fazla20"].mean(axis=1).dropna()).max() < 1e-12
+    t = m.tablo(p)
+    assert set(t["kural"]) == set(m.SINANAN) and set(t["ufuk"]) == set(m.UFUKLAR)
+    assert t["sonuc"].isin(["İşe yarıyor", "İşe yaramıyor", "Ters çalışıyor"]).all()
+    endeks = veriler["H0"]["kapanis"]
+    mm = m.piyasa_yonu(p, endeks)
+    z = [r for ad in m.SINANAN for r in m.zarar_kes_olcumu(p, ad)]
+    assert z and all(r["ort"] >= -1 and r["kesilen"] <= 1 for r in z)
+    assert {r["zarar_kes"] for r in z} == {"yok", *m.ZARAR_KESLER}
+    metin = m.rapor(t, mm, z, len(veriler))
+    assert "Minervini" in metin and "yatırım tavsiyesi değildir" in metin
