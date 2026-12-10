@@ -7,6 +7,7 @@ import { bantGunu, beklenenMetni, ozellikAdi, tahminGrafigiSvg, UFUK_SECENEKLERI
 import { hisseAra } from "../hisse_adlari.js";
 import { VeriYokHatasi } from "../veri.js";
 import { gelismeKartiHtml } from "../gelisme.js";
+import { analizKartiHtml, mumKartiHtml, mumKataloguHtml } from "../mum.js";
 import { ihtimalEtiketi, SIRA_UFUKLARI, tahminSiralamasi, VARSAYILAN_SIRA_UFKU } from "../siralama.js";
 import { tahminAdresi } from "../yonlendirme.js";
 
@@ -77,6 +78,8 @@ const SABLON = `
            bolumHtml(...) ile bir <details class="kart bolum"> ekleyin; özetini bolumOzeti() yazar. -->
       <h3 class="bolumler-baslik">Neden? Ayrıntılar</h3>
       <div class="bolumler" data-alan="bolumler">
+        ${bolumHtml("analiz", "Analiz puanı", `<div class="analiz" data-alan="analiz" hidden></div>`, true)}
+
         ${bolumHtml("gostergeler", "Göstergeler", `
           <h4>Kısa vade (1–10 gün)</h4>
           <p class="not guven-notu" data-alan="kisa-dogrulama"></p>
@@ -124,7 +127,12 @@ const SABLON = `
             </details>
           </div>`)}
 
-        ${bolumHtml("mum", "Mum grafiği", `<div data-alan="mum"></div>`)}
+        ${bolumHtml("mum", "Mum grafiği", `
+          <div data-alan="mum"></div>
+          <details class="mum-katalog" data-alan="mum-katalog">
+            <summary>Tüm mum formasyonları ve BIST'teki geçmiş başarıları</summary>
+            <div data-alan="mum-katalog-icerik"><p class="not">Yükleniyor…</p></div>
+          </details>`)}
 
         ${bolumHtml("haberler", "Haberler", `<div class="gelisme" data-alan="gelisme"></div>`, true)}
 
@@ -147,7 +155,8 @@ const SABLON = `
 `;
 
 export async function tahminEkraniKur(kok, {
-  listeGetir, tahminGetir, gelismeGetir = null, ozetGetir = null, adresGit = null, depo, sembol: istenen = null,
+  listeGetir, tahminGetir, gelismeGetir = null, ozetGetir = null, mumKataloguGetir = null, adresGit = null, depo,
+  sembol: istenen = null,
 }) {
   kok.innerHTML = SABLON;
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
@@ -314,10 +323,14 @@ export async function tahminEkraniKur(kok, {
     $("kisa-gerekceler").innerHTML = s.gerekceler.filter((g) => g.vade === "kisa").map(gerekceHtml).join("");
     $("uzun-gerekceler").innerHTML = s.gerekceler.filter((g) => g.vade === "uzun").map(gerekceHtml).join("");
 
-    const f = veri.mum.formasyonlar;
-    bolumOzeti("mum", f.length ? f.join(", ") : "Belirgin formasyon yok");
-    $("mum").innerHTML = `<p>${f.length ? `Son mumda görülen formasyon: <strong>${f.map(kac).join(", ")}</strong>` : "Belirgin bir formasyon yok."}</p>
-      <p class="not">${kac(veri.mum.not)}</p>`;
+    const a = veri.analiz;
+    $("analiz").innerHTML = analizKartiHtml(a);
+    $("analiz").hidden = !a;
+    kok.querySelector('[data-bolum="analiz"]').hidden = !a;
+    bolumOzeti("analiz", a && typeof a.ortalama === "number" ? `Ortalama ${sayiBicimle(a.ortalama, 1)} / 10` : "");
+    $("mum").innerHTML = mumKartiHtml(veri.mum);
+    const mumAdlari = Array.isArray(veri.mum.detay) ? veri.mum.detay.map((x) => x.ad) : (veri.mum.formasyonlar ?? []);
+    bolumOzeti("mum", mumAdlari.length ? mumAdlari.join(", ") : "Belirgin formasyon yok");
 
     const bt = veri.backtest;
     bolumOzeti("gecmis-basari", `${bt.satirlar.length} model, 2 yıl`);
@@ -443,6 +456,16 @@ export async function tahminEkraniKur(kok, {
         : hata.message);
     }
   }
+
+  // Tüm formasyonların listesi büyük: yalnız açılınca, bir kez yüklenir.
+  let katalogYuklendi = false;
+  $("mum-katalog").addEventListener("toggle", async () => {
+    if (!$("mum-katalog").open || katalogYuklendi) return;
+    katalogYuklendi = true;
+    let k = null;
+    try { k = mumKataloguGetir ? await mumKataloguGetir() : null; } catch { k = null; }
+    $("mum-katalog-icerik").innerHTML = mumKataloguHtml(k);
+  });
 
   kok.querySelector('[data-alan="bant-kart"] .araliklar').addEventListener("click", (e) => {
     const d = e.target.closest("[data-gun]");

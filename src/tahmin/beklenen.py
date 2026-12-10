@@ -181,6 +181,11 @@ def beklenen_degisim(df: pd.DataFrame, ufuk: int = 1, esik: float = 0.05,
     else:
         guvenilir, etiket = True, GUVENILIR
 
+    # Model bugünkü gibi aynı yönü söylediği geçmiş günlerde fiyat gerçekten yükseldi mi?
+    ayni = degerlendirme[np.sign(degerlendirme["tahmin"]) == np.sign(merkez)]
+    d["ayni_yon_ornek"] = int(len(ayni))
+    d["ayni_yon_yukselis"] = float((ayni["gercek"] > 0).mean() * 100) if len(ayni) else None
+
     son_k = float(df["kapanis"].iloc[-1])
     alt_o, ust_o = merkez + q1, merkez + q2
     return {

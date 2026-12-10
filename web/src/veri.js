@@ -83,6 +83,11 @@ export async function tahminGetir(sembol) {
   return veri;
 }
 
+/** Tüm mum formasyonları + BIST'teki geçmiş başarıları: mum_formasyonlari.json. Yoksa null. */
+export async function mumKataloguGetir() {
+  return await jsonGetir("mum_formasyonlari.json");
+}
+
 /** Şirketin son önemli gelişmeleri: gelisme/<SEMBOL>.json (python -m src.gelismeler). Yoksa null. */
 export async function gelismeGetir(sembol) {
   return await jsonGetir(`gelisme/${sembol}.json`);

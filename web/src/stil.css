@@ -688,3 +688,29 @@ body::after {
 .bolum .beklenen-sayi { font-size: 26px; }
 .bolum .yon-olasilik { font-size: 18px; }
 .bolum .araliklar { margin-top: 12px; }
+
+/* --- Analiz özeti (10 üzerinden etken puanları) ve mum formasyonları --- */
+.analiz-ortalama { font-size: 18px; margin: 6px 0 10px; }
+.analiz-ortalama strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.etkenler { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.etkenler li { border-top: 1px solid var(--izgara); padding-top: 8px; }
+.etken-satir { display: flex; align-items: baseline; gap: 8px; }
+.etken-ad { flex: 1; font-weight: 600; }
+.etken-puan { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.puan-cubuk { height: 6px; border-radius: 3px; background: var(--izgara); margin: 6px 0 4px; overflow: hidden; }
+.puan-cubuk i { display: block; height: 100%; background: var(--vurgu); border-radius: 3px; }
+.etkenler .not { margin: 0; }
+.nedenler { margin-top: 14px; border-top: 1px solid var(--cizgi); padding-top: 8px; }
+.neden-baslik { margin: 4px 0; }
+.nedenler h4 { margin: 12px 0 4px; font-size: 15px; }
+.nedenler p { margin: 0; font-size: 14px; line-height: 1.45; }
+.mum-formasyon { border-top: 1px solid var(--izgara); padding-top: 8px; margin-top: 8px; }
+.mum-formasyon h4 { margin: 0 0 4px; font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mum-formasyon p { margin: 4px 0; font-size: 14px; }
+.mum-puan { margin: 10px 0 2px; font-weight: 600; }
+.mum-katalog { margin-top: 12px; }
+.mum-katalog > summary { font-weight: 600; cursor: pointer; }
+.mum-katalog h4 { margin: 14px 0 4px; }
+.katalog-satir { border-top: 1px solid var(--izgara); padding: 6px 0; }
+.katalog-satir summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.katalog-satir p { margin: 4px 0; font-size: 14px; }

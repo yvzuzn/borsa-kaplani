@@ -114,6 +114,40 @@ describe("Tahmin ekranı", () => {
     expect(metin(kok, "kisa-gerekceler")).toContain("MACD");
   });
 
+  it("analiz özeti: etken puanları, ortalama ve mum grafiği yorumu başlığı", async () => {
+    const v = ornek();
+    v.analiz = {
+      etkenler: [{ ad: "Mum grafiği (5 iş günü)", puan: 5.2, oran: 52, ornek: 900, dayanak: "tüm günler" }],
+      ortalama: 5.2, ortalama_not: "basit ortalama",
+      nedenler: [{ baslik: "Mum grafiği yorumu", metin: "Son mumda Çekiç oluştu." }],
+    };
+    const { kok } = await kur(v);
+    expect(kok.querySelector('[data-alan="analiz"]').hidden).toBe(false);
+    expect(metin(kok, "analiz")).toContain("5,2 / 10");
+    expect(metin(kok, "analiz")).toContain("Mum grafiği yorumu");
+  });
+
+  it("analiz yoksa (eski dosya) kart gizli", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector('[data-alan="analiz"]').hidden).toBe(true);
+  });
+
+  it("tüm mum formasyonları listesi açılınca bir kez yüklenir", async () => {
+    const mumKataloguGetir = vi.fn(async () => ({
+      aciklama: "a", gruplar: { tekli: "Tekli" },
+      formasyonlar: [{ kod: "cekic", ad: "Çekiç (Hammer)", grup: "tekli", yon: 1, sinyal: "Yükseliş dönüşü",
+        yapi: "y", yorum: "z", olay: 5, yukselis: 60, sonuc: "Yetersiz örnek" }],
+    }));
+    const { kok } = await kur(ornek(), { mumKataloguGetir });
+    const d = kok.querySelector('[data-alan="mum-katalog"]');
+    expect(mumKataloguGetir).not.toHaveBeenCalled();
+    d.open = true;
+    d.dispatchEvent(new Event("toggle"));
+    await vi.waitFor(() => expect(metin(kok, "mum-katalog")).toContain("Çekiç (Hammer)"));
+    d.dispatchEvent(new Event("toggle"));
+    expect(mumKataloguGetir).toHaveBeenCalledTimes(1);
+  });
+
   it("mum formasyonunu bilgi olarak gösterir", async () => {
     const { kok } = await kur();
     expect(metin(kok, "mum")).toContain("Çekiç");
@@ -517,7 +551,7 @@ describe("Tahmin detayı: derli toplu düzen", () => {
     const bolumler = [...kok.querySelectorAll('[data-alan="bolumler"] > details.bolum')]
       .map((d) => d.dataset.bolum);
     expect(bolumler).toEqual(
-      ["gostergeler", "fiyat-araligi", "modeller", "mum", "haberler", "gecmis-basari"]);
+      ["analiz", "gostergeler", "fiyat-araligi", "modeller", "mum", "haberler", "gecmis-basari"]);
     for (const d of kok.querySelectorAll("details.bolum")) {
       expect(d.querySelector("summary .bolum-ozet")).not.toBeNull();
     }

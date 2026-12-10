@@ -109,3 +109,13 @@ def test_ustalar_testi_tablosu_ve_raporu():
     assert {r["zarar_kes"] for r in z} == {"yok", *m.ZARAR_KESLER}
     metin = m.rapor(t, mm, z, len(veriler))
     assert "Minervini" in metin and "yatırım tavsiyesi değildir" in metin
+
+
+def test_mum_tum_testi_istatistik_ve_tablo():
+    m = betik("mum_tum_testi")
+    veriler = {"AAA": ohlcv(tohum=1), "BBB": ohlcv(tohum=2)}
+    ist = m.rapor(veriler)
+    assert ist["hisse_sayisi"] == 2
+    assert ist["tum_gun"] > 0
+    tablo = m.markdown_tablo(ist)
+    assert "| Formasyon |" in tablo and "Çekiç (Hammer)" in tablo
