@@ -4,7 +4,8 @@
 
 Piyasa adımı her çalışmada bist500.txt ile; fiyat (izlenecekler + bist500.txt) ve
 tahmin (izlenecekler + bist500.txt, tüm çekirdeklerde paralel) yalnız kapanışta; KAP haberi yalnız izlenecekler.txt;
-şirket gelişmeleri (izlenecekler + bist500.txt, src.gelismeler) açılış ve kapanışta.
+şirket gelişmeleri (izlenecekler + bist500.txt, src.gelismeler) ve Haberler ekranı
+(src.radar: patlama / sert düşüş adayları) açılış ve kapanışta.
 
 Sırayla: fiyatlar ve hisse ekranı JSON'u (src.disa_aktar); yalnız kapanış
 çalıştırmasında KAP bildirim duygusu (src.haber_aktar; Yavuz'un kararı: KAP'tan
@@ -31,7 +32,9 @@ from src.disa_aktar import IZLENECEKLER_DOSYASI, _json_yaz, sembol_dosyasi_oku
 YALNIZ_KAPANISTA = {"fiyat", "haber", "tahmin"}
 # Şirket gelişmeleri (haber başlıkları, src.gelismeler): sabah seans öncesi ve akşam; bütün
 # hisseler (izlenenler + BIST 500). Google Haberler akışı ücretsiz; günde 2 × ~500 istek.
-YALNIZ_ACILIS_VE_KAPANISTA = {"gelisme"}
+YALNIZ_ACILIS_VE_KAPANISTA = {"gelisme", "radar"}
+# Haberler ekranı (src.radar): patlama / sert düşüş adayları veritabanındaki kesin kapanışlardan,
+# haberler gelişme dosyalarından; internete çıkmaz, saniyeler sürer. Gelişmelerden sonra çalışır.
 # Evrenler: fiyat/gösterge ve Piyasa ekranı BIST 500 (Yavuz, 2026-12-09); ağır tahminler
 # (backtest, LightGBM, ARIMA) da BIST 500 (Yavuz, 2026-12-10; önceden BIST 100). Gösterge
 # hesabı hızlandırıldı ve tahmin paralel çalışır, böylece ücretsiz Actions süresine sığar.
@@ -84,8 +87,9 @@ HABER_ACIK = False
 
 
 def varsayilan_adimlar():
-    from src import disa_aktar, gelismeler, piyasa_aktar, tahmin_aktar
-    adimlar = [("piyasa", piyasa_aktar.main), ("fiyat", disa_aktar.main), ("gelisme", gelismeler.main)]
+    from src import disa_aktar, gelismeler, piyasa_aktar, radar, tahmin_aktar
+    adimlar = [("piyasa", piyasa_aktar.main), ("fiyat", disa_aktar.main), ("gelisme", gelismeler.main),
+               ("radar", radar.main)]
     if HABER_ACIK:
         from src import haber_aktar
         adimlar.append(("haber", haber_aktar.main))
