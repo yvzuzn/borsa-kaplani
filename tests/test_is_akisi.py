@@ -50,6 +50,26 @@ def test_yayin_web_klasorunden_yapilir_ki_asistan_api_ve_ai_baglamasi_yuklensin(
     assert Path("web/functions/api/asistan.js").exists()
 
 
+def test_bildirim_servisi_siteyi_durdurmaz_ama_is_kirmizi_biter():
+    kur = adim("Bildirim servisini kur")
+    assert "continue-on-error: true" in kur and "__KV_ID__" in kur and "wrangler@4 deploy" in kur
+    assert "values/piyasa_verisi" in kur
+    assert "continue-on-error: true" in adim("Bildirim verisini hazırla")
+    assert "steps.bildirim.outcome == 'failure'" in adim("Bildirim servisi hatasını bildir")
+    # Worker yoksa servis bağlaması Pages yayınını bozmasın; bağlama yayından önce çıkarılır.
+    cikar = adim("Bildirim servisi yoksa Pages bağlamasını çıkar")
+    assert "web/wrangler.toml" in cikar
+    assert AKIS.index("- name: Bildirim servisini kur") < AKIS.index("- name: Cloudflare Pages'e yayınla")
+    assert AKIS.index("- name: Web testleri ve derleme") < AKIS.index("- name: Bildirim servisini kur")
+
+
+def test_bildirim_worker_ayari():
+    toml = Path("web/bildirim/wrangler.toml").read_text(encoding="utf-8")
+    assert 'id = "__KV_ID__"' in toml and "workers_dev = false" in toml and "crons" in toml
+    pages = Path("web/wrangler.toml").read_text(encoding="utf-8")
+    assert 'service = "borsa-kaplani-bildirim"' in pages and pages.rstrip().endswith('service = "borsa-kaplani-bildirim"')
+
+
 def test_tahmin_arsivi_onbellekten_bagimsiz_karne_dalinda_kalici():
     # Önbellek silinebilir: tahmin arşivi repodaki "karne" dalına yazılır (değişmez geçmiş).
     assert "contents: write" in AKIS

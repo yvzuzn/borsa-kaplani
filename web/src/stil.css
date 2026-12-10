@@ -388,6 +388,20 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .alarm-dugmeler button { padding: 6px 8px; border: 0; background: none; color: var(--soluk); font-size: 13px; cursor: pointer; }
 .alarm-dugmeler [data-yeniden] { color: var(--murekkep); font-weight: 600; }
 
+/* Telefona bildirim kartı (Alarmlar ekranının üstü). */
+.bildirim-karti { margin-bottom: 14px; padding: 14px; background: var(--yuzey); border-radius: 14px; }
+.bildirim-karti h2 { margin: 0 0 6px; }
+.bildirim-karti > p:first-of-type { margin: 0 0 10px; font-size: 14px; color: var(--soluk); }
+.bildirim-dugmeler { display: flex; flex-wrap: wrap; gap: 8px; }
+.bildirim-dugmeler button:not(.kaydet) {
+  min-height: 44px; padding: 8px 12px; border: 1px solid var(--cizgi); border-radius: 10px;
+  background: none; color: var(--murekkep); font-size: 15px; cursor: pointer;
+}
+.bildirim-dugmeler button[hidden] { display: none; }
+.bildirim-secenek { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 15px; }
+.bildirim-secenek[hidden] { display: none; }
+.bildirim-secenek input { width: 20px; height: 20px; }
+
 /* Tetiklenen alarm: ekranın üstünde, hangi sekmede olursan ol. */
 .alarm-bildirimi {
   position: fixed; z-index: 20; left: 12px; right: 12px;
@@ -560,7 +574,7 @@ body::after {
 
 /* Kartlar: yarı saydam cam, ince parlak kenar, yumuşak gölge. */
 .ozet, .grafik, .izleme, .toplam, .dagilim, .islem-formu, .islemler,
-.alarm-formu, .alarmlar, .tahmin .kart, .kart.haber {
+.alarm-formu, .alarmlar, .bildirim-karti, .tahmin .kart, .kart.haber {
   box-shadow: 0 0 0 1px var(--cam-kenar), var(--cam-golge);
 }
 
