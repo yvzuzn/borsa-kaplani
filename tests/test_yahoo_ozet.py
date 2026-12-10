@@ -38,3 +38,13 @@ def test_temel_ozetleri_fk_pddd_ve_ozsermaye_karliligi():
     assert t["A.IS"] == {"fk": 8.0, "pddd": 1.2, "ozk": 0.2}
     # zararda F/K yok (Yahoo vermez) → negatif hisse başı kârla belirtilir; defter 0 → ROE yok
     assert t["B.IS"] == {"fk": None, "pddd": 0.7, "ozk": None, "zarar": True}
+
+
+def test_bilanco_baska_para_biriminde_ise_oranlar_verilmez():
+    # 2026-12-10 THYAO: fiyat TRY, bilanço USD → Yahoo PD/DD 18,6 (gerçekte ~1'in altında)
+    def istek(semboller):
+        return {"quoteResponse": {"result": [
+            {"symbol": "THYAO.IS", "currency": "TRY", "financialCurrency": "USD",
+             "priceToBook": 18.6, "epsTrailingTwelveMonths": -9.37, "bookValue": 16.85}]}}
+    assert yo.temel_ozetleri(["THYAO.IS"], istek=istek)["THYAO.IS"] == {
+        "fk": None, "pddd": None, "ozk": None, "para_birimi": "USD"}

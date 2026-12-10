@@ -183,6 +183,7 @@ def test_zirveden_cok_uzak_dali():
                                           "Buffett", "%20,0", "Lynch", "test edilemedi"]),
     ({"fk": 20, "pddd": 2, "ozk": 0.05}, ["F/K 20,0", "sağlanmıyor", "%5,0"]),
     ({"fk": -3, "pddd": None, "ozk": None}, ["zarar", "özsermaye kârlılığı verisi yok"]),
+    ({"fk": None, "pddd": None, "ozk": None, "para_birimi": "USD"}, ["USD ile raporluyor", "gösterilmiyor"]),
 ])
 def test_graham_buffett_lynch_bilgisi(temel, parca):
     _, G = uzun_vade_puanla(tablo(np.linspace(100, 120, 300)), temel)

@@ -253,7 +253,11 @@ def _temel_bilgisi(temel: dict | None, ekle) -> None:
     """Graham, Buffett, Lynch: bugünkü değerler ve kitaptaki ölçüt; puana katılmaz."""
     temel = temel or {}
     fk, pddd, ozk = temel.get("fk"), temel.get("pddd"), temel.get("ozk")
-    if _bos(fk) and _bos(pddd):
+    if temel.get("para_birimi"):
+        ekle(0, f"Graham/Buffett: şirket bilançosunu {temel['para_birimi']} ile raporluyor; Yahoo'nun "
+                f"F/K, PD/DD ve kârlılık değerleri TL fiyatla karıştığı için yanlış, gösterilmiyor. "
+                f"{TEST_EDILEMEDI}")
+    elif _bos(fk) and _bos(pddd):
         ekle(0, f"Graham (F/K, PD/DD): temel veri yok. {TEST_EDILEMEDI}")
     else:
         parca = []
@@ -269,7 +273,9 @@ def _temel_bilgisi(temel: dict | None, ekle) -> None:
             parca.append(f"çarpım {_sayi(carpim)}; Graham ölçütü (F/K ≤ 15 ve çarpım ≤ 22,5) "
                          f"{'sağlanıyor' if uygun else 'sağlanmıyor'}")
         ekle(0, f"Graham: {', '.join(parca)}. {TEST_EDILEMEDI}")
-    if _bos(ozk):
+    if temel.get("para_birimi"):
+        pass
+    elif _bos(ozk):
         ekle(0, f"Buffett: özsermaye kârlılığı verisi yok. {TEST_EDILEMEDI}")
     else:
         ekle(0, f"Buffett: özsermaye kârlılığı %{_sayi(ozk * 100)} (ölçüt: yıllarca ≥ %15; yalnız son "
