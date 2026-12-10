@@ -21,7 +21,7 @@ const json = (veri, status = 200) => new Response(JSON.stringify(veri), {
 
 const sayi = (x) => (typeof x === "number" && Number.isFinite(x) ? x : null);
 
-function satirAyikla(s) {
+export function satirAyikla(s) {
   const fiyat = sayi(s?.close?.at?.(-1));
   const zaman = sayi(s?.timestamp?.at?.(-1));
   const degisim = sayi(s?.fulldayChangePercent);

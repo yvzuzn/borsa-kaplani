@@ -9,6 +9,19 @@ const SABLON = `
     <h1 class="ekran-adi">Alarmlar</h1>
   </header>
   <main class="icerik">
+    <section class="bildirim-karti" data-alan="bildirim" hidden>
+      <h2>Telefona bildirim</h2>
+      <p data-alan="bildirim-durum"></p>
+      <div class="bildirim-dugmeler">
+        <button type="button" class="kaydet" data-bildirim="ac" hidden>Bildirimlere izin ver</button>
+        <button type="button" data-bildirim="dene" hidden>Deneme bildirimi gönder</button>
+        <button type="button" data-bildirim="kapat" hidden>Bildirimleri kapat</button>
+      </div>
+      <label class="bildirim-secenek" data-alan="aksam-alani" hidden>
+        <input type="checkbox" data-bildirim="aksam" /> Her akşam özet gönder (patlama ve düşüş adayları)</label>
+      <p class="form-mesaj" data-alan="bildirim-mesaj" role="status"></p>
+    </section>
+
     <form class="alarm-formu" autocomplete="off" novalidate>
       <label class="alan">Hisse
         <input name="sembol" type="text" placeholder="THYAO"
@@ -25,17 +38,72 @@ const SABLON = `
     <h2>Kurulu alarmlar</h2>
     <p class="bos" data-alan="bos">Henüz alarm yok. Yukarıdan bir koşul yazıp kur.</p>
     <ul class="alarmlar" data-alan="liste"></ul>
-    <p class="dipnot">Alarmlar uygulama açıkken birkaç dakikada bir ve uygulamaya her dönüşünde kontrol edilir. Veriler günde 4 kez güncellenir; bildirim gönderilmez.</p>
+    <p class="dipnot">Alarmlar uygulama açıkken birkaç dakikada bir ve uygulamaya her dönüşünde kontrol edilir. Bildirimler açıksa borsa açıkken (10:00–18:30) 5 dakikada bir sunucuda da kontrol edilir ve uygulama kapalıyken telefona bildirim gelir. Fiyat Yahoo'dan ~15 dk gecikmeli, RSI günde 4 kez güncellenir.</p>
     <p class="uyari">${UYARI_METNI}</p>
   </main>
 `;
 
-export async function alarmEkraniKur(kok, { alarmlar, ozetGetir, kontrolEt = () => {} }) {
+const BILDIRIM_METINLERI = {
+  "ana-ekran": "Bildirim için uygulamayı ana ekrandan açmalısın: Safari'de Paylaş → Ana Ekrana Ekle, sonra ana ekrandaki simgeden aç.",
+  yok: "Bu tarayıcı bildirim desteklemiyor. iPhone'da ana ekrana eklenmiş uygulamada çalışır (iOS 16.4 ve sonrası).",
+  reddedildi: "Bildirim izni kapalı. iPhone Ayarlar → Bildirimler → Borsa Kaplanı'ndan açıp buraya dön.",
+  kapali: "Alarm tutunca uygulama kapalıyken de telefonuna bildirim gelsin. Alarmların Cloudflare'de de saklanır; portföy yalnız telefonda kalır.",
+  acik: "Bildirimler açık. Alarm tutunca uygulama kapalıyken de telefonuna bildirim gelir.",
+};
+
+function bildirimKartiKur(kart, bildirimler) {
+  if (!bildirimler) return;
+  kart.hidden = false;
+  const $ = (s) => kart.querySelector(s);
+  const dugme = (ad) => $(`[data-bildirim="${ad}"]`);
+  const mesaj = (m, ton = "notr") => { $('[data-alan="bildirim-mesaj"]').textContent = m; $('[data-alan="bildirim-mesaj"]').dataset.ton = ton; };
+
+  async function ciz() {
+    const d = bildirimler.durum();
+    const acik = d.destek === "var" && d.acik && d.izin === "granted";
+    const anahtar = d.destek !== "var" ? d.destek : d.izin === "denied" ? "reddedildi" : acik ? "acik" : "kapali";
+    $('[data-alan="bildirim-durum"]').textContent = BILDIRIM_METINLERI[anahtar];
+    dugme("ac").hidden = anahtar !== "kapali";
+    dugme("dene").hidden = dugme("kapat").hidden = $('[data-alan="aksam-alani"]').hidden = !acik;
+    if (acik) {
+      try { dugme("aksam").checked = (await bildirimler.ayarlarGetir()).aksam !== false; } catch { /* ağ yok */ }
+    }
+  }
+
+  async function isle(d, is) {
+    d.disabled = true;
+    mesaj("");
+    try { await is(); } catch (h) { mesaj(h?.message ?? String(h), "dusus"); } finally { d.disabled = false; }
+    await ciz();
+  }
+
+  dugme("ac").addEventListener("click", () => isle(dugme("ac"), async () => {
+    await bildirimler.ac();
+    mesaj("Bildirimler açıldı.");
+  }));
+  dugme("dene").addEventListener("click", () => isle(dugme("dene"), async () => {
+    const s = await bildirimler.dene();
+    mesaj(s?.gonderilen ? "Deneme bildirimi gönderildi. Birkaç saniye içinde gelmeli." : "Kayıtlı telefon bulunamadı. Bildirimleri kapatıp yeniden aç.", s?.gonderilen ? "notr" : "dusus");
+  }));
+  dugme("kapat").addEventListener("click", () => isle(dugme("kapat"), async () => {
+    await bildirimler.kapat();
+    mesaj("Bildirimler kapatıldı.");
+  }));
+  dugme("aksam").addEventListener("change", () => isle(dugme("aksam"), async () => {
+    const aksam = dugme("aksam").checked;
+    await bildirimler.ayarKaydet({ aksam });
+    mesaj(aksam ? "Akşam özeti açık." : "Akşam özeti kapalı.");
+  }));
+  ciz();
+}
+
+export async function alarmEkraniKur(kok, { alarmlar, ozetGetir, kontrolEt = () => {}, bildirimler = null }) {
   kok.innerHTML = SABLON;
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
   const form = kok.querySelector("form");
   const alan = (ad) => form.querySelector(`[name="${ad}"]`);
   let ozetler = {};
+  bildirimKartiKur(kok.querySelector('[data-alan="bildirim"]'), bildirimler);
 
   function simdikiDeger(a) {
     const o = ozetler[a.sembol];

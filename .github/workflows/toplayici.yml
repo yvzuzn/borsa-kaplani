@@ -1,6 +1,7 @@
 # Günde 4 kez veri toplar, web uygulamasını derler ve Cloudflare Pages'e yayınlar.
 # Gerekli depo gizli anahtarları (Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# Telefona bildirim servisi (web/bildirim) de aynı anahtarla kurulur; ek gizli anahtar gerekmez.
 # Saatler UTC'dir (İstanbul = UTC+3): 10:15, 12:15, 15:15, 18:45.
 name: Toplayıcı
 
@@ -115,6 +116,57 @@ jobs:
           echo "Anahtarın görebildiği hesaplar:"; api /accounts | jq -c '[.result[]? | .id]'
           echo "Pages erişimi:"; api "/accounts/$CF_HESAP/pages/projects" | jq -c '{success, errors, projeler: [.result[]?.name]}'
 
+      # Telefona anlık bildirim: ayrı Worker (web/bildirim, "borsa-kaplani-bildirim") + Workers KV,
+      # ikisi de ücretsiz plan. KV ad alanı yoksa oluşturulur, kimliği wrangler.toml'a yazılır,
+      # Worker kurulur ve RSI / akşam özeti verisi KV'ye yüklenir. Hata siteyi durdurmaz;
+      # iş en sonda kırmızı biter. Anahtarda Workers Scripts: Edit ve Workers KV Storage: Edit gerekir.
+      - name: Bildirim verisini hazırla
+        continue-on-error: true
+        run: python -m src.bildirim_verisi --klasor web/public/veri --cikti bildirim.json --tur ${{ steps.tur.outputs.tur }}
+
+      - name: Bildirim servisini kur
+        id: bildirim
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          KOK="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces"
+          AD="borsa-kaplani-bildirim"
+          api() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$@"; }
+          ID=$(api "$KOK?per_page=100" | jq -r --arg ad "$AD" '[.result[]? | select(.title == $ad) | .id][0] // empty')
+          if [ -z "$ID" ]; then
+            echo "KV ad alanı yok, oluşturuluyor."
+            ID=$(api -X POST -H "content-type: application/json" "$KOK" -d "{\"title\":\"$AD\"}" | jq -r '.result.id // empty')
+          fi
+          if [ -z "$ID" ]; then
+            echo "::error::KV ad alanı açılamadı. Cloudflare anahtarında Workers KV Storage: Edit izni olmalı."
+            exit 1
+          fi
+          sed -i "s/__KV_ID__/$ID/" web/bildirim/wrangler.toml
+          (cd web/bildirim && npx --yes wrangler@4 deploy)
+          if [ -f bildirim.json ]; then
+            api -X PUT -H "content-type: text/plain" "$KOK/$ID/values/piyasa_verisi" --data-binary @bildirim.json \
+              | jq -c '{success, errors}'
+          fi
+
+      # Worker hiç kurulamadıysa Pages'teki servis bağlaması yayını bozmasın: bağlama çıkarılır,
+      # site bildirimsiz yayınlanır (uygulama "Bildirim servisi henüz kurulmadı" der).
+      - name: Bildirim servisi yoksa Pages bağlamasını çıkar
+        if: steps.bildirim.outcome != 'success'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_HESAP: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          kod=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_HESAP/workers/scripts/borsa-kaplani-bildirim/settings")
+          echo "Bildirim Worker'ı durumu: $kod"
+          if [ "$kod" != "200" ]; then
+            sed -i '/^\[\[services\]\]/,$d' web/wrangler.toml
+            echo "::warning::Bildirim servisi yok; site bildirimsiz yayınlanıyor."
+          fi
+
       # İlk yayında Pages projesi yoksa oluşturur; varsa hata verir ve geçilir.
       - name: Cloudflare Pages projesini hazırla
         continue-on-error: true
@@ -135,6 +187,12 @@ jobs:
           wranglerVersion: "4"
           workingDirectory: web
           command: pages deploy dist --project-name=borsa-kaplani --branch=main
+
+      - name: Bildirim servisi hatasını bildir
+        if: steps.bildirim.outcome == 'failure'
+        run: |
+          echo "::error::Bildirim servisi kurulamadı ya da veri yüklenemedi; site yine de güncellendi. 'Bildirim servisini kur' adımının günlüğüne bak."
+          exit 1
 
       - name: Toplayıcı hatasını bildir
         if: steps.topla.outcome == 'failure'

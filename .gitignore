@@ -39,3 +39,5 @@ web/public/veri/
 # Elle alınan yedek klasörleri
 .yedek-*/
 web/.wrangler/
+bildirim.json
+.wrangler/

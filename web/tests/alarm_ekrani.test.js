@@ -122,3 +122,80 @@ describe("alarm bildirimi (uygulama açıkken)", () => {
     vi.useRealTimers();
   });
 });
+
+describe("Alarmlar ekranı: telefona bildirim kartı", () => {
+  function sahteBildirim(durum = { destek: "var", izin: "default", acik: false }) {
+    const b = {
+      d: { ...durum },
+      durum: () => ({ ...b.d }),
+      ac: vi.fn(async () => { b.d.acik = true; b.d.izin = "granted"; }),
+      kapat: vi.fn(async () => { b.d.acik = false; }),
+      dene: vi.fn(async () => ({ gonderilen: 1, abone: 1 })),
+      ayarlarGetir: vi.fn(async () => ({ aksam: true })),
+      ayarKaydet: vi.fn(async (a) => a),
+    };
+    return b;
+  }
+  async function kurB(bildirimler) {
+    document.body.innerHTML = '<div id="k"></div>';
+    const alarmlar = alarmDeposu(bellekDepo());
+    await alarmEkraniKur(document.getElementById("k"), { alarmlar, ozetGetir: async () => ({}), bildirimler });
+    return document.getElementById("k");
+  }
+  const dugme = (kok, ad) => kok.querySelector(`[data-bildirim="${ad}"]`);
+  const durumMetni = (kok) => kok.querySelector('[data-alan="bildirim-durum"]').textContent;
+  const bekle = () => new Promise((r) => setTimeout(r, 0));
+
+  it("kapalıyken izin düğmesi; basınca açılır, deneme ve akşam özeti görünür", async () => {
+    const b = sahteBildirim();
+    const kok = await kurB(b);
+    expect(dugme(kok, "ac").hidden).toBe(false);
+    expect(dugme(kok, "dene").hidden).toBe(true);
+    dugme(kok, "ac").click();
+    await bekle(); await bekle();
+    expect(b.ac).toHaveBeenCalled();
+    expect(durumMetni(kok)).toMatch(/açık/);
+    expect(dugme(kok, "ac").hidden).toBe(true);
+    expect(dugme(kok, "dene").hidden).toBe(false);
+    expect(dugme(kok, "aksam").checked).toBe(true);
+  });
+
+  it("deneme bildirimi ve akşam özeti ayarı", async () => {
+    const b = sahteBildirim({ destek: "var", izin: "granted", acik: true });
+    const kok = await kurB(b);
+    await bekle();
+    dugme(kok, "dene").click();
+    await bekle();
+    expect(b.dene).toHaveBeenCalled();
+    expect(kok.querySelector('[data-alan="bildirim-mesaj"]').textContent).toMatch(/gönderildi/);
+    dugme(kok, "aksam").checked = false;
+    dugme(kok, "aksam").dispatchEvent(new Event("change"));
+    await bekle();
+    expect(b.ayarKaydet).toHaveBeenCalledWith({ aksam: false });
+  });
+
+  it("hata mesajı gösterilir", async () => {
+    const b = sahteBildirim();
+    b.ac.mockRejectedValue(new Error("Bildirim izni verilmedi."));
+    const kok = await kurB(b);
+    dugme(kok, "ac").click();
+    await bekle(); await bekle();
+    expect(kok.querySelector('[data-alan="bildirim-mesaj"]').textContent).toBe("Bildirim izni verilmedi.");
+  });
+
+  it("Safari sekmesinde ana ekrana ekleme tarifi", async () => {
+    const kok = await kurB(sahteBildirim({ destek: "ana-ekran", izin: "default", acik: false }));
+    expect(durumMetni(kok)).toMatch(/Ana Ekrana Ekle/);
+    expect(dugme(kok, "ac").hidden).toBe(true);
+  });
+
+  it("izin reddedildiyse Ayarlar tarifi", async () => {
+    const kok = await kurB(sahteBildirim({ destek: "var", izin: "denied", acik: false }));
+    expect(durumMetni(kok)).toMatch(/Ayarlar/);
+  });
+
+  it("bildirim istemcisi yoksa kart gizli", async () => {
+    const kok = await kurB(undefined);
+    expect(kok.querySelector('[data-alan="bildirim"]').hidden).toBe(true);
+  });
+});
