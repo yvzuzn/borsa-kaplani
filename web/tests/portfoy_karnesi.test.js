@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { karneHesapla, karneSerisi, seriDegeri } from "../src/karne.js";
+import { karneHesapla, karneSerisi, seriDegeri } from "../src/portfoy_karnesi.js";
 
 const gunluk = (noktalar) => ({ ad: "x", aylik: false, noktalar });
 const aylik = (noktalar, son_ay) => ({ ad: "TÜFE", aylik: true, son_ay, noktalar });

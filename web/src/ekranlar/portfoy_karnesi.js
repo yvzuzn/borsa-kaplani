@@ -1,7 +1,7 @@
 // Portföy ekranındaki "Karne" bölümü: portföyün, aynı parayla BIST 100, dolar, gram altın
 // ve enflasyona (TÜFE) göre durumu; isteyene zaman grafiği (hisse geçmişleri o an indirilir).
 import { htmlKac, sayiBicimle, tarihBicimle, tlBicimle, tonu, yuzdeBicimle } from "../bicim.js";
-import { KIYAS_SIRASI, karneHesapla, karneSerisi } from "../karne.js";
+import { KIYAS_SIRASI, karneHesapla, karneSerisi } from "../portfoy_karnesi.js";
 
 const AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 const ayBicimle = (yilAy) => {

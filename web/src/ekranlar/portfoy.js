@@ -7,7 +7,7 @@ import { hisseAra } from "../hisse_adlari.js";
 import { hisseAdresi } from "../yonlendirme.js";
 import { UYARI_METNI } from "../ayarlar.js";
 import { enYeniCanli, istanbulSaati, sonIslemBicimle } from "../canli.js";
-import { karneBolumuKur } from "./karne.js";
+import { karneBolumuKur } from "./portfoy_karnesi.js";
 
 const isaretliTl = (x) => (x === null ? "–" : `${x > 0 ? "+" : ""}${tlBicimle(x)}`);
 const isaretliSayi = (x) => (x === null ? "–" : `${x > 0 ? "+" : ""}${sayiBicimle(x, 2)}`);

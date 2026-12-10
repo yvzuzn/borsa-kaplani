@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { karneBolumuKur } from "../src/ekranlar/karne.js";
+import { karneBolumuKur } from "../src/ekranlar/portfoy_karnesi.js";
 
 const KIYAS = {
   zaman: "2026-03-02T18:45:00+03:00",
