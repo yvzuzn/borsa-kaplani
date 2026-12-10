@@ -7,6 +7,7 @@ import { bantGunu, beklenenMetni, ozellikAdi, tahminGrafigiSvg, UFUK_SECENEKLERI
 import { hisseAra } from "../hisse_adlari.js";
 import { VeriYokHatasi } from "../veri.js";
 import { gelismeKartiHtml } from "../gelisme.js";
+import { analizKartiHtml, mumKartiHtml, mumKataloguHtml } from "../mum.js";
 import { ihtimalEtiketi, SIRA_UFUKLARI, tahminSiralamasi, VARSAYILAN_SIRA_UFKU } from "../siralama.js";
 import { tahminAdresi } from "../yonlendirme.js";
 
@@ -59,6 +60,8 @@ const SABLON = `
         <p class="not" data-alan="beklenen-aciklama"></p>
       </section>
 
+      <section class="kart analiz" data-alan="analiz" hidden></section>
+
       <section class="kart" data-alan="bant-kart" data-guven="dusuk">
         <h3>Fiyat aralığı tahmini</h3>
         <p class="model">Kullanılan model: <strong data-alan="model"></strong></p>
@@ -106,7 +109,13 @@ const SABLON = `
 
       <section class="kart gelisme" data-alan="gelisme" hidden></section>
 
-      <section class="kart" data-alan="mum"></section>
+      <section class="kart mum-kart">
+        <div data-alan="mum"></div>
+        <details class="mum-katalog" data-alan="mum-katalog">
+          <summary>Tüm mum formasyonları ve BIST'teki geçmiş başarıları</summary>
+          <div data-alan="mum-katalog-icerik"><p class="not">Yükleniyor…</p></div>
+        </details>
+      </section>
 
       <section class="kart">
         <h3>Modellerin geçmiş başarısı</h3>
@@ -128,7 +137,8 @@ const SABLON = `
 `;
 
 export async function tahminEkraniKur(kok, {
-  listeGetir, tahminGetir, gelismeGetir = null, ozetGetir = null, adresGit = null, depo, sembol: istenen = null,
+  listeGetir, tahminGetir, gelismeGetir = null, ozetGetir = null, mumKataloguGetir = null, adresGit = null, depo,
+  sembol: istenen = null,
 }) {
   kok.innerHTML = SABLON;
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
@@ -255,10 +265,9 @@ export async function tahminEkraniKur(kok, {
     $("kisa-gerekceler").innerHTML = s.gerekceler.filter((g) => g.vade === "kisa").map(gerekceHtml).join("");
     $("uzun-gerekceler").innerHTML = s.gerekceler.filter((g) => g.vade === "uzun").map(gerekceHtml).join("");
 
-    const f = veri.mum.formasyonlar;
-    $("mum").innerHTML = `<h3>Son mum</h3>
-      <p>${f.length ? `Görülen formasyon: <strong>${f.map(kac).join(", ")}</strong>` : "Belirgin bir formasyon yok."}</p>
-      <p class="not">${kac(veri.mum.not)}</p>`;
+    $("analiz").innerHTML = analizKartiHtml(veri.analiz);
+    $("analiz").hidden = !veri.analiz;
+    $("mum").innerHTML = mumKartiHtml(veri.mum);
 
     const bt = veri.backtest;
     $("backtest-donem").textContent =
@@ -380,6 +389,16 @@ export async function tahminEkraniKur(kok, {
         : hata.message);
     }
   }
+
+  // Tüm formasyonların listesi büyük: yalnız açılınca, bir kez yüklenir.
+  let katalogYuklendi = false;
+  $("mum-katalog").addEventListener("toggle", async () => {
+    if (!$("mum-katalog").open || katalogYuklendi) return;
+    katalogYuklendi = true;
+    let k = null;
+    try { k = mumKataloguGetir ? await mumKataloguGetir() : null; } catch { k = null; }
+    $("mum-katalog-icerik").innerHTML = mumKataloguHtml(k);
+  });
 
   kok.querySelector('[data-alan="bant-kart"] .araliklar').addEventListener("click", (e) => {
     const d = e.target.closest("[data-gun]");
