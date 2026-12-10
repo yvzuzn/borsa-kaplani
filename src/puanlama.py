@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from src import gostergeler as g
+from src.tahmin import ustalar
 from src.ayarlar import (
     AGIRLIKLAR, ESIK_OLUMLU, ESIK_OLUMSUZ, GETIRI_ESIK, HACIM_KAT, RSI_ASIRI_ALIM,
     RSI_ASIRI_SATIM,
@@ -133,7 +134,44 @@ def kisa_vade_puanla(df: pd.DataFrame) -> tuple[int, list[Gerekce]]:
     else:
         ekle(0, "Hacim olağan seviyede.")
 
+    _usta_kurallari(df, a, ekle)
     return kirp(sum(x.katki for x in G)), G
+
+
+def _sayi(x: float, basamak: int = 1) -> str:
+    return f"{x:.{basamak}f}".replace(".", ",")
+
+
+def _usta_kurallari(df: pd.DataFrame, a: dict, ekle) -> None:
+    """Büyük yatırımcıların BIST 500 backtest'inde işe yarayan kuralları (src/tahmin/ustalar.py)."""
+    df = df.iloc[-300:]  # kuralların en uzunu 1 yıl + 1 gün ister; geri kalan sonucu değiştirmez
+    k = float(df["kapanis"].iloc[-1])
+    o = ustalar.OLCULEN["zirve_kirilimi"]
+    if len(df) < ustalar.YIL + 1:
+        ekle(0, "O'Neil 52 haftalık zirve kırılımı: yetersiz veri (en az 1 yıl gerekir).")
+    elif ustalar.zirve_kirilimi(df).iloc[-1]:
+        z = ustalar.ZARAR_KES_OLCUM
+        ekle(a["oneil_zirve"],
+             f"O'Neil: bugün 52 haftalık zirve yüksek hacimle kırıldı. BIST 500'de ({ustalar.DONEM}) bu "
+             f"sinyalden sonraki 20 iş gününde hisseler ortalama hisseden %{_sayi(o['fazla'])} fazla "
+             f"getirdi (aşırı uçlar kırpılınca %{_sayi(o['kirpik'])}); ancak sinyallerin yalnız "
+             f"%{_sayi(o['isabet'], 0)}'ü ortalamayı geçti, kazanç az sayıda büyük yükselişten geliyor. "
+             f"Zarar kes: %{ustalar.ZARAR_KES * 100:.0f} ({_sayi(k * (1 - ustalar.ZARAR_KES), 2)} TL) "
+             f"geçmişte en kötü %5'lik kaybı %{_sayi(z['kotu5_yok'], 0)} yerine %{_sayi(z['kotu5'], 0)} "
+             f"ile sınırladı.")
+    else:
+        ekle(0, "O'Neil 52 haftalık zirve kırılımı: bugün yok.")
+
+    o = ustalar.OLCULEN["trend_sablonu"]
+    if len(df) < 221:
+        ekle(0, "Minervini trend şablonu: yetersiz veri (en az 221 gün gerekir).")
+    elif ustalar.trend_sablonu(df).iloc[-1]:
+        ekle(a["minervini"],
+             f"Minervini trend şablonu sağlanıyor (fiyat 50/150/200 günlük ortalamaların üstünde, "
+             f"zirveye yakın). BIST 500'de ({ustalar.DONEM}) sonraki 5 iş gününde ortalama hisseden "
+             f"%{_sayi(o['fazla'], 2)} fazla getiri: küçük ama iki ayrı dönemde de tutarlı.")
+    else:
+        ekle(0, "Minervini trend şablonu: sağlanmıyor.")
 
 
 # --- Uzun vade ------------------------------------------------------------------

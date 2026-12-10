@@ -26,6 +26,10 @@ AGIRLIKLAR = {
         "sma20": 15,        # fiyat SMA20 üstünde/altında
         "bollinger": 10,    # alt banda yakın +, üst banda yakın −
         "hacim": 15,        # hacim 20 gün ortalamasının 1,5 katıysa günün yönünde
+        # Büyük yatırımcı kuralları (src/tahmin/ustalar.py); yalnız BIST 500 backtest'inde işe yarayanlar.
+        # Katkı, ölçülen fazla getirinin büyüklüğüyle orantılı: O'Neil 20 günde ~%6, Minervini 5 günde ~%0,2.
+        "oneil_zirve": 20,  # 52 haftalık zirve hacimle kırıldıysa +; yoksa 0
+        "minervini": 5,     # trend şablonu sağlanıyorsa +; yoksa 0
     },
     "uzun": {
         "sma50_200": 25,    # SMA50 > SMA200 +, < −

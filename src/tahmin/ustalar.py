@@ -119,3 +119,18 @@ def zarar_kesli_getiri(kapanis: pd.Series, giris: int, ufuk: int, zarar_kes: flo
         if k[i] <= g * (1 - zarar_kes):
             return k[i] / g - 1
     return k[min(giris + ufuk, len(k) - 1)] / g - 1
+
+
+# --- BIST 500 backtest sonuçları (betikler/ustalar_testi.py, GitHub Actions, 2026-12-10) ---------
+# 462 hisse, 2014-11 – 2026-12; sinyal akşam görülür, ertesi gün açılışta alınır; getiri aynı gün
+# tüm hisselerin ortalamasıyla kıyaslanır. Ayrıntı: docs/sonuclar/2026-12-10-buyuk-yatirimcilar.md.
+# Yalnız Bonferroni eşiğini (uçlar kırpılınca da) geçen ve iki dönemde de tutan kurallar puana girer.
+OLCULEN = {
+    "zirve_kirilimi": {"ufuk": 20, "fazla": 5.86, "kirpik": 3.71, "isabet": 42.9, "taban": 40.6},
+    "trend_sablonu": {"ufuk": 5, "fazla": 0.22, "kirpik": 0.20, "isabet": 44.9, "taban": 42.8},
+}
+DONEM = "2014–2026"
+# Zarar kes: O'Neil'in %8'i BIST oynaklığında çok dar (sinyallerin %56'sında tetiklendi, ortalamayı
+# 3,4 puan düşürdü). %15, 60 günde en kötü %5'lik kaybı −%34'ten −%20'ye indirip ortalamayı 1,1 puan düşürdü.
+ZARAR_KES = 0.15
+ZARAR_KES_OLCUM = {"kotu5_yok": -34.4, "kotu5": -19.8, "ort_kayip": 1.1}
