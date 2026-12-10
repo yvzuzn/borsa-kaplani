@@ -78,13 +78,15 @@ export function uygulamaKur(kok, {
     }),
     tahmin: (rota) => ({
       listeGetir: v.listeGetir, tahminGetir: v.tahminGetir, gelismeGetir: v.gelismeGetir,
-      depo, sembol: rota.sembol,
+      ozetGetir: v.ozetGetir, adresGit: (a) => { konum.hash = a; }, depo, sembol: rota.sembol,
     }),
   };
 
   async function guncelle(ekran, rota) {
     const e = await kurulumlar[ekran];
-    if (ekran === "hisse" || ekran === "tahmin") {
+    if (ekran === "tahmin" && !rota.sembol) {
+      await e?.listeGoster?.();
+    } else if (ekran === "hisse" || ekran === "tahmin") {
       if (rota.sembol) await e?.ac?.(rota.sembol);
     } else {
       await e?.yenile?.();

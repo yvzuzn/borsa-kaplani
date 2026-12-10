@@ -58,6 +58,19 @@ describe("uygulama iskeleti (denetim #23)", () => {
     expect(kurucular.tahmin).toHaveBeenCalledTimes(1);
   });
 
+  it("tahmin sekmesine sembolsüz dönünce sıralı listeyi gösterir", async () => {
+    const { konum, kurucular, u } = kur("#/tahmin/THYAO");
+    kurucular.tahmin.ekran.listeGoster = vi.fn();
+    await u.goster();
+    konum.hash = "#/tahmin";
+    await u.goster();
+    expect(kurucular.tahmin.ekran.listeGoster).toHaveBeenCalledTimes(1);
+    const ayar = kurucular.tahmin.mock.calls[0][1];
+    ayar.adresGit("#/tahmin/ASELS");
+    expect(konum.hash).toBe("#/tahmin/ASELS");
+    expect(typeof ayar.ozetGetir).toBe("function");
+  });
+
   it("hisse ekranında sembol değişince o hisseyi açar", async () => {
     const { konum, kurucular, u } = kur("#/hisse/THYAO");
     await u.goster();
