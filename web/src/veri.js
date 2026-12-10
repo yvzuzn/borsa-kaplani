@@ -10,6 +10,13 @@ export class VeriYokHatasi extends Error {
 
 export class BaglantiHatasi extends Error {}
 
+/** E-posta girişinin (Cloudflare Access) oturumu bitti; sayfa yenilenince giriş ekranı gelir. */
+export class OturumBittiHatasi extends BaglantiHatasi {
+  constructor() {
+    super("Oturum süresi doldu. E-posta koduyla yeniden giriş yapılıyor…");
+  }
+}
+
 export class OzetOkunamadiHatasi extends Error {
   constructor() {
     super("Fiyat özeti (ozet.json) bulunamadı ya da bozuk; fiyatlar gösterilemiyor.");
@@ -28,11 +35,20 @@ function cevrimdisiAyarla(deger) {
 async function jsonGetir(yol) {
   let cevap;
   try {
-    cevap = await fetch(`${VERI_KOKU}/${yol}`, { cache: "no-cache" });
+    // Bu başlık sayesinde Cloudflare Access, oturum bitince giriş sayfasına
+    // yönlendirmek yerine 401 döner; uygulama da yeniden girişi başlatır.
+    cevap = await fetch(`${VERI_KOKU}/${yol}`, {
+      cache: "no-cache",
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+    });
   } catch {
     throw new BaglantiHatasi("Veri alınamadı. İnternet bağlantını kontrol et.");
   }
   cevrimdisiAyarla(cevap.headers?.get?.("x-bk-onbellek") === "1");
+  if (cevap.status === 401) {
+    globalThis.dispatchEvent?.(new CustomEvent("bk-oturum-bitti"));
+    throw new OturumBittiHatasi();
+  }
   if (cevap.status === 404) return null;
   if (!cevap.ok) throw new BaglantiHatasi(`Veri alınamadı (hata ${cevap.status}).`);
   try {

@@ -18,7 +18,7 @@ olaylar tek gözlem sayılarak (gün ortalamaları) hesaplandı.
 | Olağandışı hacimle düşüş | 10.944 | 41,1 | 43,8 | -2,75 | -11,09 | -3,39 / -2,18 | **Geçerli** (düşüş) |
 | 1 yıllık dip kırılımı | 8.815 | 34,9 | 49,0 | -0,85 | -4,07 | -2,71 / -1,50 | **Geçerli** (düşüş) |
 | Hacimli dip kırılımı | 544 | 38,4 | 55,9 | -0,65 | -2,97 | -6,05 / -1,23 | **Geçerli** (düşüş) |
-| Hacimli sert düşüş (%5+) | 6.461 | 38,2 | 52,1 | -2,62 getiri / -4,16 fazla | -12,97 | -5,76 / -4,57 | **Geçerli** (düşüş) |
+| Hacimli sert düşüş (%5+) | 6.461 | 38,2 | 52,1 | -4,16 | -12,97 | -5,76 / -4,57 | **Geçerli** (düşüş) |
 
 Önemli gözlemler:
 - Yalnız "%10+ yükselme oranı" bakılsaydı bütün yükseliş sinyalleri geçerli görünürdü (ilk

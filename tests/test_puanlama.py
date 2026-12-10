@@ -191,3 +191,40 @@ def test_fk_ve_pddd_dallari(temel, parca):
 def test_beklenen_aralik_yetersiz_veride_nan():
     alt, ust = beklenen_aralik(tablo([100.0] * 5))
     assert np.isnan(alt) and np.isnan(ust)
+
+
+# --- Büyük yatırımcı kuralları (src/tahmin/ustalar.py, BIST 500 backtest'inde işe yarayanlar) ---
+
+def _usta(G, anahtar):
+    return [g for g in G if anahtar in g.metin]
+
+
+def test_oneil_zirve_kirilimi_kisa_vadeye_katki_ve_olculmus_sonuc():
+    k = list(np.full(300, 100.0)) + [110.0]
+    _, G = kisa_vade_puanla(tablo(k, [1e6] * 300 + [2e6]))
+    g = _usta(G, "O'Neil")
+    assert len(g) == 1 and g[0].katki > 0
+    assert "52 haftalık zirve" in g[0].metin and "20 iş günü" in g[0].metin
+    assert "%15" in g[0].metin  # zarar kes önerisi ve fiyatı
+    assert "93,50 TL" in g[0].metin
+
+
+def test_oneil_hacimsiz_kirilim_katki_yok():
+    k = list(np.full(300, 100.0)) + [110.0]
+    _, G = kisa_vade_puanla(tablo(k))
+    g = _usta(G, "O'Neil")
+    assert len(g) == 1 and g[0].katki == 0
+
+
+def test_minervini_trend_sablonu_katkisi():
+    _, G = kisa_vade_puanla(tablo(100 * 1.003 ** np.arange(400)))
+    g = _usta(G, "Minervini")
+    assert len(g) == 1 and g[0].katki > 0 and "5 iş günü" in g[0].metin
+    _, G = kisa_vade_puanla(tablo(100 * 0.997 ** np.arange(400)))
+    g = _usta(G, "Minervini")
+    assert len(g) == 1 and g[0].katki == 0
+
+
+def test_usta_kurallari_kisa_veride_yetersiz_veri():
+    _, G = kisa_vade_puanla(tablo(np.linspace(100, 110, 30)))
+    assert all("yetersiz veri" in g.metin for g in _usta(G, "O'Neil") + _usta(G, "Minervini"))
