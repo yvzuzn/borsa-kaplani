@@ -20,6 +20,7 @@ import pandas as pd
 import yfinance as yf
 
 from src.ayarlar import CIKTI_KLASORU, IST
+from src.yahoo_ozet import fiyat_ozetleri
 from src.disa_aktar import _json_yaz, _sayi, sembol_dosyasi_oku
 
 ONS_GRAM = 31.1035
@@ -52,14 +53,21 @@ def son_fiyati_ekle(kapanis: pd.Series, meta: dict) -> pd.Series:
         return seri
     seri = seri.copy()
     seri.loc[gun] = float(fiyat)
+    onceki = meta.get("regularMarketPreviousClose")
+    if onceki is not None:
+        # Resmi önceki kapanış: eksik günü tamamlar ya da önceki günün değerini düzeltir;
+        # değişim her zaman ona göre hesaplanır.
+        onceki_gun = gun - pd.offsets.BDay(1)
+        seri = seri[(seri.index <= onceki_gun) | (seri.index >= gun)]
+        seri.loc[onceki_gun] = float(onceki)
     return seri.sort_index()
 
 
-def _tek_sembol(sembol: str) -> pd.Series | None:
+def _tek_sembol(sembol: str, ozet: dict | None = None) -> pd.Series | None:
     try:
         t = yf.Ticker(sembol)
         gecmis = t.history(period="10d", interval="1d", auto_adjust=True)
-        meta = t.history_metadata or {}
+        meta = {**(t.history_metadata or {}), **(ozet or {})}
     except Exception:  # noqa: BLE001 - tek sembol düşerse diğerleri sürer
         return None
     kapanis = pd.Series(dtype=float)
@@ -75,10 +83,13 @@ def yahoo_kapanislari(semboller: list[str], is_parcacigi: int = 16) -> pd.DataFr
     """Son ~10 günün günlük kapanışları + güncel son fiyat; kolonlar Yahoo sembolleri.
 
     Sembol başına bir grafik isteği (yf.download da içeride böyle yapar); her isteğin
-    meta'sındaki son fiyat, Yahoo'nun geciken günlük mumunu tamamlar.
+    meta'sındaki son fiyat, Yahoo'nun geciken günlük mumunu tamamlar; varsa fiyat özeti
+    (src/yahoo_ozet.py: resmi önceki kapanış) meta'nın önüne geçer.
     """
+    ozetler = fiyat_ozetleri(semboller)
     with ThreadPoolExecutor(max_workers=is_parcacigi) as havuz:
-        seriler = dict(zip(semboller, havuz.map(_tek_sembol, semboller)))
+        seriler = dict(zip(semboller, havuz.map(
+            lambda s: _tek_sembol(s, ozetler.get(s)), semboller)))
     seriler = {s: v for s, v in seriler.items() if v is not None}
     return pd.DataFrame(seriler) if seriler else pd.DataFrame()
 

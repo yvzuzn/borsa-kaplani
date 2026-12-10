@@ -161,6 +161,32 @@ def test_hic_mum_yoksa_yalniz_son_fiyat_kullanilir():
     assert sonuc.tolist() == [309.5]
 
 
+def test_resmi_onceki_kapanis_eksik_gunu_tamamlar_degisim_ona_gore():
+    # 10 Aralık 10:32: Yahoo günlük seride 9 Aralık yok, 10 Aralık var; değişim 8 Aralık'a
+    # göre %5,1 çıkıyordu. Resmi önceki kapanış (9 Aralık) 350,00.
+    seri = gunluk({"2026-12-08": 331.75, "2026-12-10": 348.25})
+    meta = {"regularMarketPrice": 348.75, "regularMarketPreviousClose": 350.0,
+            "regularMarketTime": pd.Timestamp("2026-12-10 10:32", tz="Europe/Istanbul")}
+    sonuc = p.son_fiyati_ekle(seri, meta)
+    assert sonuc.index[-2:].tolist() == [pd.Timestamp("2026-12-09"), pd.Timestamp("2026-12-10")]
+    assert sonuc.tolist()[-2:] == [350.0, 348.75]
+
+
+def test_resmi_onceki_kapanis_onceki_gun_mumunun_ustune_yazar():
+    seri = gunluk({"2026-12-09": 349.9, "2026-12-10": 348.25})
+    meta = {"regularMarketPrice": 348.75, "regularMarketPreviousClose": 350.0,
+            "regularMarketTime": pd.Timestamp("2026-12-10 10:32", tz="Europe/Istanbul")}
+    assert p.son_fiyati_ekle(seri, meta).tolist() == [350.0, 348.75]
+
+
+def test_pazartesi_onceki_kapanis_cuma_gunune_yazilir():
+    seri = gunluk({"2026-12-03": 100.0})
+    meta = {"regularMarketPrice": 103.0, "regularMarketPreviousClose": 102.0,
+            "regularMarketTime": pd.Timestamp("2026-12-07 11:00", tz="Europe/Istanbul")}
+    sonuc = p.son_fiyati_ekle(seri, meta)
+    assert sonuc.index.tolist() == [pd.Timestamp(d) for d in ("2026-12-03", "2026-12-04", "2026-12-07")]
+
+
 class SahteTicker:
     VERI = {
         "THYAO.IS": (gunluk({"2026-12-05": 317.25, "2026-12-08": 309.75}),
@@ -183,6 +209,7 @@ class SahteTicker:
 
 def test_yahoo_kapanislari_sembol_basina_mum_ve_son_fiyati_birlestirir(monkeypatch):
     monkeypatch.setattr(p.yf, "Ticker", SahteTicker)
+    monkeypatch.setattr(p, "fiyat_ozetleri", lambda semboller: {})
     tablo = p.yahoo_kapanislari(["THYAO.IS", "XU100.IS", "BOZUK.IS", "YOK.IS"])
     assert set(tablo.columns) == {"THYAO.IS", "XU100.IS"}
     assert tablo["THYAO.IS"].dropna().tolist() == [317.25, 309.75, 309.5]
@@ -190,3 +217,16 @@ def test_yahoo_kapanislari_sembol_basina_mum_ve_son_fiyati_birlestirir(monkeypat
     v = p.piyasa_verisi(tablo, ["THYAO"], ZAMAN)
     assert v["hisseler"][0]["tarih"] == "2026-12-09"
     assert v["hisseler"][0]["degisim_yuzde"] == pytest.approx((309.5 / 309.75 - 1) * 100, abs=1e-3)
+
+
+def test_yahoo_kapanislari_fiyat_ozetini_grafik_metasina_tercih_eder(monkeypatch):
+    monkeypatch.setattr(p.yf, "Ticker", SahteTicker)
+    ozet = {"THYAO.IS": {"regularMarketPrice": 313.0, "regularMarketPreviousClose": 309.5,
+                         "regularMarketTime": int(pd.Timestamp("2026-12-10 10:32", tz="Europe/Istanbul").timestamp()),
+                         "exchangeTimezoneName": "Europe/Istanbul"}}
+    monkeypatch.setattr(p, "fiyat_ozetleri", lambda semboller: ozet)
+    tablo = p.yahoo_kapanislari(["THYAO.IS"])
+    v = p.piyasa_verisi(tablo, ["THYAO"], ZAMAN)
+    h = v["hisseler"][0]
+    assert (h["tarih"], h["fiyat"]) == ("2026-12-10", 313.0)
+    assert h["degisim_yuzde"] == pytest.approx((313.0 / 309.5 - 1) * 100, abs=1e-3)
