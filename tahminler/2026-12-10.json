@@ -1,0 +1,2708 @@
+{
+"A1CAP": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 45.0,
+"beklenen_1": -1.6795,
+"beklenen_5": -8.3105
+},
+"A1YEN": {
+"ihtimal_1": 62.5,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.0996,
+"beklenen_5": -2.1188
+},
+"ADEL": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 37.5,
+"beklenen_1": 0.0191,
+"beklenen_5": -0.807
+},
+"ADESE": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.2606,
+"beklenen_5": -1.0792
+},
+"ADGYO": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 45.0,
+"beklenen_1": -1.1159,
+"beklenen_5": -2.8709
+},
+"AEFES": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 55.0,
+"beklenen_1": -0.2271,
+"beklenen_5": 0.3078
+},
+"AFYON": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 42.5,
+"beklenen_1": 0.2272,
+"beklenen_5": 1.4175
+},
+"AGESA": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.2735,
+"beklenen_5": -1.9616
+},
+"AGHOL": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 32.5,
+"beklenen_1": -0.1239,
+"beklenen_5": 0.8297
+},
+"AGROT": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.3259,
+"beklenen_5": -4.0172
+},
+"AHGAZ": {
+"ihtimal_1": 60.0,
+"ihtimal_5": 60.0,
+"beklenen_1": 0.4874,
+"beklenen_5": 2.9463
+},
+"AHSGY": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 35.0,
+"beklenen_1": -2.4421,
+"beklenen_5": -12.1588
+},
+"AKBNK": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 35.0,
+"beklenen_1": 0.2162,
+"beklenen_5": 3.1472
+},
+"AKCNS": {
+"ihtimal_1": 60.0,
+"ihtimal_5": 35.0,
+"beklenen_1": 0.1613,
+"beklenen_5": 1.5383
+},
+"AKENR": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 30.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"AKFGY": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 60.0,
+"beklenen_1": 0.509,
+"beklenen_5": 1.8079
+},
+"AKFIS": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 62.5,
+"beklenen_1": 0.5506,
+"beklenen_5": 4.8164
+},
+"AKFYE": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 55.0,
+"beklenen_1": -0.1909,
+"beklenen_5": -2.1196
+},
+"AKGRT": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 30.0,
+"beklenen_1": -0.2404,
+"beklenen_5": -1.6646
+},
+"AKSA": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 42.5,
+"beklenen_1": 1.1144,
+"beklenen_5": 3.0247
+},
+"AKSEN": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 60.0,
+"beklenen_1": -0.4939,
+"beklenen_5": -2.6252
+},
+"AKSGY": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.1317,
+"beklenen_5": -0.417
+},
+"AKSUE": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 40.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"ALARK": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 47.5,
+"beklenen_1": 0.1473,
+"beklenen_5": 1.7554
+},
+"ALBRK": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 47.5,
+"beklenen_1": 0.9185,
+"beklenen_5": 5.2832
+},
+"ALCAR": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.1548,
+"beklenen_5": -0.6431
+},
+"ALCTL": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.1192,
+"beklenen_5": 1.4666
+},
+"ALFAS": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.204,
+"beklenen_5": -1.1326
+},
+"ALGYO": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 57.5,
+"beklenen_1": 0.0125,
+"beklenen_5": 0.1635
+},
+"ALKA": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.9636,
+"beklenen_5": -5.4994
+},
+"ALKIM": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.5102,
+"beklenen_5": -4.444
+},
+"ALKLC": {
+"ihtimal_1": 70.0,
+"ihtimal_5": 60.0,
+"beklenen_1": 1.5362,
+"beklenen_5": -0.795
+},
+"ALTNY": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 32.5,
+"beklenen_1": 0.1013,
+"beklenen_5": -0.0761
+},
+"ANELE": {
+"ihtimal_1": 70.0,
+"ihtimal_5": 62.5,
+"beklenen_1": 5.3641,
+"beklenen_5": 22.2934
+},
+"ANGEN": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 32.5,
+"beklenen_1": 0.1279,
+"beklenen_5": -4.3532
+},
+"ANHYT": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 47.5,
+"beklenen_1": -0.1065,
+"beklenen_5": 0.6133
+},
+"ANSGR": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.466,
+"beklenen_5": -0.8737
+},
+"ARASE": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 47.5,
+"beklenen_1": -1.7464,
+"beklenen_5": -13.1704
+},
+"ARCLK": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.7132,
+"beklenen_5": -3.9608
+},
+"ARDYZ": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 62.5,
+"beklenen_1": 0.2579,
+"beklenen_5": 0.2687
+},
+"ARENA": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 62.5,
+"beklenen_1": -0.0414,
+"beklenen_5": -0.4693
+},
+"ARMGD": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 40.0,
+"beklenen_1": -6.3681,
+"beklenen_5": -1.7236
+},
+"ARSAN": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 50.0,
+"beklenen_1": -0.1255,
+"beklenen_5": 0.043
+},
+"ARTMS": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.9949,
+"beklenen_5": -5.6616
+},
+"ARZUM": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 15.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"ASELS": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.3879,
+"beklenen_5": 2.3689
+},
+"ASGYO": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 50.0,
+"beklenen_1": -0.0105,
+"beklenen_5": 0.5297
+},
+"ASTOR": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 57.5,
+"beklenen_1": 0.5221,
+"beklenen_5": 2.9026
+},
+"ASUZU": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.2142,
+"beklenen_5": 0.1528
+},
+"ATAKP": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 32.5,
+"beklenen_1": -0.246,
+"beklenen_5": -2.4829
+},
+"ATATP": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.4726,
+"beklenen_5": 2.8947
+},
+"AVGYO": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.3829,
+"beklenen_5": 3.9405
+},
+"AVHOL": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 35.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"AVOD": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 52.5,
+"beklenen_1": -2.9833,
+"beklenen_5": -9.0676
+},
+"AVPGY": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.1559,
+"beklenen_5": 0.0016
+},
+"AYCES": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.0549,
+"beklenen_5": -0.2868
+},
+"AYDEM": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.3762,
+"beklenen_5": -3.2221
+},
+"AYEN": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 47.5,
+"beklenen_1": -0.0848,
+"beklenen_5": -0.6447
+},
+"AYGAZ": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.2459,
+"beklenen_5": 0.7948
+},
+"AZTEK": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.6563,
+"beklenen_5": -5.5869
+},
+"BAGFS": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.5235,
+"beklenen_5": -1.3234
+},
+"BAHKM": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.042,
+"beklenen_5": 7.118
+},
+"BALSU": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 32.5,
+"beklenen_1": -0.1354,
+"beklenen_5": 0.8599
+},
+"BANVT": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 35.0,
+"beklenen_1": -2.3066,
+"beklenen_5": -0.5156
+},
+"BASGZ": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.1521,
+"beklenen_5": 0.5627
+},
+"BAYRK": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.4381,
+"beklenen_5": 0.6195
+},
+"BEGYO": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 32.5,
+"beklenen_1": 0.8152,
+"beklenen_5": 4.9964
+},
+"BERA": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 37.5,
+"beklenen_1": 0.024,
+"beklenen_5": -2.0186
+},
+"BESLR": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 50.0,
+"beklenen_1": -0.3219,
+"beklenen_5": -1.5403
+},
+"BEYAZ": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 47.5,
+"beklenen_1": -0.1413,
+"beklenen_5": -3.6909
+},
+"BFREN": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 32.5,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"BIENY": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 32.5,
+"beklenen_1": -0.4799,
+"beklenen_5": -0.4664
+},
+"BIGCH": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 25.0,
+"beklenen_1": 0.0466,
+"beklenen_5": -0.5234
+},
+"BIGEN": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 62.5,
+"beklenen_1": -0.452,
+"beklenen_5": 24.8059
+},
+"BIGTK": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 62.5,
+"beklenen_1": -0.5287,
+"beklenen_5": 1.0107
+},
+"BIMAS": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 67.5,
+"beklenen_1": 0.1809,
+"beklenen_5": 0.3206
+},
+"BINBN": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 50.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"BINHO": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 27.5,
+"beklenen_1": -1.9109,
+"beklenen_5": -4.8702
+},
+"BIOEN": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -1.1699,
+"beklenen_5": -2.4704
+},
+"BJKAS": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 45.0,
+"beklenen_1": 0.3511,
+"beklenen_5": 0.5679
+},
+"BLCYT": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.4051,
+"beklenen_5": -0.1493
+},
+"BLUME": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 60.0,
+"beklenen_1": 1.0325,
+"beklenen_5": -1.6292
+},
+"BMSCH": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 40.0,
+"beklenen_1": 0.7894,
+"beklenen_5": -0.5426
+},
+"BMSTL": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 57.5,
+"beklenen_1": 0.9803,
+"beklenen_5": -3.6652
+},
+"BNTAS": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 47.5,
+"beklenen_1": -0.0614,
+"beklenen_5": -0.0778
+},
+"BOBET": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 47.5,
+"beklenen_1": 0.1987,
+"beklenen_5": 2.6702
+},
+"BORLS": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 52.5,
+"beklenen_1": -1.6234,
+"beklenen_5": 0.7839
+},
+"BORSK": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.1671,
+"beklenen_5": -0.5219
+},
+"BRKVY": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 52.5,
+"beklenen_1": -1.702,
+"beklenen_5": -6.5203
+},
+"BRLSM": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.3207,
+"beklenen_5": -2.9532
+},
+"BRSAN": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 47.5,
+"beklenen_1": 0.3314,
+"beklenen_5": 3.099
+},
+"BRYAT": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 55.0,
+"beklenen_1": -2.5381,
+"beklenen_5": -7.7318
+},
+"BSOKE": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 55.0,
+"beklenen_1": -2.9267,
+"beklenen_5": -13.5959
+},
+"BTCIM": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 57.5,
+"beklenen_1": 0.2001,
+"beklenen_5": -1.8195
+},
+"BULGS": {
+"ihtimal_1": 25.0,
+"ihtimal_5": 50.0,
+"beklenen_1": -2.7633,
+"beklenen_5": -13.5524
+},
+"BURCE": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.6276,
+"beklenen_5": -3.4221
+},
+"BVSAN": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.0086,
+"beklenen_5": 1.2151
+},
+"CATES": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.4673,
+"beklenen_5": -2.3992
+},
+"CCOLA": {
+"ihtimal_1": 60.0,
+"ihtimal_5": 45.0,
+"beklenen_1": 0.2461,
+"beklenen_5": 2.8756
+},
+"CELHA": {
+"ihtimal_1": 70.0,
+"ihtimal_5": 67.5,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"CEMAS": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 40.0,
+"beklenen_1": 0.0982,
+"beklenen_5": 2.0547
+},
+"CEMTS": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 30.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"CEMZY": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 60.0,
+"beklenen_1": -0.2935,
+"beklenen_5": -10.0655
+},
+"CGCAM": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 37.5,
+"beklenen_1": 1.1773,
+"beklenen_5": 7.2959
+},
+"CIMSA": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.0434,
+"beklenen_5": -0.6971
+},
+"CLEBI": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 45.0,
+"beklenen_1": 0.1304,
+"beklenen_5": 1.6419
+},
+"CMBTN": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 32.5,
+"beklenen_1": 0.1342,
+"beklenen_5": 0.1301
+},
+"CONSE": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.7783,
+"beklenen_5": -4.0021
+},
+"CRFSA": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 37.5,
+"beklenen_1": 0.2057,
+"beklenen_5": 3.0999
+},
+"CWENE": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.814,
+"beklenen_5": 3.5926
+},
+"DAGI": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 55.0,
+"beklenen_1": -0.0395,
+"beklenen_5": -0.4729
+},
+"DAPGM": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 50.0,
+"beklenen_1": -1.5979,
+"beklenen_5": -8.0284
+},
+"DARDL": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 17.5,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"DCTTR": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.3223,
+"beklenen_5": 0.6912
+},
+"DENGE": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 37.5,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"DERHL": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 30.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"DESA": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.1386,
+"beklenen_5": -1.7051
+},
+"DEVA": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 65.0,
+"beklenen_1": 0.0999,
+"beklenen_5": 0.8374
+},
+"DGATE": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 55.0,
+"beklenen_1": -0.5096,
+"beklenen_5": -3.4996
+},
+"DGNMO": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 37.5,
+"beklenen_1": -1.5483,
+"beklenen_5": -6.73
+},
+"DMRGD": {
+"ihtimal_1": 65.0,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.7741,
+"beklenen_5": 6.9812
+},
+"DMSAS": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 57.5,
+"beklenen_1": -2.3657,
+"beklenen_5": -7.6401
+},
+"DNISI": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 47.5,
+"beklenen_1": 0.4025,
+"beklenen_5": 3.9599
+},
+"DOAS": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.5627,
+"beklenen_5": -2.079
+},
+"DOCO": {
+"ihtimal_1": 60.0,
+"ihtimal_5": 65.0,
+"beklenen_1": -0.2889,
+"beklenen_5": -1.3559
+},
+"DOFER": {
+"ihtimal_1": 60.0,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.3496,
+"beklenen_5": -1.392
+},
+"DOFRB": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 17.5,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"DOHOL": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.3963,
+"beklenen_5": -1.4096
+},
+"DSTKF": {
+"ihtimal_1": 75.0,
+"ihtimal_5": 47.5,
+"beklenen_1": 4.1947,
+"beklenen_5": 11.3863
+},
+"DURKN": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 27.5,
+"beklenen_1": -0.746,
+"beklenen_5": -3.9587
+},
+"DYOBY": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 47.5,
+"beklenen_1": -0.3624,
+"beklenen_5": -1.5841
+},
+"DZGYO": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.3474,
+"beklenen_5": -0.5407
+},
+"EBEBK": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 70.0,
+"beklenen_1": 0.6701,
+"beklenen_5": 1.5821
+},
+"ECILC": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 60.0,
+"beklenen_1": -0.2338,
+"beklenen_5": 0.1478
+},
+"ECOGR": {
+"ihtimal_1": 42.8571,
+"ihtimal_5": 20.8333,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"ECZYT": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 80.0,
+"beklenen_1": -0.9246,
+"beklenen_5": -4.3251
+},
+"EDATA": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.8549,
+"beklenen_5": -4.5669
+},
+"EDIP": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 35.0,
+"beklenen_1": 0.0767,
+"beklenen_5": -0.431
+},
+"EFOR": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 55.0,
+"beklenen_1": 0.6371,
+"beklenen_5": 3.8772
+},
+"EGEEN": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 40.0,
+"beklenen_1": 0.4613,
+"beklenen_5": 1.6906
+},
+"EGEGY": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 50.0,
+"beklenen_1": -0.1191,
+"beklenen_5": -0.8875
+},
+"EGEPO": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 50.0,
+"beklenen_1": -1.6494,
+"beklenen_5": -7.2715
+},
+"EGGUB": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 60.0,
+"beklenen_1": 0.5963,
+"beklenen_5": 1.9745
+},
+"EGPRO": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 17.5,
+"beklenen_1": 0.5472,
+"beklenen_5": 3.324
+},
+"EKGYO": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 57.5,
+"beklenen_1": 0.2291,
+"beklenen_5": 1.0504
+},
+"EKOS": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 47.5,
+"beklenen_1": -0.8975,
+"beklenen_5": -1.4841
+},
+"EKSUN": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 42.5,
+"beklenen_1": 0.211,
+"beklenen_5": 2.0306
+},
+"ELITE": {
+"ihtimal_1": 60.0,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.1592,
+"beklenen_5": -1.7096
+},
+"EMKEL": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 22.5,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"ENDAE": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.1,
+"beklenen_5": -5.5221
+},
+"ENERY": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 72.5,
+"beklenen_1": 0.3229,
+"beklenen_5": 0.9396
+},
+"ENJSA": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 55.0,
+"beklenen_1": 0.668,
+"beklenen_5": 2.1305
+},
+"ENKAI": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.1906,
+"beklenen_5": -0.2893
+},
+"ENSRI": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.5232,
+"beklenen_5": -3.1356
+},
+"EPLAS": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 57.5,
+"beklenen_1": 0.1589,
+"beklenen_5": -0.4255
+},
+"ERCB": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.5543,
+"beklenen_5": -0.1092
+},
+"EREGL": {
+"ihtimal_1": 62.5,
+"ihtimal_5": 67.5,
+"beklenen_1": 0.119,
+"beklenen_5": 0.2894
+},
+"ESCAR": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 50.0,
+"beklenen_1": -1.1278,
+"beklenen_5": -8.4334
+},
+"ESCOM": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 50.0,
+"beklenen_1": -0.0321,
+"beklenen_5": -0.1427
+},
+"ESEN": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 47.5,
+"beklenen_1": 0.7299,
+"beklenen_5": 2.7208
+},
+"ETILR": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 42.5,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"EUPWR": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.8844,
+"beklenen_5": -0.2788
+},
+"EUREN": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.0484,
+"beklenen_5": -1.3404
+},
+"EYGYO": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.3819,
+"beklenen_5": -1.8218
+},
+"FMIZP": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 55.0,
+"beklenen_1": 0.5536,
+"beklenen_5": 3.1895
+},
+"FONET": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.4932,
+"beklenen_5": 3.1335
+},
+"FORMT": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 20.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"FORTE": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.8676,
+"beklenen_5": 4.7418
+},
+"FRIGO": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 50.0,
+"beklenen_1": -0.7676,
+"beklenen_5": -1.7326
+},
+"FROTO": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.9949,
+"beklenen_5": 1.3499
+},
+"FZLGY": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 47.5,
+"beklenen_1": -2.2,
+"beklenen_5": -11.7543
+},
+"GARAN": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.2762,
+"beklenen_5": 0.7473
+},
+"GARFA": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.5234,
+"beklenen_5": -4.4515
+},
+"GEDIK": {
+"ihtimal_1": 27.5,
+"ihtimal_5": 50.0,
+"beklenen_1": -0.1114,
+"beklenen_5": 0.16
+},
+"GEDZA": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.9599,
+"beklenen_5": -3.7337
+},
+"GENIL": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 47.5,
+"beklenen_1": -1.1938,
+"beklenen_5": -4.7789
+},
+"GENTS": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 50.0,
+"beklenen_1": -1.0031,
+"beklenen_5": -3.9052
+},
+"GEREL": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 42.5,
+"beklenen_1": 1.4579,
+"beklenen_5": 4.46
+},
+"GESAN": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.1266,
+"beklenen_5": 1.9315
+},
+"GIPTA": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 57.5,
+"beklenen_1": 0.7762,
+"beklenen_5": 2.9847
+},
+"GLCVY": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.4585,
+"beklenen_5": -2.6358
+},
+"GLRMK": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.5306,
+"beklenen_5": -1.3234
+},
+"GLRYH": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.4767,
+"beklenen_5": -4.9194
+},
+"GLYHO": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 62.5,
+"beklenen_1": -0.4065,
+"beklenen_5": -0.5333
+},
+"GMTAS": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 65.0,
+"beklenen_1": -0.0987,
+"beklenen_5": 0.8201
+},
+"GOKNR": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.137,
+"beklenen_5": -0.1839
+},
+"GOLTS": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.4277,
+"beklenen_5": -2.0761
+},
+"GOODY": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.1811,
+"beklenen_5": -1.2896
+},
+"GOZDE": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.1237,
+"beklenen_5": -0.2346
+},
+"GRSEL": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.2655,
+"beklenen_5": 0.6113
+},
+"GRTHO": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 35.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"GSDHO": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.0466,
+"beklenen_5": 0.5399
+},
+"GSRAY": {
+"ihtimal_1": 22.5,
+"ihtimal_5": 32.5,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"GUBRF": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.5636,
+"beklenen_5": 4.301
+},
+"GWIND": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.2245,
+"beklenen_5": 0.3082
+},
+"GZNMI": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 52.5,
+"beklenen_1": -2.386,
+"beklenen_5": -8.1769
+},
+"HALKB": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 50.0,
+"beklenen_1": 1.2947,
+"beklenen_5": 0.6181
+},
+"HATSN": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.3113,
+"beklenen_5": 1.2112
+},
+"HDFGS": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 50.0,
+"beklenen_1": -0.8865,
+"beklenen_5": -12.2455
+},
+"HEDEF": {
+"ihtimal_1": 67.5,
+"ihtimal_5": 55.0,
+"beklenen_1": 3.984,
+"beklenen_5": -2.0959
+},
+"HEKTS": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.3868,
+"beklenen_5": -3.0369
+},
+"HKTM": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.0208,
+"beklenen_5": 0.5649
+},
+"HLGYO": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 55.0,
+"beklenen_1": -0.2637,
+"beklenen_5": -2.9539
+},
+"HOROZ": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.2516,
+"beklenen_5": -1.6923
+},
+"HRKET": {
+"ihtimal_1": 60.0,
+"ihtimal_5": 35.0,
+"beklenen_1": 1.7629,
+"beklenen_5": 5.2435
+},
+"HTTBT": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 60.0,
+"beklenen_1": 0.2059,
+"beklenen_5": 0.3328
+},
+"HUNER": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.0872,
+"beklenen_5": 0.5483
+},
+"HURGZ": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 40.0,
+"beklenen_1": 0.6724,
+"beklenen_5": 3.7471
+},
+"ICBCT": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.7077,
+"beklenen_5": -3.3297
+},
+"ICUGS": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.4899,
+"beklenen_5": 0.103
+},
+"IEYHO": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 40.0,
+"beklenen_1": 4.5403,
+"beklenen_5": 11.5893
+},
+"IHAAS": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 47.5,
+"beklenen_1": -2.9791,
+"beklenen_5": -8.5443
+},
+"IHGZT": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.3709,
+"beklenen_5": -1.9183
+},
+"IHLGM": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 27.5,
+"beklenen_1": -0.9481,
+"beklenen_5": -5.7082
+},
+"IMASM": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.648,
+"beklenen_5": -6.5583
+},
+"INDES": {
+"ihtimal_1": 60.0,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.2606,
+"beklenen_5": 0.8609
+},
+"INFO": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 45.0,
+"beklenen_1": -1.773,
+"beklenen_5": 0.6432
+},
+"INGRM": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 55.0,
+"beklenen_1": -0.9719,
+"beklenen_5": -4.0001
+},
+"INTEM": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.9891,
+"beklenen_5": -3.1169
+},
+"INVEO": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.2979,
+"beklenen_5": -1.6349
+},
+"INVES": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 65.0,
+"beklenen_1": -0.3234,
+"beklenen_5": 1.2523
+},
+"ISCTR": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.3296,
+"beklenen_5": 1.8357
+},
+"ISDMR": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 50.0,
+"beklenen_1": 1.0237,
+"beklenen_5": 2.447
+},
+"ISFIN": {
+"ihtimal_1": 22.5,
+"ihtimal_5": 57.5,
+"beklenen_1": 0.0332,
+"beklenen_5": -1.0587
+},
+"ISGSY": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.0849,
+"beklenen_5": -1.8804
+},
+"ISGYO": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 62.5,
+"beklenen_1": -0.0668,
+"beklenen_5": -0.9333
+},
+"ISKPL": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.5683,
+"beklenen_5": -4.0234
+},
+"ISMEN": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 27.5,
+"beklenen_1": -0.3846,
+"beklenen_5": -1.5156
+},
+"IZENR": {
+"ihtimal_1": 60.0,
+"ihtimal_5": 50.0,
+"beklenen_1": -0.7662,
+"beklenen_5": -5.4805
+},
+"IZMDC": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 42.5,
+"beklenen_1": 1.5591,
+"beklenen_5": 7.0873
+},
+"JANTS": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.4874,
+"beklenen_5": -2.319
+},
+"KAPLM": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 45.0,
+"beklenen_1": 0.8308,
+"beklenen_5": -7.019
+},
+"KAREL": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.1153,
+"beklenen_5": -1.7629
+},
+"KARSN": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 47.5,
+"beklenen_1": 0.2475,
+"beklenen_5": 1.9065
+},
+"KARTN": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 55.0,
+"beklenen_1": 1.3858,
+"beklenen_5": 6.0273
+},
+"KATMR": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 30.0,
+"beklenen_1": -0.0206,
+"beklenen_5": 0.7372
+},
+"KAYSE": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 52.5,
+"beklenen_1": -1.3962,
+"beklenen_5": -5.4164
+},
+"KBORU": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.4367,
+"beklenen_5": -1.3602
+},
+"KCAER": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 45.0,
+"beklenen_1": 0.4346,
+"beklenen_5": 2.5532
+},
+"KCHOL": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 45.0,
+"beklenen_1": 0.2085,
+"beklenen_5": 2.2101
+},
+"KFEIN": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 32.5,
+"beklenen_1": -0.9907,
+"beklenen_5": -1.2634
+},
+"KGYO": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 37.5,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"KIMMR": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.0739,
+"beklenen_5": -0.6407
+},
+"KLGYO": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 40.0,
+"beklenen_1": 0.1581,
+"beklenen_5": 0.3415
+},
+"KLKIM": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 27.5,
+"beklenen_1": -0.4684,
+"beklenen_5": -2.2812
+},
+"KLMSN": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.5497,
+"beklenen_5": -2.8203
+},
+"KLRHO": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 42.5,
+"beklenen_1": -3.0112,
+"beklenen_5": -8.0096
+},
+"KLSER": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.0264,
+"beklenen_5": -0.3044
+},
+"KLSYN": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 60.0,
+"beklenen_1": 1.491,
+"beklenen_5": 7.6864
+},
+"KLYPV": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 57.5,
+"beklenen_1": 0.1803,
+"beklenen_5": 0.8504
+},
+"KMPUR": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.0846,
+"beklenen_5": -2.0716
+},
+"KNFRT": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.2264,
+"beklenen_5": -4.464
+},
+"KOCMT": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 57.5,
+"beklenen_1": 0.0043,
+"beklenen_5": 1.1603
+},
+"KONKA": {
+"ihtimal_1": 65.0,
+"ihtimal_5": 55.0,
+"beklenen_1": -0.5499,
+"beklenen_5": -6.846
+},
+"KONYA": {
+"ihtimal_1": 25.0,
+"ihtimal_5": 32.5,
+"beklenen_1": 0.2526,
+"beklenen_5": 2.6273
+},
+"KOPOL": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 55.0,
+"beklenen_1": 0.3886,
+"beklenen_5": 1.3245
+},
+"KORDS": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.0916,
+"beklenen_5": -0.445
+},
+"KOTON": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 25.0,
+"beklenen_1": -0.3758,
+"beklenen_5": -2.5662
+},
+"KRDMD": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 37.5,
+"beklenen_1": 0.3559,
+"beklenen_5": 1.4009
+},
+"KRGYO": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 60.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"KRONT": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 45.0,
+"beklenen_1": 1.5163,
+"beklenen_5": 3.2587
+},
+"KRPLS": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 57.5,
+"beklenen_1": 0.6357,
+"beklenen_5": 1.4653
+},
+"KRSTL": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.1048,
+"beklenen_5": -0.4112
+},
+"KRVGD": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.6083,
+"beklenen_5": -1.4694
+},
+"KTLEV": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 65.0,
+"beklenen_1": -3.3942,
+"beklenen_5": 5.2113
+},
+"KTSKR": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 50.0,
+"beklenen_1": -0.4745,
+"beklenen_5": -1.7678
+},
+"KUTPO": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 47.5,
+"beklenen_1": -0.0119,
+"beklenen_5": -1.0724
+},
+"KUYAS": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 70.0,
+"beklenen_1": -0.4478,
+"beklenen_5": -1.375
+},
+"KZBGY": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.6659,
+"beklenen_5": -4.9735
+},
+"KZGYO": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.0525,
+"beklenen_5": 0.1275
+},
+"LIDER": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 47.5,
+"beklenen_1": 0.6582,
+"beklenen_5": -5.0557
+},
+"LIDFA": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.2864,
+"beklenen_5": -0.2921
+},
+"LILAK": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 47.5,
+"beklenen_1": -0.7929,
+"beklenen_5": -4.4819
+},
+"LINK": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 25.0,
+"beklenen_1": -0.1831,
+"beklenen_5": -0.5095
+},
+"LKMNH": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.3262,
+"beklenen_5": -1.2421
+},
+"LMKDC": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.1199,
+"beklenen_5": 0.2229
+},
+"LOGO": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.4432,
+"beklenen_5": -0.0312
+},
+"LRSHO": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 22.5,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"LYDHO": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 32.5,
+"beklenen_1": -3.6665,
+"beklenen_5": -17.6048
+},
+"LYDYE": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.8028,
+"beklenen_5": -11.1698
+},
+"MAALT": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.1687,
+"beklenen_5": -0.9178
+},
+"MACKO": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.4895,
+"beklenen_5": 2.7286
+},
+"MAGEN": {
+"ihtimal_1": 65.0,
+"ihtimal_5": 65.0,
+"beklenen_1": -3.807,
+"beklenen_5": -14.5517
+},
+"MAKIM": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 42.5,
+"beklenen_1": 0.7596,
+"beklenen_5": 2.0943
+},
+"MAKTK": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.2878,
+"beklenen_5": -1.3807
+},
+"MARBL": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.3824,
+"beklenen_5": -0.3557
+},
+"MARMR": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 25.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"MAVI": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 45.0,
+"beklenen_1": 2.9044,
+"beklenen_5": 4.8203
+},
+"MEGMT": {
+"ihtimal_1": 70.0,
+"ihtimal_5": 57.5,
+"beklenen_1": 0.1538,
+"beklenen_5": 1.4521
+},
+"MEKAG": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.9313,
+"beklenen_5": -3.6408
+},
+"MERCN": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.0551,
+"beklenen_5": 3.1905
+},
+"MERIT": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 62.5,
+"beklenen_1": 0.1055,
+"beklenen_5": 1.4438
+},
+"METRO": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.084,
+"beklenen_5": 7.0622
+},
+"MGROS": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 57.5,
+"beklenen_1": 0.2188,
+"beklenen_5": -1.2426
+},
+"MHRGY": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 47.5,
+"beklenen_1": 0.5582,
+"beklenen_5": 2.5111
+},
+"MIATK": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.6851,
+"beklenen_5": 0.4285
+},
+"MNDRS": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 47.5,
+"beklenen_1": 0.0263,
+"beklenen_5": -0.5399
+},
+"MNDTR": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 32.5,
+"beklenen_1": -0.383,
+"beklenen_5": -1.975
+},
+"MOBTL": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 32.5,
+"beklenen_1": 0.1407,
+"beklenen_5": -1.0961
+},
+"MOGAN": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 55.0,
+"beklenen_1": 1.0179,
+"beklenen_5": 3.4563
+},
+"MOPAS": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.6002,
+"beklenen_5": -2.1731
+},
+"MPARK": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 62.5,
+"beklenen_1": 0.2049,
+"beklenen_5": 0.0729
+},
+"MRSHL": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 30.0,
+"beklenen_1": -0.0356,
+"beklenen_5": 0.5883
+},
+"MSGYO": {
+"ihtimal_1": 27.5,
+"ihtimal_5": 27.5,
+"beklenen_1": 0.0939,
+"beklenen_5": -3.1948
+},
+"MTRKS": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.5409,
+"beklenen_5": -5.2005
+},
+"NATEN": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.1034,
+"beklenen_5": -4.1839
+},
+"NETAS": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.7002,
+"beklenen_5": -3.183
+},
+"NIBAS": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 45.0,
+"beklenen_1": 0.1448,
+"beklenen_5": 0.0392
+},
+"NTGAZ": {
+"ihtimal_1": 60.0,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.409,
+"beklenen_5": -1.354
+},
+"NTHOL": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 30.0,
+"beklenen_1": -0.1081,
+"beklenen_5": -0.4795
+},
+"NUGYO": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.8165,
+"beklenen_5": -3.8596
+},
+"NUHCM": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 42.5,
+"beklenen_1": 0.404,
+"beklenen_5": 1.6711
+},
+"OBAMS": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 32.5,
+"beklenen_1": -0.4811,
+"beklenen_5": -3.4896
+},
+"ODAS": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.4266,
+"beklenen_5": -1.9518
+},
+"ODINE": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 60.0,
+"beklenen_1": -3.8003,
+"beklenen_5": -10.4122
+},
+"OFSYM": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.0069,
+"beklenen_5": -1.1295
+},
+"ONRYT": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 25.0,
+"beklenen_1": 0.5002,
+"beklenen_5": -0.2294
+},
+"ORGE": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.1436,
+"beklenen_5": -0.9945
+},
+"OSMEN": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 45.0,
+"beklenen_1": 0.011,
+"beklenen_5": 0.9963
+},
+"OSTIM": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 32.5,
+"beklenen_1": -1.7238,
+"beklenen_5": -5.1409
+},
+"OTKAR": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 32.5,
+"beklenen_1": 0.2847,
+"beklenen_5": 1.0411
+},
+"OTTO": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -1.8442,
+"beklenen_5": -6.5922
+},
+"OYAKC": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.1693,
+"beklenen_5": 0.6196
+},
+"OYYAT": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.1302,
+"beklenen_5": -1.368
+},
+"OZATD": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 40.0,
+"beklenen_1": 1.8083,
+"beklenen_5": 3.8251
+},
+"OZGYO": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 42.5,
+"beklenen_1": 0.2906,
+"beklenen_5": -0.4518
+},
+"OZKGY": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 62.5,
+"beklenen_1": 0.1007,
+"beklenen_5": 0.6437
+},
+"OZSUB": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.0645,
+"beklenen_5": -1.5723
+},
+"OZYSR": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 60.0,
+"beklenen_1": -0.1982,
+"beklenen_5": -0.0326
+},
+"PAHOL": {
+"ihtimal_1": 35.7143,
+"ihtimal_5": 10.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"PAPIL": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 42.5,
+"beklenen_1": -1.532,
+"beklenen_5": -6.3656
+},
+"PARSN": {
+"ihtimal_1": 25.0,
+"ihtimal_5": 47.5,
+"beklenen_1": -0.4056,
+"beklenen_5": -2.3871
+},
+"PASEU": {
+"ihtimal_1": 25.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -2.8489,
+"beklenen_5": -9.7619
+},
+"PATEK": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.2157,
+"beklenen_5": -0.791
+},
+"PCILT": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 40.0,
+"beklenen_1": 0.1844,
+"beklenen_5": 1.6711
+},
+"PEKGY": {
+"ihtimal_1": 62.5,
+"ihtimal_5": 37.5,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"PENGD": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.4874,
+"beklenen_5": -1.4339
+},
+"PENTA": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 42.5,
+"beklenen_1": 0.1656,
+"beklenen_5": 1.433
+},
+"PETKM": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 62.5,
+"beklenen_1": 0.2203,
+"beklenen_5": 0.4463
+},
+"PETUN": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 35.0,
+"beklenen_1": 0.1243,
+"beklenen_5": 0.9289
+},
+"PGSUS": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 42.5,
+"beklenen_1": -1.2792,
+"beklenen_5": -6.7705
+},
+"PINSU": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 55.0,
+"beklenen_1": -0.1911,
+"beklenen_5": -1.9694
+},
+"PKENT": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 50.0,
+"beklenen_1": -0.1904,
+"beklenen_5": -1.2981
+},
+"PLTUR": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 40.0,
+"beklenen_1": 0.2672,
+"beklenen_5": 1.9084
+},
+"PNLSN": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 37.5,
+"beklenen_1": 0.4684,
+"beklenen_5": 2.1475
+},
+"PNSUT": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 47.5,
+"beklenen_1": 0.1989,
+"beklenen_5": 0.9993
+},
+"POLHO": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 35.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"POLTK": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.15,
+"beklenen_5": -1.0239
+},
+"PRDGS": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 40.0,
+"beklenen_1": 0.1115,
+"beklenen_5": 2.2099
+},
+"PRKAB": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 55.0,
+"beklenen_1": -0.3583,
+"beklenen_5": -3.0639
+},
+"PRKME": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.0894,
+"beklenen_5": 0.5982
+},
+"PSGYO": {
+"ihtimal_1": 27.5,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.4332,
+"beklenen_5": 1.6827
+},
+"QUAGR": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 65.0,
+"beklenen_1": -0.6439,
+"beklenen_5": -1.3374
+},
+"RAYSG": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.1814,
+"beklenen_5": -1.0652
+},
+"REEDR": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.1144,
+"beklenen_5": -1.4132
+},
+"RGYAS": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 60.0,
+"beklenen_1": -0.1735,
+"beklenen_5": -0.3416
+},
+"RTALB": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 42.5,
+"beklenen_1": 0.0416,
+"beklenen_5": -5.7031
+},
+"RUBNS": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.426,
+"beklenen_5": 0.3328
+},
+"RUZYE": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 55.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"RYGYO": {
+"ihtimal_1": 70.0,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.5154,
+"beklenen_5": 1.2145
+},
+"RYSAS": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 30.0,
+"beklenen_1": 1.36,
+"beklenen_5": 8.4772
+},
+"SAFKR": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.1665,
+"beklenen_5": -0.1288
+},
+"SAHOL": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 47.5,
+"beklenen_1": -0.1552,
+"beklenen_5": 1.7352
+},
+"SANFM": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 42.5,
+"beklenen_1": -2.1957,
+"beklenen_5": -0.4069
+},
+"SARKY": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 50.0,
+"beklenen_1": -0.3054,
+"beklenen_5": -3.3359
+},
+"SASA": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 37.5,
+"beklenen_1": 0.68,
+"beklenen_5": 0.7914
+},
+"SAYAS": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 32.5,
+"beklenen_1": 0.3452,
+"beklenen_5": 1.3394
+},
+"SDTTR": {
+"ihtimal_1": 62.5,
+"ihtimal_5": 20.0,
+"beklenen_1": -1.2725,
+"beklenen_5": -6.4693
+},
+"SEGMN": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 57.5,
+"beklenen_1": 0.5021,
+"beklenen_5": 1.2626
+},
+"SEGYO": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.1532,
+"beklenen_5": -2.0184
+},
+"SELEC": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 57.5,
+"beklenen_1": 3.4016,
+"beklenen_5": 15.3609
+},
+"SELVA": {
+"ihtimal_1": 31.4286,
+"ihtimal_5": 38.7097,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"SERNT": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 50.0,
+"beklenen_1": -0.2304,
+"beklenen_5": -0.4691
+},
+"SISE": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 42.5,
+"beklenen_1": -0.3519,
+"beklenen_5": -0.1089
+},
+"SKTAS": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 30.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"SKYMD": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 47.5,
+"beklenen_1": 0.5941,
+"beklenen_5": 8.1722
+},
+"SMART": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 47.5,
+"beklenen_1": 3.7417,
+"beklenen_5": 3.8569
+},
+"SMRTG": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 22.5,
+"beklenen_1": -0.4121,
+"beklenen_5": -0.1621
+},
+"SMRVA": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 37.5,
+"beklenen_1": -1.3091,
+"beklenen_5": -4.9352
+},
+"SNGYO": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 45.0,
+"beklenen_1": 0.994,
+"beklenen_5": 3.9007
+},
+"SNICA": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 40.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"SOKE": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.4604,
+"beklenen_5": -3.1596
+},
+"SOKM": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.1729,
+"beklenen_5": -0.5417
+},
+"SRVGY": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 37.5,
+"beklenen_1": 0.1751,
+"beklenen_5": -0.4526
+},
+"SUNTK": {
+"ihtimal_1": 60.0,
+"ihtimal_5": 42.5,
+"beklenen_1": -1.0995,
+"beklenen_5": -2.584
+},
+"SURGY": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.0662,
+"beklenen_5": 0.6101
+},
+"SUWEN": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.5234,
+"beklenen_5": 1.3797
+},
+"TABGD": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 60.0,
+"beklenen_1": -0.1124,
+"beklenen_5": -2.3577
+},
+"TARKM": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 57.5,
+"beklenen_1": -0.1014,
+"beklenen_5": 0.0008
+},
+"TATEN": {
+"ihtimal_1": 32.5,
+"ihtimal_5": 40.0,
+"beklenen_1": 0.5317,
+"beklenen_5": 4.8127
+},
+"TATGD": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 70.0,
+"beklenen_1": 0.4728,
+"beklenen_5": 0.5113
+},
+"TAVHL": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 40.0,
+"beklenen_1": 0.1603,
+"beklenen_5": 2.3409
+},
+"TBORG": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 27.5,
+"beklenen_1": 0.9884,
+"beklenen_5": 2.2824
+},
+"TCELL": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.1633,
+"beklenen_5": 1.0562
+},
+"TCKRC": {
+"ihtimal_1": 60.0,
+"ihtimal_5": 62.5,
+"beklenen_1": 0.8642,
+"beklenen_5": 6.3737
+},
+"TEHOL": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 28.9474,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"TEKTU": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 27.5,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"TEZOL": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 55.0,
+"beklenen_1": -0.0754,
+"beklenen_5": 0.6106
+},
+"TGSAS": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.2676,
+"beklenen_5": -2.7153
+},
+"THYAO": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 50.0,
+"beklenen_1": -0.8317,
+"beklenen_5": -2.2513
+},
+"TKFEN": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 45.0,
+"beklenen_1": 1.3157,
+"beklenen_5": 7.5145
+},
+"TKNSA": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -1.0321,
+"beklenen_5": -5.0698
+},
+"TMPOL": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.3271,
+"beklenen_5": -3.0441
+},
+"TMSN": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 37.5,
+"beklenen_1": -1.0135,
+"beklenen_5": -4.0099
+},
+"TNZTP": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 45.0,
+"beklenen_1": 0.5982,
+"beklenen_5": 3.0033
+},
+"TOASO": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 72.5,
+"beklenen_1": 0.7058,
+"beklenen_5": -1.1194
+},
+"TRALT": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 27.5,
+"beklenen_1": -0.9964,
+"beklenen_5": -3.4062
+},
+"TRCAS": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 60.0,
+"beklenen_1": 0.2142,
+"beklenen_5": 1.3301
+},
+"TRENJ": {
+"ihtimal_1": 60.0,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.7049,
+"beklenen_5": -0.9636
+},
+"TRGYO": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 72.5,
+"beklenen_1": 0.0168,
+"beklenen_5": -0.3641
+},
+"TRMET": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 52.5,
+"beklenen_1": -0.4945,
+"beklenen_5": -0.2401
+},
+"TSKB": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 40.0,
+"beklenen_1": 0.4623,
+"beklenen_5": 3.1092
+},
+"TSPOR": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 40.0,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"TTKOM": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 60.0,
+"beklenen_1": 0.404,
+"beklenen_5": 2.052
+},
+"TTRAK": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 27.5,
+"beklenen_1": -0.5548,
+"beklenen_5": -2.2725
+},
+"TUKAS": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 35.0,
+"beklenen_1": -0.9612,
+"beklenen_5": -4.4307
+},
+"TUPRS": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 47.5,
+"beklenen_1": 0.3792,
+"beklenen_5": 3.1346
+},
+"TUREX": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 42.5,
+"beklenen_1": 0.1536,
+"beklenen_5": 0.8761
+},
+"TURGG": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 62.5,
+"beklenen_1": 1.3205,
+"beklenen_5": 1.663
+},
+"TURSG": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 57.5,
+"beklenen_1": -1.3419,
+"beklenen_5": -7.0553
+},
+"UFUK": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 47.5,
+"beklenen_1": -2.6814,
+"beklenen_5": -14.4292
+},
+"ULKER": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.3607,
+"beklenen_5": -2.5074
+},
+"ULUFA": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 62.5,
+"beklenen_1": -0.2683,
+"beklenen_5": -0.9685
+},
+"ULUSE": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 47.5,
+"beklenen_1": 0.0368,
+"beklenen_5": -0.3604
+},
+"ULUUN": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 45.0,
+"beklenen_1": 0.1962,
+"beklenen_5": 1.0695
+},
+"UNLU": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 45.0,
+"beklenen_1": 1.179,
+"beklenen_5": 5.6183
+},
+"USHOL": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 32.5,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"VAKBN": {
+"ihtimal_1": 62.5,
+"ihtimal_5": 65.0,
+"beklenen_1": 0.5073,
+"beklenen_5": 2.4961
+},
+"VAKFA": {
+"ihtimal_1": 26.6667,
+"ihtimal_5": 27.2727,
+"beklenen_1": null,
+"beklenen_5": null
+},
+"VAKFN": {
+"ihtimal_1": 55.0,
+"ihtimal_5": 55.0,
+"beklenen_1": -0.6014,
+"beklenen_5": -3.7732
+},
+"VAKKO": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.3108,
+"beklenen_5": -2.2139
+},
+"VBTYZ": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.1641,
+"beklenen_5": 0.5853
+},
+"VERTU": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.0283,
+"beklenen_5": 2.1297
+},
+"VERUS": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 50.0,
+"beklenen_1": 0.3224,
+"beklenen_5": 2.6836
+},
+"VESBE": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.6847,
+"beklenen_5": -4.7395
+},
+"VESTL": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 37.5,
+"beklenen_1": -0.6759,
+"beklenen_5": -4.0617
+},
+"VKGYO": {
+"ihtimal_1": 47.5,
+"ihtimal_5": 45.0,
+"beklenen_1": -0.5066,
+"beklenen_5": -3.0353
+},
+"VRGYO": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 45.0,
+"beklenen_1": 0.0866,
+"beklenen_5": 0.0517
+},
+"VSNMD": {
+"ihtimal_1": 35.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.0659,
+"beklenen_5": 0.285
+},
+"YAPRK": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 15.0,
+"beklenen_1": 0.3182,
+"beklenen_5": 2.8265
+},
+"YATAS": {
+"ihtimal_1": 45.0,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.5944,
+"beklenen_5": -4.2029
+},
+"YAYLA": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 40.0,
+"beklenen_1": -0.5838,
+"beklenen_5": -3.1536
+},
+"YEOTK": {
+"ihtimal_1": 40.0,
+"ihtimal_5": 60.0,
+"beklenen_1": 0.3614,
+"beklenen_5": 1.2506
+},
+"YESIL": {
+"ihtimal_1": 37.5,
+"ihtimal_5": 52.5,
+"beklenen_1": 0.2477,
+"beklenen_5": 0.1322
+},
+"YGGYO": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 60.0,
+"beklenen_1": -1.1392,
+"beklenen_5": -2.0735
+},
+"YIGIT": {
+"ihtimal_1": 57.5,
+"ihtimal_5": 32.5,
+"beklenen_1": -0.6643,
+"beklenen_5": -2.9153
+},
+"YKBNK": {
+"ihtimal_1": 50.0,
+"ihtimal_5": 45.0,
+"beklenen_1": 0.4871,
+"beklenen_5": 3.5797
+},
+"YUNSA": {
+"ihtimal_1": 30.0,
+"ihtimal_5": 62.5,
+"beklenen_1": -0.1027,
+"beklenen_5": -1.2689
+},
+"YYLGD": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 32.5,
+"beklenen_1": -0.8881,
+"beklenen_5": -4.1322
+},
+"ZOREN": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 47.5,
+"beklenen_1": -0.5622,
+"beklenen_5": -4.0265
+},
+"ZRGYO": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 55.0,
+"beklenen_1": -0.1942,
+"beklenen_5": -1.1375
+}
+}
