@@ -748,7 +748,9 @@ body::after {
 @media (prefers-color-scheme: dark) {
   .karne { --k-xu100: #7aa7ff; --k-usdtry: #2fbf8c; --k-altin: #f0c040; --k-tufe: #ff7b6e; }
 }
-.karne-tablo td.sembol small { display: block; font-weight: 500; }
+.karne-tablo th:first-child, .karne-tablo td.sembol { width: 44%; }
+.karne-tablo td small { display: block; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.karne-tablo td.sayi { white-space: nowrap; }
 .karne-tablo tr[data-kod="PORTFOY"] td { font-weight: 700; }
 .renk-nokta { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; }
 .renk-portfoy { background: var(--k-portfoy); }
@@ -770,3 +772,4 @@ body::after {
 .karne-eksen { margin-top: 8px; }
 .karne-tarihler { display: flex; justify-content: space-between; }
 .karne-lejant { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.karne > .not, .karne-grafik-kutu .not { font-size: 13px; color: var(--soluk); }
