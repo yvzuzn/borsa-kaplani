@@ -1,0 +1,15 @@
+name: Teşhis (geçici)
+on:
+  push:
+    branches: [claude/project-thread-4cnndy]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q yfinance pandas
+      - run: |
+          time python -m src.piyasa_aktar --klasor /tmp/c --dosya bist500.txt
+          python -c "import json,collections;v=json.load(open('/tmp/c/piyasa.json'));print(collections.Counter(h['tarih'] for h in v['hisseler']));print(v['gostergeler']);print([h for h in v['hisseler'] if h['sembol'] in ('THYAO','ASELS')]);print('eksik',v['eksik'])"
