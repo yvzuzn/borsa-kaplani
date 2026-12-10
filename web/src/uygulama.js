@@ -55,7 +55,7 @@ export function uygulamaKur(kok, {
       <a href="#/alarmlar" data-sekme="alarmlar">Alarmlar</a>
       <a href="#/hisse" data-sekme="hisse">Grafik</a>
       <a href="#/tahmin" data-sekme="tahmin">Tahmin</a>
-      <a href="#/asistan" data-sekme="asistan">Asistan</a>
+      <a href="#/asistan" data-sekme="asistan">Canavar</a>
     </nav>`;
   const bolum = (e) => kok.querySelector(`#${e}-ekrani`);
   const hataAlani = kok.querySelector('[data-alan="uygulama-hatasi"]');

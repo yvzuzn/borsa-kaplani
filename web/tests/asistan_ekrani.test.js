@@ -56,3 +56,10 @@ describe("Asistan ekranı", () => {
     expect(kok.querySelector('[data-rol="asistan"] img')).toBeNull();
   });
 });
+
+describe("Asistanın adı (Yavuz: Borsa Canavarı)", () => {
+  it("ekran başlığı Borsa Canavarı", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector("h1").textContent).toBe("Borsa Canavarı");
+  });
+});

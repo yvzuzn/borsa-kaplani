@@ -7,6 +7,12 @@ const istek = (govde) => new Request("https://x/api/asistan", {
 const ai = (cevap) => ({ run: vi.fn(async () => cevap) });
 
 describe("asistan API (Cloudflare Pages Function)", () => {
+  it("asistan kendini Borsa Canavarı olarak tanıtır", async () => {
+    const AI = ai({ response: "x" });
+    await onRequestPost({ request: istek({ soru: "sen kimsin" }), env: { AI } });
+    expect(AI.run.mock.calls[0][1].messages[0].content).toContain("Borsa Canavarı");
+  });
+
   it("soruyu uygulama verisiyle birlikte ücretsiz Workers AI modeline gönderir", async () => {
     const AI = ai({ choices: [{ message: { content: "THYAO kısa vadede olumlu." } }] });
     const yanit = await onRequestPost({ request: istek({ soru: "THYAO neden?", baglam: { THYAO: { fiyat: 300 } } }), env: { AI } });
