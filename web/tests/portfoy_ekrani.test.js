@@ -2,6 +2,7 @@ import "fake-indexeddb/auto";
 import { describe, expect, it, vi } from "vitest";
 import { portfoyEkraniKur } from "../src/ekranlar/portfoy.js";
 import { portfoyDeposu } from "../src/portfoy_deposu.js";
+import { alarmDeposu } from "../src/alarm.js";
 
 const OZETLER = {
   THYAO: { tarih: "2026-12-09", fiyat: 301.5, degisim_yuzde: 1, rsi: 50, rsi_sinyal: "nötr" },
@@ -20,16 +21,17 @@ const bellekDepo = () => {
   return { oku: (k) => m.get(k) ?? null, yaz: (k, v) => m.set(k, v) };
 };
 
-async function kur({ ozetler = OZETLER, depo: verilenDepo, bugun = "2026-12-09", ayarDepo = bellekDepo() } = {}) {
+async function kur({ ozetler = OZETLER, depo: verilenDepo, bugun = "2026-12-09", ayarDepo = bellekDepo(),
+  alarmlar = alarmDeposu(bellekDepo()) } = {}) {
   document.body.innerHTML = '<div id="k"></div>';
   const kok = document.getElementById("k");
   const depo = verilenDepo ?? portfoyDeposu({ ad: `ekran-${++n}`, bugun: () => bugun });
   const hisseAc = vi.fn();
   const ekran = await portfoyEkraniKur(kok, {
     depo, ozetGetir: async () => ozetler, listeGetir: async () => ["ASELS", "THYAO"], hisseAc, bugun: () => bugun,
-    ayarDepo, olcum: OLCUM,
+    ayarDepo, olcum: OLCUM, alarmlar,
   });
-  return { kok, depo, hisseAc, ekran, ayarDepo };
+  return { kok, depo, hisseAc, ekran, ayarDepo, alarmlar };
 }
 
 async function islemGir(kok, { tur = "alis", sembol, adet, fiyat, tarih = "2026-11-01", komisyon = "" }) {
@@ -448,6 +450,24 @@ describe("portföy ekranı: risk araçları", () => {
     kok.querySelector("[name=ayar-zararKesYuzde]").dispatchEvent(new Event("change", { bubbles: true }));
     await vi.waitFor(() => expect(hisseSatirlari(kok)[0].textContent).toContain("Zarar-kes 270,00"));
     expect(JSON.parse(ayarDepo.oku("risk")).zararKesYuzde).toBe(10);
+  });
+
+  it("tek dokunuşla eldeki hisselere zarar-kes fiyat alarmı kurar, ikinci kez kurmaz", async () => {
+    const { kok, alarmlar } = await kur();
+    await islemGir(kok, { sembol: "thyao", adet: "10", fiyat: "300" });
+    await islemGir(kok, { sembol: "asels", adet: "10", fiyat: "80" });
+    const dugme = kok.querySelector("[data-alan=zarar-kes-alarm]");
+    expect(dugme.hidden).toBe(false);
+    dugme.click();
+    const kurulan = alarmlar.oku().map(({ sembol, olcu, yon, esik }) => ({ sembol, olcu, yon, esik }));
+    expect(kurulan).toEqual([
+      { sembol: "THYAO", olcu: "fiyat", yon: "altina", esik: 255 },
+      { sembol: "ASELS", olcu: "fiyat", yon: "altina", esik: 68 },
+    ]);
+    expect(metin(kok, "zarar-kes-alarm-mesaj")).toContain("2 hisseye zarar-kes alarmı kuruldu");
+    dugme.click();
+    expect(alarmlar.oku()).toHaveLength(2);
+    expect(metin(kok, "zarar-kes-alarm-mesaj")).toContain("Hepsinde zarar-kes alarmı zaten var");
   });
 
   it("geçersiz ayar yazılınca eski değer kalır ve neden söylenir", async () => {

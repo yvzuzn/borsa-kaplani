@@ -192,6 +192,7 @@ describe("eski veri uyarısı (denetim 2 #4)", () => {
     const { kurucular, u } = kur("#/portfoy", { depo });
     await u.goster();
     expect(kurucular.portfoy.mock.calls[0][1].ayarDepo).toBe(depo);
+    expect(typeof kurucular.portfoy.mock.calls[0][1].alarmlar.ekle).toBe("function");
   });
 
   it("güncelleme bilgisi alınamazsa ekran yine açılır, uyarı bilinmediğini söyler", async () => {

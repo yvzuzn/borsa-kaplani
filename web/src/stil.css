@@ -807,3 +807,9 @@ tr[data-zarar-kes="tetiklendi"] td.sembol { box-shadow: inset 3px 0 0 var(--dusu
 .risk-ayarlari { margin-top: 12px; font-size: 14px; }
 .risk-ayarlari summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .risk-ayarlari .islem-formu { margin-top: 8px; }
+.zarar-kes-alarm { margin-top: 10px; }
+.zarar-kes-alarm button {
+  padding: 9px 14px; border: 1px solid var(--cizgi); border-radius: 10px;
+  background: none; color: var(--murekkep); font-weight: 600; cursor: pointer;
+}
+.zarar-kes-alarm .not:empty { display: none; }

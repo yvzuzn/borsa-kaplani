@@ -83,6 +83,10 @@ const sablon = (olcum) => `
         <thead><tr><th scope="col">Hisse</th><th scope="col">Değer</th><th scope="col">K/Z</th></tr></thead>
         <tbody></tbody>
       </table>
+      <div class="zarar-kes-alarm">
+        <button type="button" data-alan="zarar-kes-alarm" hidden>Zarar-kes alarmlarını kur</button>
+        <p class="not" data-alan="zarar-kes-alarm-mesaj"></p>
+      </div>
     </section>
 
     <section>
@@ -159,6 +163,7 @@ const sablon = (olcum) => `
 
 export async function portfoyEkraniKur(kok, {
   depo, ozetGetir, listeGetir, hisseAc, bugun = bugunIstanbul, ayarDepo = bellekDeposu(), olcum = RISK_OLCUMU,
+  alarmlar = null,
 }) {
   kok.innerHTML = sablon(olcum);
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
@@ -170,6 +175,7 @@ export async function portfoyEkraniKur(kok, {
   let semboller = [];
   const ayarlar = riskAyarlari(ayarDepo);
   let portfoyDegeri = null;
+  let sonSatirlar = [];
 
   function formMesaji(metin, hata = false) {
     $("form-mesaj").textContent = metin;
@@ -272,6 +278,24 @@ export async function portfoyEkraniKur(kok, {
     });
   }
 
+  // --- Zarar-kes alarmı: Alarmlar'a "fiyat X altına düşerse" olarak eklenir; bildirimler açıksa
+  // uygulama kapalıyken de telefona gelir (alarmlar sunucuyla eşitlenir). ---
+  $("zarar-kes-alarm").addEventListener("click", () => {
+    const oran = ayarlar.oku().zararKesYuzde;
+    const mevcut = alarmlar.oku().filter((a) => a.olcu === "fiyat" && a.yon === "altina" && !a.tetiklenme);
+    const kurulan = [];
+    for (const s of sonSatirlar) {
+      const esik = Math.round(zararKesDurumu(s, oran).fiyat * 100) / 100;
+      if (mevcut.some((a) => a.sembol === s.sembol && Math.abs(a.esik - esik) < 0.005)) continue;
+      alarmlar.ekle({ sembol: s.sembol, olcu: "fiyat", yon: "altina", esik });
+      kurulan.push(`${s.sembol} ${sayiBicimle(esik, 2)}`);
+    }
+    $("zarar-kes-alarm-mesaj").textContent = kurulan.length
+      ? `${kurulan.length} hisseye zarar-kes alarmı kuruldu (${kurulan.join(", ")}). Alarmlar sekmesinde görünür; `
+        + "bildirimler açıksa uygulama kapalıyken de haber verir. Yeni alış ortalamayı değiştirirse tekrar bas."
+      : "Hepsinde zarar-kes alarmı zaten var.";
+  });
+
   // --- Risk ayarları ---
   function ayarlariDoldur() {
     const a = ayarlar.oku();
@@ -350,6 +374,8 @@ export async function portfoyEkraniKur(kok, {
 
     riskUyarilariniCiz(satirlar, ayar);
     portfoyDegeri = toplam.deger;
+    sonSatirlar = satirlar;
+    $("zarar-kes-alarm").hidden = !alarmlar || satirlar.length === 0;
     pozisyonHesapla();
 
     const fiyatli = satirlar.filter((s) => s.agirlik !== null);

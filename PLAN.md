@@ -430,5 +430,5 @@ Yavuz'un seçimiyle yalnız önemli bulgular düzeltildi (tam liste proje hafız
 
 ### Portföy risk araçları (2026-12-10, Yavuz: "Ekle önerdiklerini" – risk araçları)
 - [x] **R1 Risk ölçümü** – `betikler/risk_olcumu.py` (Actions'ta): hisse sektörleri, her hissenin kötü dönem düşüşü (60 iş günü, en kötü %5), aynı/farklı sektör sepetleri → `web/src/risk_verisi.js`. Sonuç: `docs/sonuclar/2026-12-10-portfoy-risk.md` (tek hisse −%29,8, 5 farklı hisse −%19,5; sektör farkı ~1 puan → sektör uyarısı yok).
-- [x] **R2 Portföy ekranında risk** – `web/src/risk.js`: zarar-kes (ortalama maliyetin %15 altı, backtest'e dayalı; satırda fiyat ve uzaklık, altına inince "Risk uyarıları"), "Ne kadar almalıyım?" (sermaye × risk% / (fiyat × zarar-kes%) → adet), tek hisse sınırı (%25) aşılınca ölçülmüş portföy etkisiyle uyarı. Ayarlar telefonda (`bk.risk`).
+- [x] **R2 Portföy ekranında risk** – `web/src/risk.js`: zarar-kes (ortalama maliyetin %15 altı, backtest'e dayalı; satırda fiyat ve uzaklık, altına inince "Risk uyarıları"), "Ne kadar almalıyım?" (sermaye × risk% / (fiyat × zarar-kes%) → adet), tek hisse sınırı (%25) aşılınca ölçülmüş portföy etkisiyle uyarı. Ayarlar telefonda (`bk.risk`). "Zarar-kes alarmlarını kur" düğmesi her hisseye Alarmlar'da "fiyat X altına düşerse" kurar (bildirimler açıksa uygulama kapalıyken de push, PR 38).
 
