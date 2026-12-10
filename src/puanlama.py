@@ -173,6 +173,25 @@ def _usta_kurallari(df: pd.DataFrame, a: dict, ekle) -> None:
     else:
         ekle(0, "Minervini trend şablonu: sağlanmıyor.")
 
+    # İşe yaramayan kurallar: yalnız bilgi (sinyal var/yok + ölçülen geçmiş sonucu).
+    sinyaller = {"darvas": ustalar.darvas_kirilimi, "kanal_20": lambda d: ustalar.kanal_kirilimi(d, 20),
+                 "kanal_55": lambda d: ustalar.kanal_kirilimi(d, 55), "weinstein": ustalar.weinstein_2_evre}
+    for anahtar, fonk in sinyaller.items():
+        b = ustalar.OLCULEN_BILGI[anahtar]
+        durum = "bugün var" if fonk(df).iloc[-1] else "bugün yok"
+        ekle(0, f"{b['ad']}: {durum}. {_bilgi_notu(b)}")
+    b = ustalar.OLCULEN_BILGI["goreli_guc"]
+    gg = ustalar.goreli_guc_puani(df).iloc[-1]
+    deger = ("yetersiz veri (1 yıl gerekir)" if _bos(gg)
+             else f"IBD değeri {_yuzde(gg)} (son çeyrek iki kat ağırlıklı 12 aylık getiri)")
+    ekle(0, f"{b['ad']}: {deger}. {_bilgi_notu(b)}")
+
+
+def _bilgi_notu(b: dict) -> str:
+    return (f"Bilgi, puana katılmaz: BIST 500'de ({ustalar.DONEM}) sinyalden sonraki 20 iş gününde "
+            f"ortalama hisseden %{_sayi(b['fazla'], 2)} fazla (uçlar kırpılınca "
+            f"%{_sayi(b['kirpik'], 2)}); {b['neden']}.")
+
 
 # --- Uzun vade ------------------------------------------------------------------
 
@@ -221,26 +240,42 @@ def uzun_vade_puanla(df: pd.DataFrame, temel: dict | None) -> tuple[int, list[Ge
     else:
         ekle(0, f"52 haftalık zirveye uzaklık {_yuzde(uzaklik)}.")
 
-    if not temel or all(_bos(temel.get(x)) for x in ("fk", "pddd")):
-        ekle(0, "F/K ve PD/DD: temel veri yok.")
-    else:
-        fk, pddd = temel.get("fk"), temel.get("pddd")
-        if not _bos(fk):
-            if 0 < fk < 10:
-                ekle(a["fk"], f"F/K {fk:.1f}: düşük (ucuz) değerleme.")
-            elif fk > 25 or fk <= 0:
-                ekle(-a["fk"], f"F/K {fk:.1f}: yüksek değerleme ya da zarar.")
-            else:
-                ekle(0, f"F/K {fk:.1f}: olağan.")
-        if not _bos(pddd):
-            if pddd < 1:
-                ekle(a["pddd"], f"PD/DD {pddd:.2f}: defter değerinin altında.")
-            elif pddd > 4:
-                ekle(-a["pddd"], f"PD/DD {pddd:.2f}: yüksek.")
-            else:
-                ekle(0, f"PD/DD {pddd:.2f}: olağan.")
+    _temel_bilgisi(temel, ekle)
 
     return kirp(sum(x.katki for x in G)), G
+
+
+TEST_EDILEMEDI = ("Bilgi, puana katılmaz: BIST'te test edilemedi, geçmiş tarihli bilanço verisi "
+                  "ücretsiz kaynaklarda yok.")
+
+
+def _temel_bilgisi(temel: dict | None, ekle) -> None:
+    """Graham, Buffett, Lynch: bugünkü değerler ve kitaptaki ölçüt; puana katılmaz."""
+    temel = temel or {}
+    fk, pddd, ozk = temel.get("fk"), temel.get("pddd"), temel.get("ozk")
+    if _bos(fk) and _bos(pddd):
+        ekle(0, f"Graham (F/K, PD/DD): temel veri yok. {TEST_EDILEMEDI}")
+    else:
+        parca = []
+        if not _bos(fk):
+            parca.append(f"F/K {_sayi(fk)}" + (" (şirket zararda)" if fk <= 0 else ""))
+        elif temel.get("zarar"):
+            parca.append("F/K yok (şirket zararda)")
+        if not _bos(pddd):
+            parca.append(f"PD/DD {_sayi(pddd, 2)}")
+        if not _bos(fk) and not _bos(pddd):
+            carpim = fk * pddd
+            uygun = 0 < fk <= 15 and carpim <= 22.5
+            parca.append(f"çarpım {_sayi(carpim)}; Graham ölçütü (F/K ≤ 15 ve çarpım ≤ 22,5) "
+                         f"{'sağlanıyor' if uygun else 'sağlanmıyor'}")
+        ekle(0, f"Graham: {', '.join(parca)}. {TEST_EDILEMEDI}")
+    if _bos(ozk):
+        ekle(0, f"Buffett: özsermaye kârlılığı verisi yok. {TEST_EDILEMEDI}")
+    else:
+        ekle(0, f"Buffett: özsermaye kârlılığı %{_sayi(ozk * 100)} (ölçüt: yıllarca ≥ %15; yalnız son "
+                f"12 ay biliniyor). {TEST_EDILEMEDI}")
+    ekle(0, "Lynch (PEG = F/K ÷ kâr büyümesi): kâr büyümesi verisi ücretsiz kaynakta yok. "
+            "Bilgi, puana katılmaz.")
 
 
 # --- Aralık ve sinyal -----------------------------------------------------------

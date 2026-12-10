@@ -45,6 +45,7 @@ from src.tahmin.yon import (
 )
 from src.takvim import sonraki_is_gunleri
 from src.veri import gunluk_veri_getir, sembol_normallestir
+from src.yahoo_ozet import temel_ozetleri
 
 UFUK = 20
 # Tahmin adımının süre sınırı (dakika). 2026-12-10: BIST 500'ün tamamı 2 çekirdekli ücretsiz
@@ -282,9 +283,9 @@ def ozete_beklenen_yaz(klasor: Path, sembol: str, kisa: dict | None) -> None:
     _json_yaz(yol, ozetler)
 
 
-def _hesapla(df: pd.DataFrame, sembol: str, hisse_sayisi: int) -> dict:
+def _hesapla(df: pd.DataFrame, sembol: str, hisse_sayisi: int, temel: dict | None = None) -> dict:
     """İşçi süreçte çalışır; hata sınıfı ve mesajı ana sürece aynen taşınır."""
-    return tahmin_verisi(df, sembol, hisse_sayisi=hisse_sayisi)
+    return tahmin_verisi(df, sembol, temel=temel, hisse_sayisi=hisse_sayisi)
 
 
 class _Hemen:
@@ -319,7 +320,7 @@ def _isci_baslat():
         os.environ[ad] = "1"
 
 
-def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic) -> int:
+def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic, temelci=None) -> int:
     ayrac = argparse.ArgumentParser(description="Tahmin sayfası için JSON dosyaları üretir.")
     ayrac.add_argument("semboller", nargs="*")
     ayrac.add_argument("--klasor", default=str(CIKTI_KLASORU))
@@ -338,12 +339,23 @@ def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic) -> int:
     print(f"  {len(semboller)} hisse, {isci} paralel süreç, süre sınırı "
           f"{f'{args.sure:g} dk' if bitis else 'yok'}", flush=True)
 
+    # Graham/Buffett bilgisi (F/K, PD/DD, özsermaye kârlılığı): tek seferde, 100'erli istekle.
+    # Yalnız bilgi; alınamazsa gerekçede "temel veri yok" yazar.
+    yahoo = []
+    for girdi in semboller:
+        try:
+            yahoo.append(sembol_normallestir(girdi))
+        except Exception:  # noqa: BLE001 - geçersiz sembolün hatası aşağıda kendi satırında yazılır
+            pass
+    temeller = (temelci or temel_ozetleri)(yahoo)
+
     def gonder(havuz, girdi):
         try:
             sembol = sembol_normallestir(girdi)
             # Düzeltilmemiş bölünme/bedelsiz sıçraması varsa yalnız sonrasındaki veri kullanılır.
             df, sicramalar = sicrama_sonrasi(getirici(sembol))
-            return sembol, sicramalar, havuz.submit(_hesapla, df, sembol, len(semboller))
+            return sembol, sicramalar, havuz.submit(_hesapla, df, sembol, len(semboller),
+                                                     temeller.get(sembol))
         except Exception as hata:  # noqa: BLE001 - bir hisse tüm toplu işi düşürmesin
             return hata
 
