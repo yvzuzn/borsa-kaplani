@@ -26,6 +26,11 @@ jobs:
   topla:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # Tahmin işçileri paralel çalışır (2 çekirdek); numpy/BLAS ayrıca iş parçacığı açmasın.
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
 

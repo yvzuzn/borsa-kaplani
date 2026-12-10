@@ -299,7 +299,8 @@ export async function tahminEkraniKur(kok, {
       <span class="sira-ihtimal" data-ton="${e?.ton ?? "notr"}"><strong>${ihtimal}</strong><small>${
         kac(e?.metin ?? "İhtimal yok")}</small></span>
       <span class="sira-alt"><span>${tlBicimle(r.fiyat)}</span> · <span>bugün ${yuzdeBicimle(r.degisim_yuzde)}</span> · <span>beklenen ${
-        yuzdeBicimle(r.beklenen)}</span></span>
+        yuzdeBicimle(r.beklenen)}</span>${r.eski ? ` · <span class="sira-eski" data-alan="sira-eski">${
+        r.tarih ? `${kac(tarihBicimle(r.tarih))} tahmini` : "eski tahmin"}</span>` : ""}</span>
     </a></li>`;
   }
 
@@ -316,11 +317,14 @@ export async function tahminEkraniKur(kok, {
     $("sira-mesaj").hidden = !mesaj;
     const ornek = ihtimalli[0]?.ornek ?? 40;
     const sure = siraUfku === 1 ? "ertesi gün" : `${siraUfku} iş günü sonra`;
+    const eskiSayisi = satirlar.filter((r) => r.eski).length;
+    const eskiNotu = eskiSayisi === 0 ? "" : ` ${eskiSayisi} hissenin tahmini bu akşam yenilenemedi ` +
+      `(ücretsiz süre sınırı); onlar listenin sonunda, tahmin tarihiyle. Sonraki akşamlarda önce onlar yenilenir.`;
     $("sira-not").textContent = ihtimalli.length === 0 ? "" :
       `Yükselme ihtimali: model geçmiş 2 yılda bugünküne en yakın olasılığı verdiği ${ornek} günde ` +
       `fiyatın ${sure} gerçekten yükseldiği oran. %65 ve üstü "Yükselecek", %55–65 "Büyük ihtimalle ` +
       `yükselecek", %45–55 "Sabit kalacak" (yön belirsiz), altı "Düşecek". Beklenen: ${sure} için ` +
-      `beklenen % değişim. Ayrıntı için karta bas.`;
+      `beklenen % değişim. Ayrıntı için karta bas.` + eskiNotu;
   }
 
   async function listeGoster() {

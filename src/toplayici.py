@@ -39,6 +39,10 @@ YALNIZ_ACILIS_VE_KAPANISTA = {"gelisme"}
 # Her listeye izlenecekler.txt hisseleri de eklenir (Piyasa hariç).
 EVREN_DOSYASI = Path("bist500.txt")
 TAHMIN_EVRENI = Path("bist500.txt")
+# Tahmin adımının süre sınırı var (src.tahmin_aktar.TAHMIN_SURE_DK): önce izlenenler, sonra
+# BIST 100, sonra kalan hisseler tahmini en eski olan önce. Böylece yetişemeyen hisseler
+# sonraki akşamlarda sırayla yenilenir.
+TAHMIN_ONCELIK = Path("bist100.txt")
 YALNIZ_IZLENENLERLE = {"haber"}
 YALNIZ_EVRENLE = {"piyasa"}  # Piyasa ekranı: endeks, döviz, altın + BIST 500 (src.piyasa_aktar)
 TAHMIN_EVRENIYLE = {"tahmin"}
@@ -53,6 +57,26 @@ def birlesik_semboller(izlenen_dosya, evren_dosya) -> list[str]:
         print(f"! {evren_dosya} bulunamadı; yalnız izlenen hisseler toplanacak.", file=sys.stderr)
         evren = []
     return semboller + [s for s in evren if s not in semboller]
+
+def tahmin_sirasi(izlenen_dosya, oncelik_dosya, evren_dosya, klasor) -> list[str]:
+    """İzlenenler, öncelik listesindeki (BIST 100) evren hisseleri, sonra kalanlar: tahmin
+    dosyası hiç olmayan önce, sonra en eski yazılmış önce."""
+    from src.disa_aktar import sembol_dosyasi_oku
+    tum = birlesik_semboller(izlenen_dosya, evren_dosya)
+    izlenen = sembol_dosyasi_oku(izlenen_dosya)
+    try:
+        oncelik = [s for s in sembol_dosyasi_oku(oncelik_dosya) if s in tum and s not in izlenen]
+    except FileNotFoundError:
+        oncelik = []
+    on = izlenen + oncelik
+    kalan = [s for s in tum if s not in on]
+    tahmin = Path(klasor) / "tahmin"
+
+    def yas(s):
+        yol = tahmin / f"{s}.json"
+        return yol.stat().st_mtime if yol.exists() else float("-inf")
+    return on + sorted(kalan, key=yas)  # sorted kararlı: eşitlerde liste sırası
+
 
 # 2026-12-09 (Yavuz): duygu modeli Hugging Face'te yalnız TensorFlow dosyası olarak duruyor,
 # transformers açamıyor → haber adımı kapalı. Yeni model backtest ile doğrulanınca True yap.
@@ -76,6 +100,8 @@ def main(argv=None, adimlar=None, simdi=None) -> int:
     ayrac.add_argument("--dosya", default=str(IZLENECEKLER_DOSYASI), help="İzlenen hisseler")
     ayrac.add_argument("--evren", default=str(EVREN_DOSYASI), help="Fiyat ve Piyasa evreni (BIST 500)")
     ayrac.add_argument("--tahmin-evren", default=str(TAHMIN_EVRENI), help="Tahmin evreni (BIST 500)")
+    ayrac.add_argument("--tahmin-oncelik", default=str(TAHMIN_ONCELIK),
+                       help="Tahminde izlenenlerden sonra önce yapılacaklar (BIST 100)")
     args = ayrac.parse_args(argv)
 
     if not Path(args.dosya).exists():
@@ -87,7 +113,8 @@ def main(argv=None, adimlar=None, simdi=None) -> int:
         birlesik = Path(gecici) / "semboller.txt"
         birlesik.write_text("\n".join(birlesik_semboller(args.dosya, args.evren)) + "\n", encoding="utf-8")
         tahminlik = Path(gecici) / "tahmin.txt"
-        tahminlik.write_text("\n".join(birlesik_semboller(args.dosya, args.tahmin_evren)) + "\n",
+        tahminlik.write_text("\n".join(tahmin_sirasi(args.dosya, args.tahmin_oncelik,
+                                                    args.tahmin_evren, args.klasor)) + "\n",
                              encoding="utf-8")
         for ad, adim in (adimlar if adimlar is not None else varsayilan_adimlar()):
             if ad in YALNIZ_KAPANISTA and args.tur != "kapanis":
