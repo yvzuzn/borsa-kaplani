@@ -78,6 +78,13 @@ describe("service worker", () => {
     expect(onbellekler.depolar.get("bk-t1").size).toBe(0);
   });
 
+  it("anlık fiyat API'si (/api/) service worker'a hiç girmez: önbelleğe alınmaz", async () => {
+    const onbellekler = sahteOnbellekler();
+    const { iste } = swKur({ onbellekler });
+    expect(await iste(`${U}/api/canli?s=THYAO.IS`)).toBeUndefined();
+    expect([...(onbellekler.depolar.get("bk-t1") ?? new Map()).keys()]).toEqual([]);
+  });
+
   it("etkinleşince eski sürümlerin önbelleklerini siler", async () => {
     const onbellekler = sahteOnbellekler({ "bk-v1": {}, "bk-eski": {}, "bk-t1": {} });
     const { etkinlestir } = swKur({ onbellekler });

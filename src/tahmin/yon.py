@@ -141,6 +141,21 @@ def olasilik_kalibrasyonu(sonuc: pd.DataFrame, kutu: int = KALIBRASYON_KUTU,
             "guvenilir": bool(brier < brier_taban - 1e-12 and hata <= tolerans)}
 
 
+BENZER_GUN_EN_AZ = 40
+
+
+def benzer_gun_orani(sonuc: pd.DataFrame, olasilik: float, en_az: int = BENZER_GUN_EN_AZ) -> dict:
+    """Ölçülmüş yükselme ihtimali: model geçmişte bugünkü olasılığa en yakın değeri
+    verdiği `en_az` günde fiyat gerçekten yüzde kaç oranında yükseldi?
+    Modelin ham olasılığı değil, gerçekleşen oran döner (yüzde)."""
+    if olasilik is None or np.isnan(olasilik) or len(sonuc) == 0:
+        return {"oran": None, "ornek": 0}
+    fark = np.abs(sonuc["olasilik"].to_numpy(dtype=float) - olasilik)
+    n = min(en_az, len(sonuc))
+    sec = np.argsort(fark, kind="stable")[:n]
+    return {"oran": float(sonuc["gercek"].to_numpy(dtype=float)[sec].mean() * 100), "ornek": int(n)}
+
+
 def kalibrasyon_hukmu(k: dict) -> str:
     if k["guvenilir"]:
         return (f"Söylediği yüzdeler geçmişte gerçekleşenle uyuştu (ortalama sapma "

@@ -42,6 +42,13 @@ def sonraki_is_gunu(gun) -> date:
     return ilk_is_gunu(_gun(gun) + timedelta(days=1))
 
 
+def onceki_is_gunu(gun) -> date:
+    g = _gun(gun) - timedelta(days=1)
+    while not is_gunu_mu(g):
+        g -= timedelta(days=1)
+    return g
+
+
 def sonraki_is_gunleri(gun, n: int) -> list[date]:
     sonuc, g = [], _gun(gun)
     for _ in range(n):

@@ -22,8 +22,8 @@ def toplu_calistir(semboller: list[str], isle: Callable[[str], str]) -> int:
     hatali = 0
     for girdi in semboller:
         try:
-            print(f"✓ {isle(girdi)}")
+            print(f"✓ {isle(girdi)}", flush=True)
         except Exception as hata:  # noqa: BLE001 - bir hisse tüm toplu işi düşürmesin
             hatali += 1
-            print(f"✗ {girdi}: {hata}", file=sys.stderr)
+            print(f"✗ {girdi}: {hata}", file=sys.stderr, flush=True)
     return 1 if hatali else 0

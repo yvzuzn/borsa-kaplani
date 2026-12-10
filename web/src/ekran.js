@@ -22,6 +22,7 @@ const SABLON = `
       <h1 data-alan="sembol">–</h1>
       <p class="tarih" data-alan="tarih"></p>
     </section>
+    <p class="mesaj sicrama" data-alan="sicrama" role="note" hidden></p>
     <dl class="ozet">
       <div class="hucre hucre-fiyat"><dt>Son fiyat</dt><dd data-alan="fiyat">–</dd></div>
       <div class="hucre"><dt>Günlük</dt><dd data-alan="degisim">–</dd></div>
@@ -90,6 +91,14 @@ export async function hisseEkraniKur(kok, { listeGetir, hisseGetir, haberGetir =
     const sinyal = $("rsi-sinyal");
     sinyal.textContent = RSI_YAZI[o.rsi_sinyal] ?? o.rsi_sinyal;
     sinyal.dataset.ton = rsiTonu(o.rsi_sinyal);
+    // ±%10 fiyat sınırını aşan gün: Yahoo bölünme/bedelsizi düzeltmemiş olabilir.
+    const s = o.supheli_sicrama ?? [];
+    $("sicrama").textContent = s.length
+      ? `Yahoo verisinde düzeltilmemiş sıçrama var: ${s.map((x) => `${tarihBicimle(x.tarih)} ${yuzdeBicimle(x.degisim_yuzde)}`).join(", ")} ` +
+        "(borsada günlük sınır ±%10; bölünme ya da bedelsiz olabilir). Bu yüzden grafik, gösterge ve tahminlerde " +
+        `${tarihBicimle(o.veri_baslangici ?? s.at(-1).tarih)} öncesi kullanılmıyor.`
+      : "";
+    $("sicrama").hidden = s.length === 0;
   }
 
   async function haberYukle(sembol, no) {

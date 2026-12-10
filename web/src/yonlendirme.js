@@ -7,8 +7,20 @@ export function rotaCoz(hash) {
   if (parcalar[0] === "tahmin") return { ekran: "tahmin", sembol: sembolTemizle(parcalar[1] ?? "") };
   if (parcalar[0] === "izleme") return { ekran: "izleme" };
   if (parcalar[0] === "alarmlar") return { ekran: "alarmlar" };
-  return { ekran: "portfoy" };
+  if (parcalar[0] === "portfoy") return { ekran: "portfoy" };
+  if (parcalar[0] === "asistan") return { ekran: "asistan" };
+  return { ekran: "piyasa" }; // açılış ekranı (Yavuz, 2026-12-09)
 }
 
 export const hisseAdresi = (sembol) => `#/hisse/${sembol}`;
 export const tahminAdresi = (sembol) => `#/tahmin/${sembol}`;
+
+/** Uygulama açılırken gidilecek adres: her açılış Piyasa ile başlar (Yavuz, 2026-12-09).
+ *  iPhone ana ekran simgesi, eklendiği andaki başlangıç adresini (eski: #/portfoy)
+ *  sakladığı için bu düzeltme manifestten bağımsız yapılır. Sembollü hisse/tahmin
+ *  bağlantıları (ör. bildirimden) olduğu gibi açılır. */
+export function acilisRotasi(hash) {
+  const rota = rotaCoz(hash);
+  if ((rota.ekran === "hisse" || rota.ekran === "tahmin") && rota.sembol) return hash;
+  return "#/piyasa";
+}

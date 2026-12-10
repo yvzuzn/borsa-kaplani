@@ -83,6 +83,11 @@ export async function tahminGetir(sembol) {
   return veri;
 }
 
+/** Şirketin son önemli gelişmeleri: gelisme/<SEMBOL>.json (python -m src.gelismeler). Yoksa null. */
+export async function gelismeGetir(sembol) {
+  return await jsonGetir(`gelisme/${sembol}.json`);
+}
+
 /** KAP bildirim duygusu: haber/<SEMBOL>.json (python -m src.haber_aktar üretir). Yoksa null. */
 export async function haberGetir(sembol) {
   return await jsonGetir(`haber/${sembol}.json`);
@@ -91,4 +96,10 @@ export async function haberGetir(sembol) {
 /** Son toplayıcı çalışması: meta.json ({zaman, tur, adimlar}). Yoksa null. */
 export async function metaGetir() {
   return await jsonGetir("meta.json");
+}
+
+/** Piyasa ekranı: piyasa.json ({zaman, kaynak, gostergeler, hisseler, eksik}). Yoksa null. */
+export async function piyasaGetir() {
+  const veri = await jsonGetir("piyasa.json");
+  return veri && Array.isArray(veri.hisseler) ? veri : null;
 }

@@ -85,3 +85,9 @@ def test_haber_backtest_calistir():
 def test_duygu_modeli_dene_sinif_esigi():
     m = betik("duygu_modeli_dene")
     assert [m.sinif(x) for x in (-0.5, -0.1, 0.0, 0.19, 0.3)] == [-1, 0, 0, 0, 1]
+
+
+def test_beklenen_backtest_satirlari():
+    s = betik("beklenen_backtest").satirlar(ohlcv(), "DENEME", 0.05)
+    assert [r["Ufuk"] for r in s] == [1, 5]
+    assert all(r["Hüküm"] for r in s)

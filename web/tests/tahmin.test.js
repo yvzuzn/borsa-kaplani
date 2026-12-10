@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bantGunu, ozellikAdi, tahminGrafigiSvg, yonMetni, UFUK_SECENEKLERI } from "../src/tahmin.js";
+import { bantGunu, beklenenMetni, ozellikAdi, tahminGrafigiSvg, yonMetni, UFUK_SECENEKLERI } from "../src/tahmin.js";
 
 const bant = Array.from({ length: 20 }, (_, i) => ({
   gun: i + 1, tarih: `2026-12-${String(10 + i).padStart(2, "0")}`,
@@ -80,5 +80,34 @@ describe("eksik veride yanıltmaz (denetim #28)", () => {
     const bant = [{ gun: 1, orta: 102, alt: 101, ust: 103 }];
     const svg = tahminGrafigiSvg(gecmis, bant, 1);
     expect(svg).not.toContain("NaN");
+  });
+});
+
+describe("beklenenMetni", () => {
+  const g = {
+    ufuk: 1, tarih: "2026-12-10", yuzde: 0.83, alt_yuzde: -2.11, ust_yuzde: 3.42, alt: 293.6, ust: 310.3,
+    yon_dogrulugu: 50.8, taban: 51.2, mae: 1.42, mae_referans: 1.41, ornek: 480,
+    aralik_isabeti: 79.5, aralik_ornek: 480, aralik_guvenilir: true,
+    guvenilir: false, etiket: "Güvenilmez — yazı-turadan iyi değil", neden: "Son 2 yılda ...",
+  };
+
+  it("sayıyı büyük ve net yazar, aralığı ekler, güven etiketi vermez", () => {
+    const m = beklenenMetni(g);
+    expect(m.baslik).toBe("Yarın (10 Ara 2026)");
+    expect(m.sayi).toBe("+%0,8");
+    expect(m.aralik).toBe("%80 ihtimalle -%2,1 ile +%3,4 arası (293,60 TL – 310,30 TL)");
+    expect(m.etiket).toBeUndefined();
+    expect(m.isabet).toBe("Geçmişte yönü %51 tuttu, ortalama hata 1,42 puan.");
+  });
+
+  it("5 gün için başlık", () => {
+    const m = beklenenMetni({ ...g, ufuk: 5, tarih: "2026-12-16", guvenilir: true, etiket: "Geçmişte tuttu" });
+    expect(m.baslik).toBe("5 iş günü sonra (16 Ara 2026)");
+  });
+
+  it("aralık geçmişte tutmadıysa da yalnız isabeti yazar, güvenme demez", () => {
+    const m = beklenenMetni({ ...g, aralik_guvenilir: false, aralik_isabeti: 70.1 });
+    expect(m.aralikNotu).not.toMatch(/güven/i);
+    expect(m.aralikNotu).toContain("%70");
   });
 });

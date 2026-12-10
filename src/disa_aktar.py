@@ -53,6 +53,9 @@ def _gostergeleri_ekle(df: pd.DataFrame) -> pd.DataFrame:
     return g.macd(df, 12, 26, 9)
 
 
+TAHMIN_ALANLARI = ("beklenen",)  # ozet.json'a src.tahmin_aktar yazar
+
+
 def _ertesi_gun_ozeti(df: pd.DataFrame):
     """İzleme listesi için kısa ertesi gün özeti (yeterli veri yoksa None)."""
     from src.tahmin.ertesi_gun import ertesi_gun_araligi
@@ -65,12 +68,37 @@ def _ertesi_gun_ozeti(df: pd.DataFrame):
             "gun_sayisi": a["gun_sayisi"], "guvenilir": a["guvenilir"]}
 
 
+# BIST pay piyasasında günlük fiyat sınırı ±%10; bunu aşan kapanış değişimi Yahoo'nun
+# düzeltmediği bölünme/bedelsiz işaretidir ve getiri/tahmin hesaplarını bozar.
+FIYAT_SINIRI_YUZDE = 10.5  # kuruş yuvarlaması payı
+SICRAMA_KONTROL_GUN = 500  # yaklaşık son 2 yıl (eski yıllarda sınır farklı olabilir)
+
+
+def supheli_sicramalar(df: pd.DataFrame, esik: float = FIYAT_SINIRI_YUZDE,
+                       gun: int = SICRAMA_KONTROL_GUN) -> list[dict]:
+    """Son `gun` işlem gününde |günlük değişim| > esik olan günler."""
+    degisim = df["kapanis"].astype(float).pct_change().iloc[-gun:] * 100
+    return [{"tarih": pd.Timestamp(t).date().isoformat(), "degisim_yuzde": _sayi(d)}
+            for t, d in degisim.items() if not pd.isna(d) and abs(d) > esik]
+
+
+def sicrama_sonrasi(df: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:
+    """Şüpheli sıçrama varsa veriyi son sıçrama gününden itibaren keser (Yavuz, 2026-12-09:
+    düzeltme oranını tahmin etmek uydurma sayı olur; sıçrama sonrası veri tutarlıdır)."""
+    sicramalar = supheli_sicramalar(df)
+    if not sicramalar:
+        return df, []
+    son = sicramalar[-1]["tarih"]
+    return df[[pd.Timestamp(t).date().isoformat() >= son for t in df.index]], sicramalar
+
+
 def hisse_verisi_olustur(df: pd.DataFrame, sembol: str) -> dict:
     """Günlük OHLCV tablosundan grafik ve özet için sözlük üretir."""
     sembol = _soneksiz(sembol)
     if df.empty:
         raise BosVeriHatasi(f"{sembol} için fiyat verisi yok.")
 
+    df, sicramalar = sicrama_sonrasi(df)
     tablo = _gostergeleri_ekle(df)
     gunler = []
     for tarih, satir in tablo.iterrows():
@@ -95,6 +123,8 @@ def hisse_verisi_olustur(df: pd.DataFrame, sembol: str) -> dict:
             "rsi": _sayi(son["rsi14"]),
             "rsi_sinyal": son["rsi_sinyal"],
             "ertesi_gun": _ertesi_gun_ozeti(df),
+            "supheli_sicrama": sicramalar,
+            "veri_baslangici": gunler[0]["tarih"] if sicramalar else None,
         },
         "gunler": gunler,
     }
@@ -125,7 +155,9 @@ def hisse_dosyasi_yaz(klasor, sembol: str, df: pd.DataFrame) -> Path:
 
     ozet_yolu = klasor / "ozet.json"
     ozetler = json.loads(ozet_yolu.read_text(encoding="utf-8")) if ozet_yolu.exists() else {}
-    ozetler[veri["sembol"]] = veri["ozet"]
+    # Tahmin adımının (yalnız kapanışta) yazdığı alanlar gün içi güncellemede korunur.
+    eski = ozetler.get(veri["sembol"], {})
+    ozetler[veri["sembol"]] = {**{k: eski[k] for k in TAHMIN_ALANLARI if k in eski}, **veri["ozet"]}
     _json_yaz(ozet_yolu, dict(sorted(ozetler.items())))
     return yol
 
@@ -156,7 +188,11 @@ def main(argv=None, getirici=gunluk_veri_getir) -> int:
 
     def isle(girdi):
         sembol = sembol_normallestir(girdi)
-        yol = hisse_dosyasi_yaz(args.klasor, sembol, getirici(sembol))
+        df = getirici(sembol)
+        yol = hisse_dosyasi_yaz(args.klasor, sembol, df)
+        for x in supheli_sicramalar(df):
+            print(f"! {_soneksiz(sembol)}: {x['tarih']} günü %{x['degisim_yuzde']:+.1f} — ±%10 fiyat "
+                  "sınırını aşan sıçrama (düzeltilmemiş bölünme/bedelsiz olabilir); öncesi kullanılmıyor", file=sys.stderr)
         return f"{_soneksiz(sembol)} → {yol}"
 
     return toplu_calistir(semboller, isle)

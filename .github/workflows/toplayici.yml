@@ -25,7 +25,13 @@ concurrency:
 jobs:
   topla:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Tahmin adımı en çok 90 dk yeni hisse başlatır (src/tahmin_aktar.py: TAHMIN_SURE_DK).
+    timeout-minutes: 120
+    # Tahmin işçileri paralel çalışır (2 çekirdek); numpy/BLAS ayrıca iş parçacığı açmasın.
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -119,13 +125,16 @@ jobs:
           wranglerVersion: "4"
           command: pages project create borsa-kaplani --production-branch=main
 
+      # web/ içinden yayınlanır: web/functions (Asistan API'si) ve web/wrangler.toml
+      # (Workers AI bağlaması, ücretsiz kota) de yüklensin.
       - name: Cloudflare Pages'e yayınla
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4"
-          command: pages deploy web/dist --project-name=borsa-kaplani --branch=main
+          workingDirectory: web
+          command: pages deploy dist --project-name=borsa-kaplani --branch=main
 
       - name: Toplayıcı hatasını bildir
         if: steps.topla.outcome == 'failure'

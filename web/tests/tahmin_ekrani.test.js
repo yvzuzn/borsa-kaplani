@@ -73,9 +73,9 @@ describe("Tahmin ekranı", () => {
     expect(metin(kok, "yon-guven")).toContain("Yüzde gösterilmiyor");
   });
 
-  it("model geçmişte anlamlı değilse olasılığa güvenilmemesini açıkça yazar", async () => {
+  it("model geçmişte anlamlı değilse sonucu yazar, güvenme uyarısı vermez", async () => {
     const { kok } = await kur(ornek({ anlamli: false }));
-    expect(metin(kok, "yon-guven")).toContain("güvenme");
+    expect(metin(kok, "yon-guven")).not.toMatch(/güvenme/i);
     expect(metin(kok, "yon-guven")).toContain("GEÇEMEDİ");
     expect(kok.querySelector('[data-alan="yon"]').dataset.guven).toBe("dusuk");
   });
@@ -136,16 +136,61 @@ describe("Tahmin ekranı", () => {
       tahminGetir: async (s) => { throw new VeriYokHatasi(s); },
     });
     expect(metin(kok, "mesaj")).toContain("tahmin verisi yok");
+    expect(metin(kok, "mesaj")).toContain("1 yıldan kısa");
   });
 
-  it("hisse seçici listedeki hisseleri sunar ve seçince yükler", async () => {
+  it("arama kutusunda açık hissenin kodu yazar", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector("#tahmin-hisse").value).toBe("THYAO");
+  });
+
+  it("kod ya da şirket adı yazınca öneri çıkar, dokununca o hisseyi açar", async () => {
+    const { kok, tahminGetir } = await kur(ornek(), {
+      listeGetir: async () => ["ASELS", "THYAO", "TTKOM", "IZFAS"],
+    });
+    const giris = kok.querySelector("#tahmin-hisse");
+    const kutu = kok.querySelector('[data-alan="tahmin-oneriler"]');
+    giris.value = "fırça";
+    giris.dispatchEvent(new Event("input"));
+    expect(kutu.hidden).toBe(false);
+    expect(kutu.textContent).toContain("IZFAS");
+    expect(kutu.textContent).toContain("İzmir Fırça");
+
+    giris.value = "turk tel";
+    giris.dispatchEvent(new Event("input"));
+    const dugmeler = [...kutu.querySelectorAll("[data-oneri]")].map((d) => d.dataset.oneri);
+    expect(dugmeler).toEqual(["TTKOM"]);
+
+    kutu.querySelector('[data-oneri="TTKOM"]').click();
+    await Promise.resolve(); await Promise.resolve();
+    expect(tahminGetir).toHaveBeenLastCalledWith("TTKOM");
+    expect(kutu.hidden).toBe(true);
+    expect(giris.value).toBe("TTKOM");
+  });
+
+  it("Enter'a basınca ilk öneriyi açar", async () => {
     const { kok, tahminGetir } = await kur();
-    const secici = kok.querySelector("select");
-    expect([...secici.options].map((o) => o.value)).toEqual(["ASELS", "THYAO"]);
-    secici.value = "ASELS";
-    secici.dispatchEvent(new Event("change"));
+    const giris = kok.querySelector("#tahmin-hisse");
+    giris.value = "asel";
+    giris.dispatchEvent(new Event("input"));
+    giris.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
     await Promise.resolve(); await Promise.resolve();
     expect(tahminGetir).toHaveBeenLastCalledWith("ASELS");
+  });
+
+  it("eşleşme yoksa öneri kutusu kapalı kalır", async () => {
+    const { kok } = await kur();
+    const giris = kok.querySelector("#tahmin-hisse");
+    giris.value = "zzzz";
+    giris.dispatchEvent(new Event("input"));
+    expect(kok.querySelector('[data-alan="tahmin-oneriler"]').hidden).toBe(true);
+  });
+
+  it("tahmini olmayan hissede tahminin hangi hisselerde üretildiğini söyler", async () => {
+    const { kok } = await kur(null, {
+      tahminGetir: async (s) => { throw new VeriYokHatasi(s); },
+    });
+    expect(metin(kok, "mesaj")).toContain("BIST 500");
   });
 });
 
@@ -167,13 +212,13 @@ describe("Tahmin ekranı: ertesi gün kartı", () => {
     expect(m).toContain("500");
   });
 
-  it("anlamsız 1 günlük yön olasılığını soluk ve uyarıyla gösterir", async () => {
+  it("anlamsız 1 günlük yön olasılığında yüzde yazmaz, güvenme uyarısı da vermez", async () => {
     const { kok } = await kur({ ...ornek(), ertesi_gun: ertesi(false) });
     const kart = kok.querySelector('[data-alan="ertesi"]');
     expect(kart.dataset.guven).toBe("dusuk");
     expect(kart.textContent).toContain("Yön: yükseliş (1 iş günü sonra)");
     expect(kart.textContent).not.toContain("%54");
-    expect(kart.textContent).toContain("Bu olasılığa güvenme");
+    expect(kart.textContent).not.toMatch(/güvenme/i);
   });
 
   it("ertesi gün verisi yoksa kart gizlenir", async () => {
@@ -200,23 +245,24 @@ describe("Tahmin ekranı: doğrulanmamış sayılar işaretlenir (denetim #3–#
     expect(kok.querySelector('[data-alan="bant-kart"]').dataset.guven).toBe("yuksek");
   });
 
-  it("bant tutmadıysa güvenme der ve nedenini yazar", async () => {
+  it("bant tutmadıysa da yalnız isabeti yazar, güvenme demez", async () => {
     const { kok } = await kur(bantli(false, "aralık olması gerekenden dar"));
-    expect(metin(kok, "aralik-guven")).toContain("Bu aralığa güvenme");
-    expect(metin(kok, "aralik-guven")).toContain("olması gerekenden dar");
+    expect(metin(kok, "aralik-guven")).toContain("100 örnekte %70 tuttu");
+    expect(metin(kok, "aralik-guven")).not.toMatch(/güvenme/i);
     expect(kok.querySelector('[data-alan="bant-kart"]').dataset.guven).toBe("dusuk");
   });
 
-  it("eski dosyada doğrulama yoksa doğrulanmadı der", async () => {
+  it("eski dosyada doğrulama yoksa not boş kalır", async () => {
     const { kok } = await kur(ornek());
-    expect(metin(kok, "aralik-guven")).toContain("doğrulanmadı");
+    expect(metin(kok, "aralik-guven")).toBe("");
   });
 
-  it("ertesi gün aralığı tutmadıysa güvenme der", async () => {
+  it("ertesi gün aralığı tutmadıysa da isabeti yazar, güvenme demez", async () => {
     const e = { tarih: "2026-12-10", alt_yuzde: -2, ust_yuzde: 2, alt: 294, ust: 306,
       isabet: 75, gun_sayisi: 500, guvenilir: false, neden: "aralık olması gerekenden dar" };
     const { kok } = await kur({ ...ornek(), ertesi_gun: e });
-    expect(metin(kok, "ertesi-isabet")).toContain("Bu aralığa güvenme");
+    expect(metin(kok, "ertesi-isabet")).toContain("%75 oranında tuttu");
+    expect(metin(kok, "ertesi-isabet")).not.toMatch(/güvenme/i);
   });
 
   const dogrulamali = (guvenilir) => {
@@ -230,14 +276,13 @@ describe("Tahmin ekranı: doğrulanmamış sayılar işaretlenir (denetim #3–#
     return v;
   };
 
-  it("kısa vade görünümünün geçmiş başarısını yazar, tutmadıysa güvenme der", async () => {
+  it("kısa vade görünümünün geçmiş başarısını yazar, güvenme demez", async () => {
     const { kok } = await kur(dogrulamali(false));
     const m = metin(kok, "kisa-dogrulama");
     expect(m).toContain("30 kez");
     expect(m).toContain("%53");
     expect(m).toContain("%52");
-    expect(m).toContain("güvenme");
-    expect(kok.querySelector('[data-alan="kisa"]').dataset.guven).toBe("dusuk");
+    expect(m).not.toMatch(/güvenme/i);
   });
 
   it("kısa vade görünümü geçmişte tuttuysa güvenilir yazar", async () => {
@@ -270,5 +315,137 @@ describe("Tahmin ekranı: eski biçimli dosya (denetim #28)", () => {
     v.bant = v.bant.slice(0, 5);
     const { kok } = await kur(v);
     expect(metin(kok, "aralik")).toContain("10 gün için aralık yok");
+  });
+});
+
+describe("Tahmin ekranı: beklenen değişim", () => {
+  const gun = (ufuk, yuzde, guvenilir) => ({
+    ufuk, tarih: ufuk === 1 ? "2026-12-10" : "2026-12-16", yuzde, alt_yuzde: yuzde - 3, ust_yuzde: yuzde + 3,
+    alt: 290, ust: 310, yon_dogrulugu: 50.4, taban: 51, mae: 1.4, mae_referans: 1.4, ornek: 480,
+    aralik_isabeti: 80, aralik_ornek: 480, aralik_guvenilir: true, guvenilir,
+    etiket: guvenilir ? "Geçmişte tuttu" : "Güvenilmez — yazı-turadan iyi değil", neden: "Son 2 yılda (480 gün) yönü ...",
+  });
+  const beklenen = (g1 = false) => ({
+    model: "Ridge regresyon (14 teknik gösterge)", aciklama: "Beklenen değişim ...",
+    gunler: [gun(1, 0.83, g1), gun(5, -1.2, false)],
+  });
+
+  it("ekranın en üstünde büyük sayıyı gösterir, güvenilmez etiketi yok", async () => {
+    const { kok } = await kur({ ...ornek(), beklenen: beklenen() });
+    const kart = kok.querySelector('[data-alan="beklenen"]');
+    expect(kart.hidden).toBe(false);
+    const satirlar = kart.querySelectorAll(".beklenen-satir");
+    expect(satirlar).toHaveLength(2);
+    expect(satirlar[0].querySelector(".beklenen-sayi").textContent).toContain("+%0,8");
+    expect(satirlar[0].querySelector(".beklenen-sayi").textContent).toContain("bekleniyor");
+    expect(satirlar[0].querySelector(".etiket")).toBeNull();
+    expect(kart.textContent).not.toMatch(/güvenilmez/i);
+    expect(satirlar[1].querySelector(".beklenen-sayi").textContent).toContain("-%1,2");
+    expect(satirlar[1].querySelector(".beklenen-sayi").dataset.ton).toBe("dusus");
+    // Kart ilk kart: başlıktan hemen sonra
+    expect(kok.querySelector(".baslik").nextElementSibling).toBe(kart);
+  });
+
+  it("eski dosyada beklenen yoksa kartı gizler", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector('[data-alan="beklenen"]').hidden).toBe(true);
+  });
+});
+
+// --- Sıralı liste (Yavuz, 2026-12-10): açılışta tüm hisseler, yükselme ihtimaline göre ---
+describe("Tahmin ekranı sıralı liste", () => {
+  const ozet = {
+    THYAO: { fiyat: 300, degisim_yuzde: 1.2, beklenen: { yuzde: 0.3, yuzde_5: 1.1, ihtimal_1: 51, ihtimal_1_ornek: 40, ihtimal_5: 57, ihtimal_5_ornek: 40 } },
+    ASELS: { fiyat: 150, degisim_yuzde: -0.5, beklenen: { yuzde: 0.6, yuzde_5: 2.4, ihtimal_1: 68, ihtimal_1_ornek: 40, ihtimal_5: 66, ihtimal_5_ornek: 40 } },
+    GARAN: { fiyat: 120, degisim_yuzde: 0, beklenen: { yuzde: -0.2, yuzde_5: -1.0, ihtimal_1: 40, ihtimal_1_ornek: 40, ihtimal_5: 38, ihtimal_5_ornek: 40 } },
+  };
+
+  async function listeKur(ekstra = {}) {
+    const kok = document.createElement("section");
+    const tahminGetir = vi.fn(async () => ornek());
+    const ekran = await tahminEkraniKur(kok, {
+      listeGetir: async () => ["ASELS", "GARAN", "THYAO"], tahminGetir, ozetGetir: async () => ozet,
+      depo: bellekDepo(), ...ekstra,
+    });
+    return { kok, ekran, tahminGetir };
+  }
+  const kartlar = (kok) => [...kok.querySelectorAll(".sira-kart")];
+
+  it("sembol verilmezse detay yerine sıralı kart listesi açılır", async () => {
+    const { kok, tahminGetir } = await listeKur();
+    expect(kok.querySelector('[data-alan="siralama"]').hidden).toBe(false);
+    expect(kok.querySelector('[data-alan="govde"]').hidden).toBe(true);
+    expect(tahminGetir).not.toHaveBeenCalled();
+    expect(kartlar(kok).map((k) => k.dataset.sembol)).toEqual(["ASELS", "THYAO", "GARAN"]);
+  });
+
+  it("süre sınırında yenilenemeyen hisse sonda, tahmin tarihiyle; not sayıyı söyler", async () => {
+    const kok = document.createElement("section");
+    const o = {
+      THYAO: { fiyat: 300, beklenen: { yuzde_5: 1, ihtimal_5: 50, ihtimal_5_ornek: 40, tarih: "2026-12-10" } },
+      KUYAS: { fiyat: 10, beklenen: { yuzde_5: 1, ihtimal_5: 70, ihtimal_5_ornek: 40, tarih: "2026-12-08" } },
+    };
+    await tahminEkraniKur(kok, { listeGetir: async () => [], tahminGetir: vi.fn(), ozetGetir: async () => o,
+      depo: bellekDepo() });
+    const k = kartlar(kok);
+    expect(k.map((x) => x.dataset.sembol)).toEqual(["THYAO", "KUYAS"]);
+    expect(k[0].querySelector('[data-alan="sira-eski"]')).toBeNull();
+    expect(k[1].querySelector('[data-alan="sira-eski"]').textContent).toContain("tahmini");
+    expect(kok.querySelector('[data-alan="sira-not"]').textContent).toContain("1 hissenin tahmini");
+  });
+
+  it("kartta yükselme ihtimali yüzdesi ve etiketi yazar", async () => {
+    const { kok } = await listeKur();
+    const [ilk, , son] = kartlar(kok);
+    expect(ilk.textContent).toContain("%66");
+    expect(ilk.textContent).toContain("Yükselecek");
+    expect(ilk.textContent).toContain("Aselsan");
+    expect(kartlar(kok)[1].textContent).toContain("Büyük ihtimalle yükselecek");
+    expect(son.textContent).toContain("Düşecek");
+    expect(ilk.getAttribute("href")).toBe("#/tahmin/ASELS");
+    expect(kok.textContent).not.toMatch(/güvenilmez|güvenme/i);
+  });
+
+  it("Yarın seçilince 1 günlük ihtimale göre yeniden sıralar ve seçimi hatırlar", async () => {
+    const depo = bellekDepo();
+    const { kok } = await listeKur({ depo });
+    kok.querySelector('[data-sira-ufuk="1"]').click();
+    expect(kartlar(kok)[0].dataset.sembol).toBe("ASELS");
+    expect(kartlar(kok)[0].textContent).toContain("%68");
+    expect(depo.oku("tahmin-sira-ufku")).toBe("1");
+    const ikinci = await listeKur({ depo });
+    expect(ikinci.kok.querySelector('[data-sira-ufuk="1"]').getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("karta basınca (adres yönlendirmesi yoksa) detaylı tahmini açar", async () => {
+    const { kok, tahminGetir } = await listeKur();
+    kartlar(kok)[0].click();
+    await vi.waitFor(() => expect(tahminGetir).toHaveBeenCalledWith("ASELS"));
+    await vi.waitFor(() => expect(kok.querySelector('[data-alan="govde"]').hidden).toBe(false));
+    expect(kok.querySelector('[data-alan="siralama"]').hidden).toBe(true);
+    expect(kok.querySelector('a.geri').getAttribute("href")).toBe("#/tahmin");
+  });
+
+  it("adres yönlendirmesi varsa aramadan seçilen hisse adrese gider", async () => {
+    const adresGit = vi.fn();
+    const { kok } = await listeKur({ adresGit });
+    const kutu = kok.querySelector("#tahmin-hisse");
+    kutu.value = "GARAN";
+    kutu.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    expect(adresGit).toHaveBeenCalledWith("#/tahmin/GARAN");
+  });
+
+  it("detaydan listeye dönülebilir", async () => {
+    const { kok, ekran } = await listeKur({ sembol: "THYAO" });
+    expect(kok.querySelector('[data-alan="siralama"]').hidden).toBe(true);
+    await ekran.listeGoster();
+    expect(kok.querySelector('[data-alan="siralama"]').hidden).toBe(false);
+    expect(kok.querySelector('[data-alan="govde"]').hidden).toBe(true);
+  });
+
+  it("ihtimal hesaplanmamışsa bunu söyler", async () => {
+    const { kok } = await listeKur({ ozetGetir: async () => ({ THYAO: { fiyat: 1 } }) });
+    expect(kok.querySelector('[data-alan="sira-mesaj"]').textContent).toContain("henüz");
+    expect(kartlar(kok)).toHaveLength(0);
   });
 });

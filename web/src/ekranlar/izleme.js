@@ -5,6 +5,8 @@ import { izlemeListesi, izlemeSatirlari } from "../izleme.js";
 import { hisseAdresi } from "../yonlendirme.js";
 import { RSI_YAZI } from "../metinler.js";
 import { UYARI_METNI } from "../ayarlar.js";
+import { beklenenHucresi } from "../tahmin.js";
+import { enYeniCanli, sonIslemBicimle } from "../canli.js";
 
 const SABLON = `
   <header class="ust">
@@ -23,6 +25,7 @@ const SABLON = `
       <thead><tr>
         <th scope="col">Hisse</th><th scope="col">Son fiyat</th><th scope="col">Günlük</th><th scope="col">RSI</th>
         <th scope="col" title="Ertesi gün için %80 olasılıklı değişim aralığı">Yarın (%80)</th>
+        <th scope="col" title="Modelin yarın için beklediği % değişim ve geçmişte tutup tutmadığı">Beklenen</th>
         <th scope="col"><span class="gizli">Çıkar</span></th>
       </tr></thead>
       <tbody></tbody>
@@ -37,9 +40,8 @@ const SABLON = `
 function yarinHucresi(e) {
   if (!e) return "–";
   const isabet = e.isabet === null || e.isabet === undefined ? "" : `tuttu %${Math.round(e.isabet)}`;
-  const guven = e.guvenilir === false ? " · güvenme" : "";
   return `${yuzdeBicimle(e.alt_yuzde)} / ${yuzdeBicimle(e.ust_yuzde)}` +
-    (isabet ? `<small class="${e.guvenilir === false ? "eski-fiyat" : "soluk"}">${isabet}${guven}</small>` : "");
+    (isabet ? `<small class="soluk">${isabet}</small>` : "");
 }
 
 function satirHtml(s, eskiTarih) {
@@ -48,13 +50,14 @@ function satirHtml(s, eskiTarih) {
   const ilk = `<td class="sembol"><a href="${hisseAdresi(s.sembol)}">${s.sembol}</a>${eski}</td>`;
   const cikar = `<td class="islem"><button type="button" data-cikar="${s.sembol}" aria-label="${s.sembol} hissesini listeden çıkar">Çıkar</button></td>`;
   if (!s.veriVar) {
-    return `<tr data-sembol="${s.sembol}">${ilk}<td class="veri-yok" colspan="4">Veri yok</td>${cikar}</tr>`;
+    return `<tr data-sembol="${s.sembol}">${ilk}<td class="veri-yok" colspan="5">Veri yok</td>${cikar}</tr>`;
   }
   return `<tr data-sembol="${s.sembol}">${ilk}
     <td class="sayi">${sayiBicimle(s.fiyat, 2)}</td>
     <td class="sayi" data-ton="${ton}">${yuzdeBicimle(s.degisim_yuzde)}</td>
     <td><span class="rozet" data-ton="${rsiTonu(s.rsi_sinyal)}">${RSI_YAZI[s.rsi_sinyal] ?? s.rsi_sinyal}</span></td>
     <td class="sayi yarin">${yarinHucresi(s.ertesi_gun)}</td>
+    <td class="sayi beklenen">${beklenenHucresi(s.beklenen)}</td>
     ${cikar}</tr>`;
 }
 
@@ -83,8 +86,10 @@ export async function izlemeEkraniKur(kok, { ozetGetir, depo, hisseAc }) {
     kok.querySelector("table").hidden = satirlar.length === 0;
     $("bos").hidden = satirlar.length > 0;
     const eskiler = satirlar.filter(eskiTarihi).map((s) => s.sembol);
+    const canli = enYeniCanli(satirlar.map((s) => ozetler[s.sembol]));
     $("dipnot").textContent = enYeni
-      ? `Fiyatlar ${tarihBicimle(enYeni)} kapanışı` +
+      ? (canli ? `Anlık fiyatlar, son işlem ${sonIslemBicimle(canli)} (~15 dk gecikmeli)`
+        : `Fiyatlar ${tarihBicimle(enYeni)} kapanışı`) +
         (eskiler.length ? ` (güncellenemeyen, eski fiyatlı: ${eskiler.join(", ")})` : "") +
         `. "Veri yok" yazan hisseyi izlenecekler.txt dosyasına ekle.`
       : "";

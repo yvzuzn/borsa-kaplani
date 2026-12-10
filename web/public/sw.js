@@ -2,6 +2,7 @@
 // - Sayfa (index.html): önce ağ; yayından sonraki ilk açılışta yeni sürüm gelir.
 //   Ağ yoksa son kaydedilen sayfa.
 // - Diğer uygulama dosyaları (adları içerik özetli, değişmez): önce önbellek.
+// - Anlık fiyat (/api/): service worker'a girmez, her zaman ağdan (önbellek yok).
 // - Veri (veri/*.json): önce ağ; ağ yoksa son kaydedilen veri, "x-bk-onbellek: 1"
 //   başlığıyla döner ve uygulama "Çevrimdışı – son kaydedilen veri" uyarısı gösterir.
 // SURUM derlemede (surum_eklentisi.js) her yayına özgü değerle değişir; yeni sürüm
@@ -50,6 +51,7 @@ async function onbellekOnce(istek) {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  if (url.pathname.includes("/api/")) return;
   if (e.request.mode === "navigate") {
     e.respondWith(agOnce(e.request, { cevrimdisiBasligi: false, yedek: "./index.html" }));
   } else {

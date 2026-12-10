@@ -6,10 +6,11 @@ import pytest
 from src import toplayici
 
 
-def sahte_adimlar(kayit, hatalar=()):
+def sahte_adimlar(kayit, hatalar=(), okuyucu=None):
+    """okuyucu verilirse argv yerine okuyucu(argv) kaydedilir (geçici dosya silinmeden okunur)."""
     def yap(ad):
         def adim(argv):
-            kayit.append((ad, argv))
+            kayit.append((ad, okuyucu(argv) if okuyucu else argv))
             if ad in hatalar:
                 raise RuntimeError(f"{ad} patladı")
             return 0
@@ -31,15 +32,17 @@ def test_kapanista_tum_adimlar_ayni_klasor_ve_dosyayla_calisir(tmp_path, dosya):
     assert kod == 0
     assert [a for a, _ in kayit] == ["fiyat", "haber", "tahmin"]
     for _, argv in kayit:
-        assert argv == ["--klasor", str(tmp_path / "v"), "--dosya", str(dosya)]
+        assert argv[:3] == ["--klasor", str(tmp_path / "v"), "--dosya"]
 
 
-def test_gun_icinde_tahmin_ve_kap_adimi_calismaz(tmp_path, dosya):
+def test_gun_icinde_fiyat_tahmin_ve_kap_adimi_calismaz(tmp_path, dosya):
     # KAP: Yavuz'un kararı günde 1 kez (denetim 2 #10) → yalnız kapanışta.
+    # Fiyat: gün içinde yarım mum kaydedilmediği için yeni gün verisi yalnız kapanışta gelir;
+    # gün içi fiyatlar piyasa adımından (BIST 500 için kota böyle sığar).
     kayit = []
     toplayici.main(["--tur", "ogle", "--klasor", str(tmp_path), "--dosya", str(dosya)],
                    adimlar=sahte_adimlar(kayit))
-    assert [a for a, _ in kayit] == ["fiyat"]
+    assert kayit == []
 
 
 def test_bir_adimin_hatasi_digerlerini_durdurmaz_ve_kod_1(tmp_path, dosya):
@@ -74,4 +77,137 @@ def test_gecersiz_tur_reddedilir(tmp_path, dosya):
 
 def test_varsayilan_adimlar_gercek_modulleri_cagirir():
     adlar = [a for a, _ in toplayici.varsayilan_adimlar()]
-    assert adlar == ["fiyat", "haber", "tahmin"]
+    assert adlar == ["piyasa", "fiyat", "gelisme", "tahmin"]
+
+
+def test_haber_adimi_yeni_model_dogrulanana_kadar_kapali():
+    # 2026-12-09 Yavuz: duygu modeli (yalnız TensorFlow dosyası) açılamıyor; yeni model
+    # backtest ile doğrulanınca HABER_ACIK=True yapılır.
+    assert toplayici.HABER_ACIK is False
+    assert "haber" not in [a for a, _ in toplayici.varsayilan_adimlar()]
+
+
+# --- Evrenler: fiyat ve Piyasa BIST 500; tahmin evreni ayrı dosya (varsayılan da BIST 500, 2026-12-10) ---
+
+@pytest.fixture
+def evren(tmp_path):
+    d = tmp_path / "bist500.txt"
+    d.write_text("# BIST 500\nASELS\nAKBNK\nGARAN\nKUYAS\nIZFAS\n", encoding="utf-8")
+    return d
+
+
+@pytest.fixture
+def tahmin_evreni(tmp_path):
+    d = tmp_path / "bist100.txt"
+    d.write_text("# BIST 100\nASELS\nAKBNK\n", encoding="utf-8")
+    return d
+
+
+def _okunan(argv):
+    from src.disa_aktar import sembol_dosyasi_oku
+    return sembol_dosyasi_oku(argv[argv.index("--dosya") + 1])
+
+
+def _calistir(tur, tmp_path, dosya, evren, tahmin_evreni, adimlar):
+    return toplayici.main(["--tur", tur, "--klasor", str(tmp_path / "v"), "--dosya", str(dosya),
+                           "--evren", str(evren), "--tahmin-evren", str(tahmin_evreni)], adimlar=adimlar)
+
+
+def test_fiyat_bist500_tahmin_bist100_haber_yalniz_izlenenler(tmp_path, dosya, evren, tahmin_evreni):
+    kayit = []
+    _calistir("kapanis", tmp_path, dosya, evren, tahmin_evreni, sahte_adimlar(kayit, okuyucu=_okunan))
+    okunan = dict(kayit)
+    assert okunan["fiyat"] == ["THYAO", "ASELS", "AKBNK", "GARAN", "KUYAS", "IZFAS"]  # önce izlenenler
+    assert okunan["tahmin"] == ["THYAO", "ASELS", "AKBNK"]
+    assert okunan["haber"] == ["THYAO", "ASELS"]
+
+
+def test_piyasa_adimi_her_calismada_bist500_ile(tmp_path, dosya, evren, tahmin_evreni):
+    kayit = []
+    adimlar = [("piyasa", lambda argv: kayit.append(_okunan(argv)) or 0)]
+    for tur in ("acilis", "ogle", "kapanis"):
+        _calistir(tur, tmp_path, dosya, evren, tahmin_evreni, adimlar)
+    assert kayit == [["ASELS", "AKBNK", "GARAN", "KUYAS", "IZFAS"]] * 3
+
+
+def test_evren_dosyalari_yoksa_yalniz_izlenenler_ve_uyari(tmp_path, dosya, capsys):
+    kayit = []
+    kod = toplayici.main(["--tur", "kapanis", "--klasor", str(tmp_path), "--dosya", str(dosya),
+                          "--evren", str(tmp_path / "yok500.txt"), "--tahmin-evren", str(tmp_path / "yok100.txt")],
+                         adimlar=sahte_adimlar(kayit, okuyucu=_okunan))
+    assert kod == 0
+    assert dict(kayit)["fiyat"] == ["THYAO", "ASELS"]
+    assert dict(kayit)["tahmin"] == ["THYAO", "ASELS"]
+    assert "yok500.txt" in capsys.readouterr().err
+
+
+def test_gecici_liste_dosyalari_calisma_sonunda_silinir(tmp_path, dosya, evren, tahmin_evreni):
+    kayit = []
+    _calistir("kapanis", tmp_path, dosya, evren, tahmin_evreni, sahte_adimlar(kayit))
+    from pathlib import Path
+    for _, argv in kayit:
+        yol = Path(argv[argv.index("--dosya") + 1])
+        assert yol == dosya or not yol.exists()
+
+
+def _depo_listesi(ad):
+    from pathlib import Path
+    from src.disa_aktar import sembol_dosyasi_oku
+    return sembol_dosyasi_oku(Path(__file__).resolve().parent.parent / ad)
+
+
+def test_depodaki_bist100_listesi_100_gecerli_benzersiz_sembol():
+    semboller = _depo_listesi("bist100.txt")
+    assert len(semboller) == 100
+    assert {"THYAO", "ASELS", "GARAN", "BIMAS", "EREGL"} <= set(semboller)
+
+
+def test_depodaki_bist500_listesi_bist100u_kapsar():
+    b500 = _depo_listesi("bist500.txt")
+    assert 450 <= len(b500) <= 510
+    assert set(_depo_listesi("bist100.txt")) <= set(b500)
+
+
+def test_varsayilan_evrenler():
+    assert str(toplayici.EVREN_DOSYASI) == "bist500.txt"
+    # Yavuz, 2026-12-10: tahminler de BIST 500 (önceden BIST 100)
+    assert str(toplayici.TAHMIN_EVRENI) == "bist500.txt"
+
+
+# --- Şirket gelişmeleri (Yavuz, 2026-12-09): bütün hisseler, açılış ve kapanışta ---
+
+def test_gelisme_adimi_bist500_ve_izlenenlerle_acilis_ve_kapanista(tmp_path, dosya, evren, tahmin_evreni):
+    kayit = []
+    adimlar = [("gelisme", lambda argv: kayit.append(_okunan(argv)) or 0)]
+    for tur in ("acilis", "ogle", "ogleden_sonra", "kapanis"):
+        _calistir(tur, tmp_path, dosya, evren, tahmin_evreni, adimlar)
+    assert kayit == [["THYAO", "ASELS", "AKBNK", "GARAN", "KUYAS", "IZFAS"]] * 2
+
+
+# --- Tahmin sırası (süre sınırı varken önce izlenenler + BIST 100, kalanlar en eski önce) ---
+
+def test_tahmin_sirasi_izlenen_oncelik_sonra_en_eski_tahmin(tmp_path):
+    import os
+    izlenen = tmp_path / "iz.txt"
+    izlenen.write_text("THYAO\n", encoding="utf-8")
+    oncelik = tmp_path / "b100.txt"
+    oncelik.write_text("ASELS\nTHYAO\n", encoding="utf-8")
+    evren = tmp_path / "b500.txt"
+    evren.write_text("ASELS\nAAA\nBBB\nCCC\nTHYAO\n", encoding="utf-8")
+    t = tmp_path / "v" / "tahmin"
+    t.mkdir(parents=True)
+    for ad, zaman in (("AAA", 300), ("BBB", 100)):  # CCC hiç yok → en önce
+        (t / f"{ad}.json").write_text("{}", encoding="utf-8")
+        os.utime(t / f"{ad}.json", (zaman, zaman))
+    assert toplayici.tahmin_sirasi(izlenen, oncelik, evren, tmp_path / "v") == [
+        "THYAO", "ASELS", "CCC", "BBB", "AAA"]
+
+
+def test_tahmin_adimi_oncelik_listesiyle_siralanir(tmp_path, dosya, evren, tahmin_evreni):
+    kayit = []
+    toplayici.main(["--tur", "kapanis", "--klasor", str(tmp_path / "v"), "--dosya", str(dosya),
+                    "--evren", str(evren), "--tahmin-evren", str(evren),
+                    "--tahmin-oncelik", str(tahmin_evreni)],
+                   adimlar=sahte_adimlar(kayit, okuyucu=_okunan))
+    assert dict(kayit)["tahmin"][:3] == ["THYAO", "ASELS", "AKBNK"]
+    assert set(dict(kayit)["tahmin"]) == {"THYAO", "ASELS", "AKBNK", "GARAN", "KUYAS", "IZFAS"}

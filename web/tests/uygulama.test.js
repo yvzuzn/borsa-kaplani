@@ -3,7 +3,7 @@ import { CEVRIMDISI_METNI, tarayiciDeposu, uygulamaKur } from "../src/uygulama.j
 
 function sahteKurucular() {
   const k = {};
-  for (const e of ["portfoy", "izleme", "alarmlar", "hisse", "tahmin"]) {
+  for (const e of ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "asistan"]) {
     const ekran = { yenile: vi.fn(), ac: vi.fn(), ciz: vi.fn() };
     k[e] = vi.fn(async (kok) => { kok.textContent = `${e} ekranı`; return ekran; });
     k[e].ekran = ekran;
@@ -17,7 +17,7 @@ function kur(hash = "", ek = {}) {
   const konum = { hash };
   const pencere = new EventTarget();
   const kurucular = sahteKurucular();
-  const v = { ozetGetir: vi.fn(async () => ({})), listeGetir: vi.fn(async () => []),
+  const v = { ozetGetir: vi.fn(async () => ({})), piyasaGetir: vi.fn(async () => null), listeGetir: vi.fn(async () => []),
     hisseGetir: vi.fn(), haberGetir: vi.fn(), tahminGetir: vi.fn(),
     metaGetir: vi.fn(async () => ({ zaman: "2026-12-09T12:16:00+03:00" })) };
   const u = uygulamaKur(kok, {
@@ -30,12 +30,25 @@ function kur(hash = "", ek = {}) {
 const gorunen = (kok) => [...kok.querySelectorAll("section[id$=-ekrani]")].filter((s) => !s.hidden).map((s) => s.id);
 
 describe("uygulama iskeleti (denetim #23)", () => {
-  it("boş adreste portföyü kurar ve sekmesini işaretler", async () => {
-    const { kok, kurucular, u } = kur("");
+  it("boş adreste Piyasa ekranını kurar ve sekmesini işaretler", async () => {
+    const { kok, kurucular, u, v } = kur("");
     await u.goster();
-    expect(gorunen(kok)).toEqual(["portfoy-ekrani"]);
-    expect(kurucular.portfoy).toHaveBeenCalledTimes(1);
-    expect(kok.querySelector('[data-sekme="portfoy"]').getAttribute("aria-current")).toBe("page");
+    expect(gorunen(kok)).toEqual(["piyasa-ekrani"]);
+    expect(kurucular.piyasa).toHaveBeenCalledTimes(1);
+    expect(kurucular.piyasa.mock.calls[0][1].piyasaGetir).toBe(v.piyasaGetir);
+    expect(kok.querySelector('[data-sekme="piyasa"]').getAttribute("aria-current")).toBe("page");
+    const sekmeler = [...kok.querySelectorAll("[data-sekme]")].map((a) => a.dataset.sekme);
+    expect(sekmeler[0]).toBe("piyasa");
+  });
+
+  it("Asistan sekmesi soru gönderme ve bağlam hazırlama işlevini verir", async () => {
+    const { kok, kurucular, u } = kur("#/asistan");
+    await u.goster();
+    expect(gorunen(kok)).toEqual(["asistan-ekrani"]);
+    expect(kok.querySelector('[data-sekme="asistan"]').textContent).toBe("Canavar");
+    const ayar = kurucular.asistan.mock.calls[0][1];
+    expect(typeof ayar.sor).toBe("function");
+    expect(typeof ayar.baglamHazirla).toBe("function");
   });
 
   it("ekrana ikinci gelişte yeniden kurmaz, yeniler", async () => {
@@ -53,6 +66,19 @@ describe("uygulama iskeleti (denetim #23)", () => {
     const { kurucular, u } = kur("#/tahmin/THYAO");
     await Promise.all([u.goster(), u.goster()]);
     expect(kurucular.tahmin).toHaveBeenCalledTimes(1);
+  });
+
+  it("tahmin sekmesine sembolsüz dönünce sıralı listeyi gösterir", async () => {
+    const { konum, kurucular, u } = kur("#/tahmin/THYAO");
+    kurucular.tahmin.ekran.listeGoster = vi.fn();
+    await u.goster();
+    konum.hash = "#/tahmin";
+    await u.goster();
+    expect(kurucular.tahmin.ekran.listeGoster).toHaveBeenCalledTimes(1);
+    const ayar = kurucular.tahmin.mock.calls[0][1];
+    ayar.adresGit("#/tahmin/ASELS");
+    expect(konum.hash).toBe("#/tahmin/ASELS");
+    expect(typeof ayar.ozetGetir).toBe("function");
   });
 
   it("hisse ekranında sembol değişince o hisseyi açar", async () => {
@@ -147,5 +173,45 @@ describe("eski veri uyarısı (denetim 2 #4)", () => {
     await u.goster();
     expect(kurucular.portfoy).toHaveBeenCalledTimes(1);
     expect(uyari(kok).textContent).toContain("bilinmiyor");
+  });
+});
+
+describe("anlık fiyat", () => {
+  const T = 1796903160;
+  const kaynak = () => ({ getir: vi.fn(async () => ({ "THYAO.IS": { fiyat: 315.5, degisim_yuzde: 1.9, zaman: T } })) });
+
+  it("ekranlara verilen özet canlı fiyatla güncellenmiş gelir", async () => {
+    const canliKaynak = kaynak();
+    const { kurucular, u, v } = kur("#/izleme", { canliKaynak, zamanlayici: vi.fn() });
+    v.ozetGetir.mockResolvedValue({ THYAO: { tarih: "2026-12-09", fiyat: 300, degisim_yuzde: 0 } });
+    await u.goster();
+    const ozet = await kurucular.izleme.mock.calls[0][1].ozetGetir();
+    expect(ozet.THYAO).toMatchObject({ fiyat: 315.5, degisim_yuzde: 1.9, tarih: "2026-12-10", canli_zaman: T });
+    expect(canliKaynak.getir).toHaveBeenCalledWith(["THYAO.IS"]);
+  });
+
+  it("açık canlı ekran dakikada bir yenilenir; arka plandayken ya da başka ekranda yenilenmez", async () => {
+    let tik;
+    const zamanlayici = vi.fn((f, ms) => { tik = f; expect(ms).toBe(60_000); });
+    const belge = Object.assign(new EventTarget(), { visibilityState: "visible" });
+    const { konum, kurucular, u } = kur("#/portfoy", { canliKaynak: kaynak(), zamanlayici, belge });
+    await u.goster();
+    await tik();
+    expect(kurucular.portfoy.ekran.yenile).toHaveBeenCalledTimes(1);
+    belge.visibilityState = "hidden";
+    await tik();
+    expect(kurucular.portfoy.ekran.yenile).toHaveBeenCalledTimes(1);
+    belge.visibilityState = "visible";
+    belge.dispatchEvent(new Event("visibilitychange"));
+    await vi.waitFor(() => expect(kurucular.portfoy.ekran.yenile).toHaveBeenCalledTimes(2));
+    konum.hash = "#/tahmin";
+    await tik();
+    expect(kurucular.portfoy.ekran.yenile).toHaveBeenCalledTimes(2);
+  });
+
+  it("test veri katmanında canlı kaynak verilmezse zamanlayıcı kurulmaz", () => {
+    const zamanlayici = vi.fn();
+    kur("", { zamanlayici });
+    expect(zamanlayici).not.toHaveBeenCalled();
   });
 });

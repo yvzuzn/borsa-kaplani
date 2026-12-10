@@ -122,7 +122,7 @@ def test_ozet_dosyasi_her_hissenin_ozetini_tutar(tmp_path):
     assert ozet["THYAO"]["fiyat"] == 139.0
     assert ozet["ASELS"]["fiyat"] == 79.0
     assert set(ozet["THYAO"]) == {"tarih", "fiyat", "degisim_yuzde", "rsi", "rsi_sinyal",
-                                  "ertesi_gun"}
+                                  "ertesi_gun", "supheli_sicrama", "veri_baslangici"}
     assert ozet["THYAO"]["ertesi_gun"] is None  # 40 günlük veri yetmez
 
 
@@ -172,3 +172,79 @@ def test_main_beklenmeyen_hata_digerlerini_durdurmaz(tmp_path, capsys):
     assert kod == 1
     assert (tmp_path / "hisse" / "THYAO.json").exists()
     assert "ASELS" in capsys.readouterr().err
+
+
+def test_ozet_yenilenince_tahmin_adiminin_beklenen_alani_korunur(tmp_path):
+    # Beklenen değişim yalnız kapanışta tahmin adımında yazılır; gün içi fiyat
+    # güncellemesi onu silmemeli.
+    disa_aktar.hisse_dosyasi_yaz(tmp_path, "THYAO", fiyat_tablosu(40))
+    yol = tmp_path / "ozet.json"
+    ozet = json.loads(yol.read_text(encoding="utf-8"))
+    ozet["THYAO"]["beklenen"] = {"yuzde": 0.8, "guvenilir": False}
+    yol.write_text(json.dumps(ozet), encoding="utf-8")
+    disa_aktar.hisse_dosyasi_yaz(tmp_path, "THYAO", fiyat_tablosu(41))
+    yeni = json.loads(yol.read_text(encoding="utf-8"))["THYAO"]
+    assert yeni["beklenen"] == {"yuzde": 0.8, "guvenilir": False}
+    assert yeni["fiyat"] == 140.0
+
+
+# --- Şüpheli sıçrama: BIST'te günlük fiyat sınırı ±%10; aşan değişim düzeltilmemiş
+# bölünme/bedelsiz işaretidir (ör. IZFAS 2025-12-09'da +%38,8 görülmüştü). ---
+
+def _sicramali(tarih_index, oran):
+    df = fiyat_tablosu(60)
+    df.iloc[tarih_index:, :4] = df.iloc[tarih_index:, :4] * oran
+    return df
+
+
+def test_fiyat_sinirini_asan_gun_supheli_sicrama_olarak_yazilir():
+    df = _sicramali(40, 1.388)
+    s = disa_aktar.supheli_sicramalar(df)
+    assert [x["tarih"] for x in s] == [df.index[40].isoformat()]
+    assert s[0]["degisim_yuzde"] == pytest.approx((140 * 1.388 / 139 - 1) * 100, rel=1e-3)
+    ozet = disa_aktar.hisse_verisi_olustur(df, "IZFAS")["ozet"]
+    assert ozet["supheli_sicrama"] == s
+
+
+def test_normal_gunlerde_supheli_sicrama_bos():
+    assert disa_aktar.supheli_sicramalar(fiyat_tablosu(60)) == []
+    df = _sicramali(40, 1.09)  # tavana yakın (+%9,8) sınırın içinde
+    assert disa_aktar.supheli_sicramalar(df) == []
+
+
+def test_eski_yillardaki_sicrama_sayilmaz():
+    df = _sicramali(5, 0.5)
+    assert disa_aktar.supheli_sicramalar(df, gun=30) == []
+
+
+def test_main_supheli_sicramayi_gunluge_yazar(tmp_path, capsys):
+    df = _sicramali(40, 1.388)
+    disa_aktar.main(["IZFAS", "--klasor", str(tmp_path)], getirici=lambda s: df)
+    cikti = capsys.readouterr()
+    assert "IZFAS" in cikti.err and "sıçrama" in cikti.err
+
+
+# --- Yavuz kararı (2026-12-09): sıçramalı hissede sıçrama öncesi veri atılır ---
+
+def test_sicrama_sonrasi_son_sicramadan_itibaren_keser():
+    df = _sicramali(40, 1.388)
+    kesik, s = disa_aktar.sicrama_sonrasi(df)
+    assert kesik.index[0] == df.index[40]
+    assert len(kesik) == 20
+    assert [x["tarih"] for x in s] == [df.index[40].isoformat()]
+
+
+def test_sicrama_yoksa_veri_aynen_kalir():
+    df = fiyat_tablosu(60)
+    kesik, s = disa_aktar.sicrama_sonrasi(df)
+    assert s == [] and kesik.equals(df)
+
+
+def test_hisse_verisi_sicrama_oncesini_kullanmaz_ve_baslangici_yazar():
+    df = _sicramali(40, 1.388)
+    v = disa_aktar.hisse_verisi_olustur(df, "IZFAS")
+    assert v["gunler"][0]["tarih"] == df.index[40].isoformat()
+    assert v["ozet"]["veri_baslangici"] == df.index[40].isoformat()
+    assert v["ozet"]["supheli_sicrama"][0]["degisim_yuzde"] > 10.5
+    normal = disa_aktar.hisse_verisi_olustur(fiyat_tablosu(60), "THYAO")["ozet"]
+    assert normal["veri_baslangici"] is None

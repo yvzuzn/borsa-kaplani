@@ -2,17 +2,24 @@
 // alarm kontrolü ve çevrimdışı uyarısı. Bağımlılıklar dışarıdan verilebilir (test).
 import { hisseEkraniKur } from "./ekran.js";
 import { izlemeEkraniKur } from "./ekranlar/izleme.js";
+import { piyasaEkraniKur } from "./ekranlar/piyasa.js";
 import { portfoyEkraniKur } from "./ekranlar/portfoy.js";
 import { portfoyDeposu } from "./portfoy_deposu.js";
 import { alarmEkraniKur } from "./ekranlar/alarmlar.js";
 import { alarmDeposu } from "./alarm.js";
 import { alarmBildirimiKur } from "./alarm_bildirimi.js";
 import { tahminEkraniKur } from "./ekranlar/tahmin.js";
+import { asistanEkraniKur } from "./ekranlar/asistan.js";
+import { asistanaSor, baglamHazirla } from "./asistan.js";
 import * as veri from "./veri.js";
 import { hisseAdresi, rotaCoz } from "./yonlendirme.js";
 import { tazelikMetni } from "./tazelik.js";
+import { canliKaynagi, canliVeri } from "./canli.js";
 
-export const EKRANLAR = ["portfoy", "izleme", "alarmlar", "hisse", "tahmin"];
+export const EKRANLAR = ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "asistan"];
+// Uygulama açıkken anlık fiyatlı ekranlar bu aralıkla kendiliğinden yenilenir.
+export const CANLI_YENILEME_MS = 60_000;
+const CANLI_EKRANLAR = ["piyasa", "portfoy", "izleme"];
 export const CEVRIMDISI_METNI = "Çevrimdışı – son kaydedilen veri gösteriliyor.";
 
 export function tarayiciDeposu(depolama = globalThis.localStorage) {
@@ -29,8 +36,8 @@ export function tarayiciDeposu(depolama = globalThis.localStorage) {
 export function uygulamaKur(kok, {
   depo = tarayiciDeposu(),
   kurucular = {
-    portfoy: portfoyEkraniKur, izleme: izlemeEkraniKur, alarmlar: alarmEkraniKur,
-    hisse: hisseEkraniKur, tahmin: tahminEkraniKur,
+    piyasa: piyasaEkraniKur, portfoy: portfoyEkraniKur, izleme: izlemeEkraniKur, alarmlar: alarmEkraniKur,
+    hisse: hisseEkraniKur, tahmin: tahminEkraniKur, asistan: asistanEkraniKur,
   },
   v = veri,
   grafikOlustur = null,
@@ -38,7 +45,12 @@ export function uygulamaKur(kok, {
   konum = globalThis.location,
   pencere = globalThis,
   simdi = () => new Date(),
+  // Anlık fiyat kaynağı: gerçek veri katmanında varsayılan açık; testte verilirse kullanılır.
+  canliKaynak = v === veri ? canliKaynagi() : null,
+  zamanlayici = globalThis.setInterval?.bind(globalThis),
+  belge = globalThis.document,
 } = {}) {
+  if (canliKaynak) v = canliVeri(v, canliKaynak);
   kok.innerHTML = `
     <p class="cevrimdisi" data-alan="cevrimdisi" role="status" hidden>${CEVRIMDISI_METNI}</p>
     <p class="eski-veri" data-alan="eski-veri" role="status" hidden></p>
@@ -46,11 +58,13 @@ export function uygulamaKur(kok, {
     ${EKRANLAR.map((e) => `<section id="${e}-ekrani" hidden></section>`).join("")}
     <p class="mesaj uygulama-hatasi" data-alan="uygulama-hatasi" role="alert" hidden></p>
     <nav class="sekmeler" aria-label="Ekranlar">
+      <a href="#/piyasa" data-sekme="piyasa">Piyasa</a>
       <a href="#/portfoy" data-sekme="portfoy">Portföy</a>
       <a href="#/izleme" data-sekme="izleme">İzleme</a>
       <a href="#/alarmlar" data-sekme="alarmlar">Alarmlar</a>
       <a href="#/hisse" data-sekme="hisse">Grafik</a>
       <a href="#/tahmin" data-sekme="tahmin">Tahmin</a>
+      <a href="#/asistan" data-sekme="asistan">Canavar</a>
     </nav>`;
   const bolum = (e) => kok.querySelector(`#${e}-ekrani`);
   const hataAlani = kok.querySelector('[data-alan="uygulama-hatasi"]');
@@ -66,6 +80,7 @@ export function uygulamaKur(kok, {
   const hisseAc = (s) => { konum.hash = hisseAdresi(s); };
 
   const ayarlar = {
+    piyasa: () => ({ piyasaGetir: v.piyasaGetir, ozetGetir: v.ozetGetir, hisseAc }),
     portfoy: () => ({ depo: portfoyDeposuOlustur(), ozetGetir: v.ozetGetir, listeGetir: v.listeGetir, hisseAc }),
     izleme: () => ({ ozetGetir: v.ozetGetir, depo, hisseAc }),
     alarmlar: () => ({ alarmlar, ozetGetir: v.ozetGetir, kontrolEt: bildirim.kontrolEt }),
@@ -73,12 +88,27 @@ export function uygulamaKur(kok, {
       listeGetir: v.listeGetir, hisseGetir: v.hisseGetir, haberGetir: v.haberGetir,
       grafikOlustur, depo, sembol: rota.sembol,
     }),
-    tahmin: (rota) => ({ listeGetir: v.listeGetir, tahminGetir: v.tahminGetir, depo, sembol: rota.sembol }),
+    tahmin: (rota) => ({
+      listeGetir: v.listeGetir, tahminGetir: v.tahminGetir, gelismeGetir: v.gelismeGetir,
+      ozetGetir: v.ozetGetir, adresGit: (a) => { konum.hash = a; }, depo, sembol: rota.sembol,
+    }),
+    asistan: () => {
+      const portfoy = portfoyDeposuOlustur();
+      return {
+        listeGetir: v.listeGetir,
+        sor: (istek) => asistanaSor(istek),
+        baglamHazirla: ({ sembolleri }) => baglamHazirla({
+          sembolleri, v, portfoyGetir: portfoy?.listele ? () => portfoy.listele() : null,
+        }),
+      };
+    },
   };
 
   async function guncelle(ekran, rota) {
     const e = await kurulumlar[ekran];
-    if (ekran === "hisse" || ekran === "tahmin") {
+    if (ekran === "tahmin" && !rota.sembol) {
+      await e?.listeGoster?.();
+    } else if (ekran === "hisse" || ekran === "tahmin") {
       if (rota.sembol) await e?.ac?.(rota.sembol);
     } else {
       await e?.yenile?.();
@@ -125,5 +155,21 @@ export function uygulamaKur(kok, {
   pencere.addEventListener("bk-cevrimdisi", (e) => { cevrimdisiAlani.hidden = !e.detail; });
   pencere.addEventListener("hashchange", goster);
 
-  return { goster, bildirim, kurulumlar };
+  // Anlık fiyat: açık ekran (Piyasa, Portföy, İzleme) dakikada bir ve uygulamaya geri
+  // dönülünce yenilenir. Arka plandayken istek atılmaz.
+  let yenileniyor = false;
+  async function canliYenile() {
+    if (!canliKaynak || yenileniyor || belge?.visibilityState === "hidden") return;
+    const rota = rotaCoz(konum.hash);
+    if (!CANLI_EKRANLAR.includes(rota.ekran) || !kurulumlar[rota.ekran]) return;
+    yenileniyor = true;
+    try { await guncelle(rota.ekran, rota); } catch { /* bir sonraki turda yeniden denenir */ }
+    finally { yenileniyor = false; }
+  }
+  if (canliKaynak) {
+    zamanlayici?.(canliYenile, CANLI_YENILEME_MS);
+    belge?.addEventListener?.("visibilitychange", () => { if (belge.visibilityState === "visible") canliYenile(); });
+  }
+
+  return { goster, bildirim, kurulumlar, canliYenile };
 }

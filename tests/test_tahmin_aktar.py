@@ -183,10 +183,10 @@ def test_dogrulanmamis_atr_araligi_disari_verilmez(veri):
 
 def test_tek_hissede_esik_hisse_basi_test_sayisina_bolunur(veri):
     beklenen = 0.05 / ta.HISSE_BASI_TEST
-    assert veri["coklu_test"]["esik"] == pytest.approx(beklenen)
-    assert veri["yon"]["esik"] == pytest.approx(beklenen)
-    assert veri["ertesi_gun"]["yon"]["esik"] == pytest.approx(beklenen)
-    assert veri["sinyal"]["kisa_dogrulama"]["Olumlu görünüm"]["esik"] == pytest.approx(beklenen)
+    assert veri["coklu_test"]["esik"] == pytest.approx(beklenen, abs=1e-4)  # JSON 4 basamak
+    assert veri["yon"]["esik"] == pytest.approx(beklenen, abs=1e-4)
+    assert veri["ertesi_gun"]["yon"]["esik"] == pytest.approx(beklenen, abs=1e-4)
+    assert veri["sinyal"]["kisa_dogrulama"]["Olumlu görünüm"]["esik"] == pytest.approx(beklenen, abs=1e-4)
 
 
 def test_main_esigi_hisse_sayisina_gore_duzeltir(tmp_path):
@@ -254,3 +254,145 @@ def test_arima_referansi_gecerse_arima_bandi_ve_yalniz_1_gun_dogrulanmis(monkeyp
     assert len(v["bant"]) == ta.UFUK
     assert isinstance(v["bant"][0]["guvenilir"], bool) and v["bant"][0]["ornek"] > 100
     assert all(b["guvenilir"] is False and "test edilmedi" in b["neden"] for b in v["bant"][1:])
+
+
+# --- Beklenen yüzde değişim -------------------------------------------------------------
+
+def test_beklenen_degisim_bir_ve_bes_gun_isabetiyle(veri):
+    b = veri["beklenen"]
+    assert b["model"] and b["aciklama"]
+    assert [g["ufuk"] for g in b["gunler"]] == [1, 5]
+    for g in b["gunler"]:
+        assert g["alt_yuzde"] <= g["yuzde"] <= g["ust_yuzde"]
+        assert isinstance(g["guvenilir"], bool)
+        assert g["etiket"]
+        assert g["esik"] == pytest.approx(0.05 / ta.HISSE_BASI_TEST, abs=1e-4)
+        if not g["guvenilir"]:
+            assert g["etiket"].startswith("Güvenilmez")
+
+
+def test_main_beklenen_kisa_ozetini_ozet_jsona_yazar(tmp_path):
+    df = ohlcv(600)
+    (tmp_path / "ozet.json").write_text(json.dumps({"THYAO": {"fiyat": 1.0}}), encoding="utf-8")
+    ta.main(["THYAO", "--klasor", str(tmp_path)], getirici=lambda s: df)
+    ozet = json.loads((tmp_path / "ozet.json").read_text(encoding="utf-8"))
+    assert ozet["THYAO"]["fiyat"] == 1.0
+    k = ozet["THYAO"]["beklenen"]
+    assert set(k) >= {"yuzde", "guvenilir", "tarih"}
+    v = json.loads((tmp_path / "tahmin" / "THYAO.json").read_text(encoding="utf-8"))
+    assert k["yuzde"] == pytest.approx(v["beklenen"]["gunler"][0]["yuzde"])
+    # Tahmin ekranındaki sıralı liste için ölçülmüş yükselme ihtimali (1 ve 5 gün)
+    assert k["ihtimal_5"] == pytest.approx(v["yon"]["gerceklesen"])
+    assert k["ihtimal_5_ornek"] == v["yon"]["gerceklesen_ornek"]
+    assert k["ihtimal_1"] == pytest.approx(v["ertesi_gun"]["yon"]["gerceklesen"])
+
+
+def test_yon_olculmus_yukselme_ihtimalini_yazar(veri):
+    for y in (veri["yon"], veri["ertesi_gun"]["yon"]):
+        assert 0 <= y["gerceklesen"] <= 100
+        assert y["gerceklesen_ornek"] > 0
+
+
+def test_liste_ozeti_beklenen_yoksa_da_ihtimali_tasir():
+    v = {"beklenen": None, "yon": {"gerceklesen": 61.0, "gerceklesen_ornek": 40},
+         "ertesi_gun": None}
+    assert ta.liste_ozeti(v) == {"ihtimal_5": 61.0, "ihtimal_5_ornek": 40}
+    assert ta.liste_ozeti({"beklenen": None, "yon": {}, "ertesi_gun": None}) is None
+
+
+# --- Sıçrama öncesi atılır (Yavuz, 2026-12-09) -----------------------------------------
+
+def _sicramali_ohlcv(n, kesim, oran=1.388):
+    df = ohlcv(n)
+    df.iloc[kesim:, :4] = df.iloc[kesim:, :4] * oran
+    return df
+
+
+def test_main_sicrama_sonrasi_veriyle_tahmin_yapar(tmp_path):
+    df = _sicramali_ohlcv(600, 100)
+    kod = ta.main(["IZFAS", "--klasor", str(tmp_path)], getirici=lambda s: df)
+    assert kod == 0
+    v = json.loads((tmp_path / "tahmin" / "IZFAS.json").read_text(encoding="utf-8"))
+    assert v["veri_baslangici"] == df.index[100].isoformat()
+
+
+def test_main_sicrama_sonrasi_veri_azsa_eski_tahmini_siler_ve_basarili_sayar(tmp_path, capsys):
+    eski = tmp_path / "tahmin" / "CVKMD.json"
+    eski.parent.mkdir()
+    eski.write_text('{"eski": true}', encoding="utf-8")
+    (tmp_path / "ozet.json").write_text('{"CVKMD": {"fiyat": 1, "beklenen": {"yuzde": 3}}}', encoding="utf-8")
+    df = _sicramali_ohlcv(400, 340)
+    kod = ta.main(["CVKMD", "--klasor", str(tmp_path)], getirici=lambda s: df)
+    assert kod == 0
+    assert not eski.exists()
+    assert json.loads((tmp_path / "ozet.json").read_text(encoding="utf-8"))["CVKMD"]["beklenen"] is None
+    assert "atlandı" in capsys.readouterr().out
+
+
+# --- Paralel çalışma (BIST 500 tahmini ücretsiz süreye sığsın diye) ------------------
+
+def test_main_paralel_ve_tek_isci_birebir_ayni_dosyalar(tmp_path):
+    veriler = {"THYAO.IS": ohlcv(400, 1), "ASELS.IS": ohlcv(400, 2), "GARAN.IS": ohlcv(400, 3)}
+    (tmp_path / "tek").mkdir()
+    (tmp_path / "cok").mkdir()
+    for ad in ("tek", "cok"):
+        (tmp_path / ad / "ozet.json").write_text(
+            '{"THYAO": {"fiyat": 1}, "ASELS": {"fiyat": 2}, "GARAN": {"fiyat": 3}}', encoding="utf-8")
+    assert ta.main(["THYAO", "ASELS", "GARAN", "--klasor", str(tmp_path / "tek"), "--isci", "1"],
+                   getirici=veriler.__getitem__) == 0
+    assert ta.main(["THYAO", "ASELS", "GARAN", "--klasor", str(tmp_path / "cok"), "--isci", "2"],
+                   getirici=veriler.__getitem__) == 0
+    for s in ("THYAO", "ASELS", "GARAN"):
+        tek = (tmp_path / "tek" / "tahmin" / f"{s}.json").read_text(encoding="utf-8")
+        cok = (tmp_path / "cok" / "tahmin" / f"{s}.json").read_text(encoding="utf-8")
+        assert tek == cok
+    assert ((tmp_path / "tek" / "ozet.json").read_text(encoding="utf-8")
+            == (tmp_path / "cok" / "ozet.json").read_text(encoding="utf-8"))
+
+
+def test_main_paralelde_mesajlar_sembol_sirasiyla(tmp_path, capsys):
+    df = ohlcv(400)
+    ta.main(["GARAN", "AKBNK", "THYAO", "--klasor", str(tmp_path), "--isci", "2"],
+            getirici=lambda s: df)
+    satirlar = [s for s in capsys.readouterr().out.splitlines() if s.startswith("✓")]
+    assert [s.split()[1] for s in satirlar] == ["GARAN", "AKBNK", "THYAO"]
+
+
+# --- Süre sınırı (2026-12-10: BIST 500 ilk çalışmada 90 dk'yı aştı, iş iptal oldu) -------
+
+def test_main_sure_dolunca_kalan_hisseler_atlanir_hata_sayilmaz(tmp_path, capsys):
+    df = ohlcv(400)
+    zaman = iter(range(0, 10_000, 30))  # her saat okuması 30 sn ilerler
+    kod = ta.main(["THYAO", "ASELS", "GARAN", "AKBNK", "--klasor", str(tmp_path), "--isci", "1",
+                   "--sure", "1"], getirici=lambda s: df, saat=lambda: next(zaman))
+    assert kod == 0
+    yazilan = sorted(p.stem for p in (tmp_path / "tahmin").glob("*.json"))
+    assert "THYAO" in yazilan and "AKBNK" not in yazilan
+    assert "süre sınırı" in capsys.readouterr().out
+
+
+def test_main_varsayilan_sure_siniri_is_zaman_asimina_pay_birakir():
+    # Repo açık (2026-12-10, Yavuz): dakika sınırsız, 4 çekirdek → 500 hissenin hepsi her akşam.
+    # Sınır yalnız emniyet: iş 120 dk'da kesilir, öncesindeki ~10 dk + sonrasındaki ~5 dk'ya pay.
+    assert 60 <= ta.TAHMIN_SURE_DK <= 100
+
+
+def test_liste_ozeti_tahmin_tarihini_tasir():
+    # Süre sınırıyla bazı hisseler eski tahminde kalır; sıralı liste bunu tarihten anlar.
+    v = {"tarih": "2026-12-10", "yon": {"gerceklesen": 61.0, "gerceklesen_ornek": 40}}
+    assert ta.liste_ozeti(v)["tarih"] == "2026-12-10"
+
+
+def test_main_yeni_hisse_bir_yildan_kisa_veride_atlanir_hata_sayilmaz(tmp_path, capsys):
+    # 2026-12-10: 34 yeni halka arz (< 251 işlem günü) işi kırmızı bitiriyordu; backtest
+    # yapılamayan hisseye tahmin uydurulmaz, atlandığı yazılır, iş başarılı sayılır.
+    eski = tmp_path / "tahmin" / "VEYAS.json"
+    eski.parent.mkdir()
+    eski.write_text('{"eski": true}', encoding="utf-8")
+    kod = ta.main(["VEYAS", "THYAO", "--klasor", str(tmp_path), "--isci", "1"],
+                  getirici=lambda s: ohlcv(78) if s == "VEYAS.IS" else ohlcv(400))
+    assert kod == 0
+    assert not eski.exists()
+    assert (tmp_path / "tahmin" / "THYAO.json").exists()
+    cikti = capsys.readouterr().out
+    assert "VEYAS atlandı" in cikti and "78" in cikti

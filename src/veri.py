@@ -11,6 +11,8 @@ import yfinance as yf
 from yfinance.exceptions import YFPricesMissingError, YFTzMissingError
 
 from src.ayarlar import GECMIS_YIL, IST, VERITABANI_YOLU
+from src.takvim import onceki_is_gunu
+from src.yahoo_ozet import fiyat_ozetleri
 
 
 class VeriHatasi(Exception):
@@ -90,7 +92,8 @@ def yfinance_indir(sembol: str, baslangic: date) -> pd.DataFrame:
         with warnings.catch_warnings():
             # raise_errors yfinance'ta "deprecated" uyarısı veriyor; hataları görmek için gerekli.
             warnings.simplefilter("ignore", DeprecationWarning)
-            ham = yf.Ticker(sembol).history(
+            ticker = yf.Ticker(sembol)
+            ham = ticker.history(
                 start=baslangic.isoformat(),
                 interval="1d",
                 auto_adjust=True,
@@ -108,9 +111,82 @@ def yfinance_indir(sembol: str, baslangic: date) -> pd.DataFrame:
     except OSError as hata:  # requests/curl_cffi bağlantı ve zaman aşımı hataları
         raise BaglantiHatasi(_BAGLANTI_MESAJI.format(sembol=sembol)) from hata
 
-    df = ham.rename(columns=_YAHOO_KOLONLARI)[KOLONLAR].dropna(how="all")
+    # Kapanışı boş gün (Yahoo gece yarısından sonra bazen yarım satır verir) kaydedilmez;
+    # yoksa eski iyi kaydın üstüne yazılır ve tüm tahminler düşer (2026-12-10).
+    df = ham.rename(columns=_YAHOO_KOLONLARI)[KOLONLAR].dropna(subset=["kapanis"])
     df.index = pd.Index([ts.date() for ts in df.index], name="tarih")
-    return df
+    return _son_gunu_tamamla(ticker, df, sembol)
+
+
+_META_ALANLARI = {"en_yuksek": "regularMarketDayHigh", "en_dusuk": "regularMarketDayLow",
+                  "kapanis": "regularMarketPrice", "hacim": "regularMarketVolume"}
+
+
+def _ist_gunu(zaman) -> date:
+    if isinstance(zaman, (int, float)):
+        zaman = pd.Timestamp(zaman, unit="s", tz="UTC")
+    zaman = pd.Timestamp(zaman)
+    return (zaman.tz_convert(IST) if zaman.tzinfo else zaman).date()
+
+
+def _gun_ici_mumlari(ticker, gun: date) -> pd.DataFrame:
+    """O günün 5 dakikalık mumları (alınamazsa boş)."""
+    try:
+        gun_ici = ticker.history(period="5d", interval="5m", auto_adjust=True)
+    except Exception:  # noqa: BLE001
+        return pd.DataFrame()
+    if gun_ici is None or gun_ici.empty or "Open" not in gun_ici:
+        return pd.DataFrame()
+    return gun_ici[[_ist_gunu(t) == gun for t in gun_ici.index]].dropna(subset=["Open"])
+
+
+def _son_gunu_tamamla(ticker, df: pd.DataFrame, sembol: str = "") -> pd.DataFrame:
+    """Yahoo günlük mumları geciktirirse son günleri tamamlar; değer uydurmaz.
+
+    2026-12-10'da Yahoo hisselerin 9 Aralık mumunu hiç vermedi (sonra 10 Aralık'ınkini
+    verdi). İki durum:
+    - Meta'daki son işlem günü mum yoksa: son fiyat, en yüksek/düşük ve hacim meta'dan,
+      açılış o günün ilk 5 dakikalık mumundan.
+    - Ondan bir önceki işlem günü de yoksa: kapanış Yahoo fiyat özetindeki resmi önceki
+      kapanıştan; açılış, en yüksek/düşük ve hacim o günün 5 dakikalık mumlarından
+      (yüksek/düşük kapanışı da kapsar; hacim kapanış seansını içermeyebilir).
+    Gereken değerlerden biri yoksa o gün eklenmez. Bugünün seans içi (yarım) mumu
+    gunluk_veri_getir'de zaten kaydedilmez; Yahoo mumu sonradan verince üstüne yazılır.
+    """
+    try:
+        meta = ticker.history_metadata or {}
+    except Exception:  # noqa: BLE001 - meta yoksa günlük mumlar yeter
+        return df
+    zaman = meta.get("regularMarketTime")
+    if df.empty or zaman is None:
+        return df
+    gun = _ist_gunu(zaman)
+    if gun < df.index[-1]:
+        return df
+    satirlar = []
+    onceki_gun = (pd.Timestamp(gun) - pd.offsets.BDay(1)).date()
+    oncekiler = [t for t in df.index if t < gun]
+    if oncekiler and onceki_gun > oncekiler[-1]:
+        onceki = (fiyat_ozetleri([sembol]).get(sembol) or {}).get("regularMarketPreviousClose") \
+            if sembol else None
+        mumlar = _gun_ici_mumlari(ticker, onceki_gun)
+        if onceki is not None and not mumlar.empty:
+            satirlar.append((onceki_gun, {
+                "acilis": float(mumlar["Open"].iloc[0]),
+                "en_yuksek": max(float(mumlar["High"].max()), float(onceki)),
+                "en_dusuk": min(float(mumlar["Low"].min()), float(onceki)),
+                "kapanis": float(onceki),
+                "hacim": int(mumlar["Volume"].sum()),
+            }))
+    degerler = {k: meta.get(v) for k, v in _META_ALANLARI.items()}
+    if gun > df.index[-1] and all(v is not None for v in degerler.values()):
+        mumlar = _gun_ici_mumlari(ticker, gun)
+        if not mumlar.empty:
+            satirlar.append((gun, {"acilis": float(mumlar["Open"].iloc[0]), **degerler}))
+    if not satirlar:
+        return df
+    ek = pd.DataFrame([d for _, d in satirlar], index=pd.Index([g for g, _ in satirlar], name="tarih"))
+    return pd.concat([df, ek[KOLONLAR]]).sort_index()
 
 
 # --- SQLite önbelleği ------------------------------------------------------
@@ -159,7 +235,7 @@ def _kesin_mi(zaman: datetime) -> bool:
 
 def _son_tarih(conn, sembol) -> date | None:
     satir = conn.execute(
-        "SELECT MAX(tarih) FROM gunluk_fiyat WHERE sembol = ?", (sembol,)
+        "SELECT MAX(tarih) FROM gunluk_fiyat WHERE sembol = ? AND kapanis IS NOT NULL", (sembol,)
     ).fetchone()
     return date.fromisoformat(satir[0]) if satir[0] else None
 
@@ -178,7 +254,7 @@ def _yaz(conn, sembol, df: pd.DataFrame) -> None:
 def _oku(conn, sembol) -> pd.DataFrame:
     df = pd.read_sql_query(
         "SELECT tarih, acilis, en_yuksek, en_dusuk, kapanis, hacim "
-        "FROM gunluk_fiyat WHERE sembol = ? ORDER BY tarih",
+        "FROM gunluk_fiyat WHERE sembol = ? AND kapanis IS NOT NULL ORDER BY tarih",
         conn,
         params=(sembol,),
     )
@@ -231,10 +307,13 @@ def gunluk_veri_getir(
     conn = _baglan(db_yolu)
     try:
         onceki = _son_cekim(conn, sembol)
+        son_kayit = _son_tarih(conn, sembol)
         guncel = (
             onceki is not None
             and onceki.astimezone(IST).date() == bugun
             and (_kesin_mi(onceki) or not _kesin_mi(simdi))
+            # Dünkü işlem günü eksikse (Yahoo geciktirdiyse) aynı dönemde de tekrar dene.
+            and son_kayit is not None and son_kayit >= onceki_is_gunu(bugun)
         )
         if not guncel:
             son = _son_tarih(conn, sembol)
