@@ -12,7 +12,7 @@ const ONERILER = [
 const SABLON = `
   <header class="ust ust-duz">
     <p class="marka">Borsa Kaplanı</p>
-    <h1 class="ekran-adi">Asistan</h1>
+    <h1 class="ekran-adi">Borsa Canavarı</h1>
   </header>
   <main class="icerik asistan">
     <p class="soluk">Uygulamadaki tahmin, haber, fiyat ve portföy verine bakarak cevap verir; veride olmayanı uydurmaz.

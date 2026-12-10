@@ -45,7 +45,7 @@ describe("uygulama iskeleti (denetim #23)", () => {
     const { kok, kurucular, u } = kur("#/asistan");
     await u.goster();
     expect(gorunen(kok)).toEqual(["asistan-ekrani"]);
-    expect(kok.querySelector('[data-sekme="asistan"]').textContent).toBe("Asistan");
+    expect(kok.querySelector('[data-sekme="asistan"]').textContent).toBe("Canavar");
     const ayar = kurucular.asistan.mock.calls[0][1];
     expect(typeof ayar.sor).toBe("function");
     expect(typeof ayar.baglamHazirla).toBe("function");
