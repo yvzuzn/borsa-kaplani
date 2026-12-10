@@ -15,6 +15,14 @@ acilisKur(document);
 const uygulama = uygulamaKur(document.getElementById("uygulama"), { grafikOlustur });
 uygulama.goster();
 uygulama.bildirim.baslat();
+uygulama.bildirimEsitle();
+
+// Bildirime dokununca açık uygulama ilgili ekrana geçer (public/sw.js mesajı).
+navigator.serviceWorker?.addEventListener?.("message", (e) => {
+  if (e.data?.tur === "bildirim" && typeof e.data.adres === "string" && e.data.adres.startsWith("#/")) {
+    location.hash = e.data.adres;
+  }
+});
 
 // Telefon koyu/açık temaya geçince grafik renklerini yenile.
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () =>

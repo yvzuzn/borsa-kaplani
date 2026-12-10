@@ -43,7 +43,7 @@ const gecerliKayit = (a) =>
   a !== null && typeof a === "object" && typeof a.sembol === "string" && sembolTemizle(a.sembol) === a.sembol &&
   (a.olcu === "fiyat" || a.olcu === "rsi") && (a.yon === "ustune" || a.yon === "altina") && Number.isFinite(a.esik);
 
-export function alarmDeposu(depo, { simdi = () => new Date().toISOString() } = {}) {
+export function alarmDeposu(depo, { simdi = () => new Date().toISOString(), degisti = () => {} } = {}) {
   function oku() {
     try {
       const veri = JSON.parse(depo.oku(ANAHTAR) ?? "[]");
@@ -53,7 +53,9 @@ export function alarmDeposu(depo, { simdi = () => new Date().toISOString() } = {
       return [];
     }
   }
-  const yaz = (liste) => depo.yaz(ANAHTAR, JSON.stringify(liste));
+  // degisti: bildirimler açıksa liste sunucuya da gönderilir (src/bildirim.js).
+  const sessizYaz = (liste) => depo.yaz(ANAHTAR, JSON.stringify(liste));
+  const yaz = (liste) => { sessizYaz(liste); degisti(); };
   const guncelle = (id, fn) => yaz(oku().map((a) => (a.id === id ? fn(a) : a)));
 
   function dogrula(girdi) {
@@ -78,12 +80,26 @@ export function alarmDeposu(depo, { simdi = () => new Date().toISOString() } = {
       return alarm;
     },
     sil: (id) => yaz(oku().filter((a) => a.id !== id)),
-    yenidenKur: (id) => guncelle(id, (a) => ({ ...a, tetiklenme: null })),
+    // Yeni kimlik: sunucudaki eski tetiklenme yeniden kurulan alarma taşınmasın.
+    yenidenKur: (id) => guncelle(id, (a) => ({ ...a, id: yeniId(), tetiklenme: null })),
     tetikle: (id, deger, veriTarihi) =>
       guncelle(id, (a) => ({ ...a, tetiklenme: { deger, veriTarihi, zaman: simdi(), goruldu: false } })),
     gorulmemisler: () => oku().filter((a) => a.tetiklenme && !a.tetiklenme.goruldu),
     gorulduIsaretle: (id) =>
       guncelle(id, (a) => (a.tetiklenme ? { ...a, tetiklenme: { ...a.tetiklenme, goruldu: true } } : a)),
+    /** Sunucunun (uygulama kapalıyken) tetiklediği alarmları telefona alır. Yeni sayısını döndürür. */
+    sunucuyuBirlestir(sunucu) {
+      const tetiklenen = new Map((Array.isArray(sunucu) ? sunucu : [])
+        .filter((a) => a?.tetiklenme && typeof a.tetiklenme === "object").map((a) => [a.id, a.tetiklenme]));
+      let yeni = 0;
+      const liste = oku().map((a) => {
+        if (a.tetiklenme || !tetiklenen.has(a.id)) return a;
+        yeni++;
+        return { ...a, tetiklenme: { ...tetiklenen.get(a.id), goruldu: false } };
+      });
+      if (yeni) sessizYaz(liste);
+      return yeni;
+    },
   };
 }
 

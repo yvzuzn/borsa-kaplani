@@ -1,0 +1,18 @@
+# Bildirim servisi (ayrı Worker, ücretsiz plan). Yayın: .github/workflows/toplayici.yml
+# "Bildirim servisini kur" adımı. KV kimliği (__KV_ID__) o adımda otomatik doldurulur;
+# ad alanı yoksa oluşturulur. Elle bir şey girmek gerekmez.
+name = "borsa-kaplani-bildirim"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+# İnternete açık adresi yok: yalnız Pages sitesi (giriş yapılmışsa) servis bağlamasıyla ulaşır.
+workers_dev = false
+preview_urls = false
+
+# Hafta içi 07:00–20:55 UTC (= 10:00–23:55 İstanbul), 5 dakikada bir.
+# Ücretsiz plan: hesapta en çok 5 zamanlayıcı, çalışma başı 10 ms işlemci.
+[triggers]
+crons = ["*/5 7-20 * * 1-5"]
+
+[[kv_namespaces]]
+binding = "KV"
+id = "__KV_ID__"

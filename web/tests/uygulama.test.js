@@ -235,3 +235,37 @@ describe("anlık fiyat", () => {
     expect(zamanlayici).not.toHaveBeenCalled();
   });
 });
+
+describe("telefona bildirim bağlantısı", () => {
+  it("alarm değişince bildirim servisiyle eşitler; yeni tetiklenen alarm üstte görünür", async () => {
+    let birlestirildi = false;
+    const istemci = {
+      esitle: vi.fn(async () => {
+        if (birlestirildi) return 0;
+        birlestirildi = true;
+        const [a] = alarmlarRef.oku();
+        alarmlarRef.sunucuyuBirlestir([{ ...a, tetiklenme: { deger: 305, veriTarihi: "2026-12-10" } }]);
+        return 1;
+      }),
+    };
+    let alarmlarRef;
+    const { kok, u } = kur("#/alarmlar", {
+      bildirimIstemcisiOlustur: ({ alarmlar }) => { alarmlarRef = alarmlar; return istemci; },
+      esitlemeGecikmesiMs: 0,
+      depo: (() => { const m = new Map(); return { oku: (k) => m.get(k) ?? null, yaz: (k, v) => m.set(k, v) }; })(),
+    });
+    await u.goster();
+    alarmlarRef.ekle({ sembol: "THYAO", olcu: "fiyat", yon: "ustune", esik: "300" });
+    await new Promise((r) => setTimeout(r, 5));
+    expect(istemci.esitle).toHaveBeenCalled();
+    await vi.waitFor(() => expect(kok.querySelector("#alarm-bildirimi").hidden).toBe(false));
+    expect(kok.querySelector("#alarm-bildirimi").textContent).toMatch(/THYAO/);
+  });
+
+  it("alarm ekranına bildirim istemcisi verilir", async () => {
+    const istemci = { esitle: vi.fn(async () => 0) };
+    const { kurucular, u } = kur("#/alarmlar", { bildirimIstemcisiOlustur: () => istemci });
+    await u.goster();
+    expect(kurucular.alarmlar.mock.calls[0][1].bildirimler).toBe(istemci);
+  });
+});
