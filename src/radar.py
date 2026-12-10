@@ -156,8 +156,14 @@ def olcum(tablolar: dict[str, pd.DataFrame]) -> dict:
                 t = float(gunluk.mean()) / (sapma / math.sqrt(len(gunluk)))
                 kayit["t"] = round(t, 2)
                 yon = bilgi["yon"]
+                isaret = 1 if yon == "yukari" else -1
+                # Kararlılık: dönemin ilk ve ikinci yarısında ayrı ayrı da aynı yönde olmalı.
+                orta = gunluk.index[len(gunluk) // 2]
+                yarilar = [float(gunluk[gunluk.index < orta].mean()), float(gunluk[gunluk.index >= orta].mean())]
+                kayit["yari_fazla"] = [_yuzde(x) for x in yarilar]
                 oran_iyi = kayit[f"{yon}_oran"] > taban[f"{yon}_oran"]
-                kayit["gecerli"] = bool(oran_iyi and (t >= Z_ESIK if yon == "yukari" else t <= -Z_ESIK))
+                kayit["gecerli"] = bool(oran_iyi and t * isaret >= Z_ESIK
+                                        and all(x * isaret > 0 for x in yarilar))
         sonuc[kod] = kayit
     donem = None
     if len(tablolar):
@@ -333,7 +339,7 @@ def main(argv=None, db_yolu=VERITABANI_YOLU, simdi=None) -> int:
     for kod, s in o["sinyaller"].items():
         print(f"  {kod}: n={s['n']} yukarı %{_yuzde(s['yukari_oran'])} aşağı %{_yuzde(s['asagi_oran'])} "
               f"ort %{_yuzde(s['ort_getiri'])} fazla %{_yuzde(s['ort_fazla'])} gün={s['gun']} t={s['t']} "
-              f"{'GEÇERLİ' if s['gecerli'] else '-'}")
+              f"yarılar={s.get('yari_fazla')} {'GEÇERLİ' if s['gecerli'] else '-'}")
     return 0
 
 
