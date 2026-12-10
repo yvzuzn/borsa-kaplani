@@ -235,7 +235,7 @@ def _kesin_mi(zaman: datetime) -> bool:
 
 def _son_tarih(conn, sembol) -> date | None:
     satir = conn.execute(
-        "SELECT MAX(tarih) FROM gunluk_fiyat WHERE sembol = ?", (sembol,)
+        "SELECT MAX(tarih) FROM gunluk_fiyat WHERE sembol = ? AND kapanis IS NOT NULL", (sembol,)
     ).fetchone()
     return date.fromisoformat(satir[0]) if satir[0] else None
 

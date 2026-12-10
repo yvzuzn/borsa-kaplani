@@ -407,6 +407,20 @@ def test_dunku_gun_eksikse_ayni_donemde_de_tekrar_indirilir(db):
     assert df.index[-1] == date(2026, 12, 9)
 
 
+def test_kapanisi_bos_eski_kayit_son_gun_sayilmaz(db):
+    # PR 15 öncesi gece çalışması 9 Aralık'ı kapanışı boş yazmıştı; son gün 9 Aralık
+    # sanıldı, gün boyu indirme yapılmadı ve tahminler 8 Aralık'ta kaldı (2026-12-10).
+    gun = date(2026, 12, 10)
+    indirici = SahteIndirici(tablo(date(2026, 12, 8)), tablo(date(2026, 12, 8), date(2026, 12, 9)))
+    veri.gunluk_veri_getir("THYAO", db_yolu=db, simdi=an(1, 26, gun), indirici=indirici)
+    with sqlite3.connect(db) as conn:
+        conn.execute("INSERT INTO gunluk_fiyat VALUES ('THYAO.IS', '2026-12-09', 1, 1, 1, NULL, 1)")
+    df = veri.gunluk_veri_getir("THYAO", db_yolu=db, simdi=an(14, 0, gun), indirici=indirici)
+    assert len(indirici.cagrilar) == 2
+    assert df.index[-1] == date(2026, 12, 9)
+    assert df["kapanis"].notna().all()
+
+
 def test_kapanistan_sonra_ikinci_istek_internete_gitmez(db):
     indirici = SahteIndirici(tablo(date(2026, 12, 8), date(2026, 12, 9)))
     veri.gunluk_veri_getir("THYAO", db_yolu=db, simdi=an(18, 45), indirici=indirici)
