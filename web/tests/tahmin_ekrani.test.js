@@ -364,7 +364,7 @@ describe("Tahmin ekranı: beklenen değişim", () => {
     gunler: [gun(1, 0.83, g1), gun(5, -1.2, false)],
   });
 
-  it("ekranın en üstünde büyük sayıyı gösterir, güvenilmez etiketi yok", async () => {
+  it("beklenen % en üstteki sonuç kartında, ayrıntısı Tahmin modelleri bölümünde; güvenilmez etiketi yok", async () => {
     const { kok } = await kur({ ...ornek(), beklenen: beklenen() });
     const kart = kok.querySelector('[data-alan="beklenen"]');
     expect(kart.hidden).toBe(false);
@@ -376,8 +376,11 @@ describe("Tahmin ekranı: beklenen değişim", () => {
     expect(kart.textContent).not.toMatch(/güvenilmez/i);
     expect(satirlar[1].querySelector(".beklenen-sayi").textContent).toContain("-%1,2");
     expect(satirlar[1].querySelector(".beklenen-sayi").dataset.ton).toBe("dusus");
-    // Kart ilk kart: başlıktan hemen sonra
-    expect(kok.querySelector(".baslik").nextElementSibling).toBe(kart);
+    // Sayı başlıktan hemen sonraki sonuç kartında da yazar
+    const sonuc = kok.querySelector(".baslik").nextElementSibling;
+    expect(sonuc.dataset.alan).toBe("sonuc");
+    expect(sonuc.textContent).toContain("+%0,8");
+    expect(kart.closest('[data-bolum="modeller"]')).not.toBeNull();
   });
 
   it("eski dosyada beklenen yoksa kartı gizler", async () => {
@@ -481,5 +484,96 @@ describe("Tahmin ekranı sıralı liste", () => {
     const { kok } = await listeKur({ ozetGetir: async () => ({ THYAO: { fiyat: 1 } }) });
     expect(kok.querySelector('[data-alan="sira-mesaj"]').textContent).toContain("henüz");
     expect(kartlar(kok)).toHaveLength(0);
+  });
+});
+
+describe("Tahmin detayı: derli toplu düzen", () => {
+  const beklenen = () => ({
+    model: "Ridge", aciklama: "açıklama",
+    gunler: [1, 5].map((ufuk) => ({
+      ufuk, tarih: "2026-12-10", yuzde: ufuk === 1 ? 0.8 : -1.2, alt_yuzde: -2, ust_yuzde: 3,
+      alt: 294, ust: 309, aralik_isabeti: 81, aralik_ornek: 250, yon_dogrulugu: 52, mae: 1.4, neden: "n",
+    })),
+  });
+  const tam = () => {
+    const v = ornek();
+    v.yon.gerceklesen = 66.5;
+    v.yon.gerceklesen_ornek = 40;
+    v.ertesi_gun = {
+      tarih: "2026-12-10", alt_yuzde: -2, ust_yuzde: 2, alt: 294, ust: 306, isabet: 80, gun_sayisi: 250,
+      yon: { ufuk: 1, olasilik: 0.48, anlamli: false, olasilik_guvenilir: false, hukum: "GEÇEMEDİ",
+        gerceklesen: 47.5, gerceklesen_ornek: 40 },
+    };
+    v.beklenen = beklenen();
+    return v;
+  };
+
+  it("en üstte tek bakışta sonuç: Yarın ve 5 iş günü için ihtimal, etiket ve beklenen %", async () => {
+    const { kok } = await kur(tam());
+    const sonuc = kok.querySelector('[data-alan="sonuc"]');
+    expect(sonuc.hidden).toBe(false);
+    const govde = kok.querySelector('[data-alan="govde"]');
+    const kartlar = [...govde.querySelectorAll(".kart")];
+    expect(kartlar[0]).toBe(sonuc);
+    const sutunlar = sonuc.querySelectorAll(".sonuc-ufuk");
+    expect(sutunlar).toHaveLength(2);
+    expect(sutunlar[0].textContent).toContain("Yarın");
+    expect(sutunlar[0].textContent).toContain("%48");
+    expect(sutunlar[0].textContent).toContain("Sabit kalacak");
+    expect(sutunlar[0].textContent).toContain("+%0,8");
+    expect(sutunlar[1].textContent).toContain("5 iş günü");
+    expect(sutunlar[1].textContent).toContain("%67");
+    expect(sutunlar[1].textContent).toContain("Yükselecek");
+    expect(sutunlar[1].querySelector(".sonuc-etiket").dataset.ton).toBe("yukselis");
+    expect(sutunlar[1].textContent).toContain("-%1,2");
+  });
+
+  it("ihtimal ve beklenen yoksa sonuç kartı gizlenir", async () => {
+    const { kok } = await kur(ornek());
+    expect(kok.querySelector('[data-alan="sonuc"]').hidden).toBe(true);
+  });
+
+  it("kısa ve uzun vade sonucun hemen altında, gerekçeler katlanmış bölümde", async () => {
+    const { kok } = await kur(tam());
+    const vadeler = kok.querySelector('[data-alan="vadeler"]');
+    expect(vadeler.textContent).toContain("Kısa vade");
+    expect(vadeler.textContent).toContain("Olumlu görünüm");
+    expect(vadeler.textContent).toContain("Uzun vade");
+    const gosterge = kok.querySelector('[data-bolum="gostergeler"]');
+    expect(gosterge.tagName).toBe("DETAILS");
+    expect(gosterge.open).toBe(false);
+    expect(gosterge.querySelector('[data-alan="kisa-gerekceler"]')).not.toBeNull();
+    expect(gosterge.querySelector("summary").textContent).toContain("+42");
+  });
+
+  it("gerekçeler bölüm bölüm katlanabilir, her başlıkta kısa özet var", async () => {
+    const { kok } = await kur(tam());
+    const bolumler = [...kok.querySelectorAll('[data-alan="bolumler"] > details.bolum')]
+      .map((d) => d.dataset.bolum);
+    expect(bolumler).toEqual(
+      ["analiz", "gostergeler", "fiyat-araligi", "modeller", "mum", "haberler", "gecmis-basari"]);
+    for (const d of kok.querySelectorAll("details.bolum")) {
+      expect(d.querySelector("summary .bolum-ozet")).not.toBeNull();
+    }
+    expect(kok.querySelector('[data-bolum="mum"] summary').textContent).toContain("Çekiç");
+    expect(kok.querySelector('[data-bolum="fiyat-araligi"] summary').textContent).toContain("10 iş günü");
+    expect(kok.querySelector('[data-bolum="gecmis-basari"] summary').textContent).toContain("2 model");
+  });
+
+  it("fiyat aralığında gün seçilince başlıktaki özet de değişir", async () => {
+    const { kok } = await kur(tam());
+    kok.querySelector('[data-gun="20"]').click();
+    expect(kok.querySelector('[data-bolum="fiyat-araligi"] summary').textContent).toContain("20 iş günü");
+  });
+
+  it("haber yoksa haber bölümü gizli; gelince başlıkta sayısı yazar", async () => {
+    const { kok } = await kur(tam());
+    expect(kok.querySelector('[data-bolum="haberler"]').hidden).toBe(true);
+    const ile = await kur(tam(), {
+      gelismeGetir: async () => ({ gun: 30, onemli: [{ baslik: "Yeni sözleşme", ton: "olumlu", zaman: "2026-12-09" }],
+        diger: [], dogrulama: {}, kaynak: "Google Haberler" }),
+    });
+    await vi.waitFor(() => expect(ile.kok.querySelector('[data-bolum="haberler"]').hidden).toBe(false));
+    expect(ile.kok.querySelector('[data-bolum="haberler"] summary').textContent).toContain("1 önemli haber");
   });
 });

@@ -644,6 +644,52 @@ body::after {
 .soru-formu button:disabled { opacity: 0.5; }
 .asistan .temizle { margin-top: 10px; border: 0; background: none; color: var(--soluk); font-size: 14px; text-decoration: underline; }
 
+/* --- Tahmin detayı: derli toplu düzen ------------------------------------
+   1) Sonuç kartı (Yarın | 5 iş günü), 2) kısa/uzun vade, 3) katlanabilir bölümler.
+   Yeni bölüm: <details class="kart bolum"> (bolumHtml), başka stil gerekmez. */
+.tahmin .baslik h2 { margin: 0; }
+.sonuc-ufuklar { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0; }
+.sonuc-ufuk { padding: 0 12px; text-align: center; }
+.sonuc-ufuk + .sonuc-ufuk { border-left: 1px solid var(--izgara); }
+.sonuc-ufuk p { margin: 0; }
+.sonuc-adi { font-size: 13px; font-weight: 700; color: var(--soluk); text-transform: uppercase; letter-spacing: 0.04em; }
+.sonuc-ihtimal { margin-top: 2px !important; font-size: 40px; font-weight: 800; line-height: 1.1;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.sonuc-etiket { font-size: 14px; font-weight: 700; line-height: 1.25; min-height: 2.5em; }
+.sonuc-ihtimal[data-ton="notr"], .sonuc-etiket[data-ton="notr"] { color: var(--soluk); }
+.sonuc-beklenen { margin-top: 8px !important; font-size: 14px; color: var(--soluk); }
+.sonuc-beklenen strong { font-size: 17px; font-weight: 800; color: var(--murekkep); font-variant-numeric: tabular-nums; }
+.sonuc-beklenen strong[data-ton="yukselis"] { color: var(--yukselis); }
+.sonuc-beklenen strong[data-ton="dusus"] { color: var(--dusus); }
+.sonuc-aralik { font-size: 12px; color: var(--soluk); font-variant-numeric: tabular-nums; }
+.tahmin .sonuc > .not { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--izgara); font-size: 12px; }
+.tahmin .vadeler { padding-top: 4px; padding-bottom: 12px; }
+.tahmin .vadeler .vade + .vade { padding-top: 10px; border-top: 1px solid var(--izgara); }
+.bolumler-baslik { margin: 22px 2px 0; font-size: 13px; font-weight: 700; color: var(--soluk);
+  text-transform: uppercase; letter-spacing: 0.05em; }
+.bolumler { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+.bolumler > .bolum { min-width: 0; }
+.tahmin .bolumler .kart.bolum { margin: 0; padding: 0; font-size: 15px; }
+.bolum > summary {
+  display: flex; align-items: baseline; gap: 10px; padding: 14px 16px;
+  list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.bolum > summary::-webkit-details-marker { display: none; }
+.bolum > summary::after { content: "›"; margin-left: 4px; font-size: 20px; line-height: 1; color: var(--soluk);
+  transition: transform 0.15s; align-self: center; }
+.bolum[open] > summary::after { transform: rotate(90deg); }
+.bolum-baslik { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.bolum-ozet { flex: 1; min-width: 0; text-align: right; font-size: 13px; color: var(--soluk);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bolum-govde { padding: 0 16px 16px; border-top: 1px solid var(--izgara); }
+.bolum-govde h4 { margin: 14px 0 4px; font-size: 14px; font-weight: 700; }
+.bolum-govde > h3:first-child, .bolum-govde .gelisme > h3:first-child { display: none; } /* başlık zaten summary'de */
+.alt-bolum + .alt-bolum { margin-top: 14px; padding-top: 2px; border-top: 1px solid var(--izgara); }
+.bolum .beklenen-sayi { font-size: 26px; }
+.bolum .yon-olasilik { font-size: 18px; }
+.bolum .araliklar { margin-top: 12px; }
+
+
 /* --- Haberler ekranı: patlama / sert düşüş adayları ---------------------- */
 .radar-bolum { margin-top: 18px; }
 .radar-bolum .not, .radar-olcum .not { margin: 4px 0 0; font-size: 13px; color: var(--soluk); }
