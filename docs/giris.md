@@ -1,74 +1,40 @@
-# E-posta koduyla giriş (Cloudflare Access)
+# E-posta koduyla giriş
 
-Site (`borsa-kaplani.pages.dev`) Cloudflare Access ile korunur. Siteyi açan herkes önce
-e-posta adresini yazar; Cloudflare o adrese 6 haneli bir kod gönderir. Yalnız izin verilen
-adres girebilir. Kod bir kez girilince oturum **1 ay** hatırlanır; bu sürede uygulama
-doğrudan açılır.
+Site (`borsa-kaplani.pages.dev`) açılınca önce giriş ekranı gelir: e-posta yazılır, o adrese
+8 haneli kod gider, kod yazılınca uygulama açılır. Telefon/tarayıcı oturumu **1 yıl** hatırlar.
+Yalnız `web/wrangler.toml` içindeki `GIRIS_EPOSTA` adresi girebilir.
 
-- **Ücret:** Cloudflare Zero Trust **Free** planı (50 kullanıcıya kadar ücretsiz). Kurulumda
-  Cloudflare ödeme bilgisi (kart veya PayPal) isteyebilir; Free planda ücret alınmaz.
-  Ekranda aylık ücret (ör. "$7/user") görürsen **dur**: yanlış plan seçilmiştir.
-- **Portföy güvende:** Giriş sitenin önüne konur; adres değişmez, telefondaki portföy
-  (IndexedDB) silinmez. Ana ekrandaki simgeyi **silme**: silinirse portföy de silinir.
-  Önlem olarak önce Portföy ekranından "Yedeği kaydet".
+Tamamen ücretsiz, kart yok:
+- Kodlu giriş Cloudflare Pages Function'ı: `web/functions/_middleware.js` (ücretsiz kota içinde).
+- Mail: Resend ücretsiz planı (ayda 3.000, günde 100 mail). Deneme göndericisi
+  `onboarding@resend.dev` yalnız Resend hesabının kendi e-postasına mail atabilir; bu yüzden
+  `GIRIS_EPOSTA` = Resend hesabının e-postası.
+- Cloudflare Access (Zero Trust) denendi; ücretsiz planı bile kart istediği için bırakıldı.
 
-## Kurulum (bilgisayarda, bir kez)
+## Ayarlar
 
-1. <https://dash.cloudflare.com> → giriş yap.
-2. Sol menü **Workers & Pages** (Compute) → **borsa-kaplani** projesi → **Settings** sekmesi.
-3. **General** bölümünde **Access policy** satırındaki **Enable access policy**'ye bas.
-   - İlk kez Zero Trust açılıyorsa Cloudflare bir **takım adı** (team name) ister: ör.
-     `borsakaplani` yaz. Sonra plan seçimi gelir: **Free** seç, ödeme bilgisi isterse gir
-     (ücret: $0). Bitince yine Pages ayarlarına dön ve 3. adımı tekrarla.
-4. Aynı satırda çıkan **Manage** bağlantısına bas. Zero Trust'ta **Applications** listesi açılır.
-5. Listede `borsa-kaplani` uygulamasının yanında **Configure** (veya üç nokta → Edit).
-   - **Overview / Basic information** bölümünde alan adı satırı
-     `*` . `borsa-kaplani.pages.dev` görünür. **Subdomain** kutusundaki `*` işaretini sil
-     (boş kalsın). Böylece asıl site de korunur. Hata verirse **Application name**'i
-     `Borsa Kaplanı` yap.
-   - **Session Duration**: **1 month** seç.
-   - **Policies** sekmesi: politikayı aç. **Action: Allow**. **Include** satırında
-     **Selector: Emails**, **Value: kendi e-posta adresin**. Başka satır olmasın
-     (ör. "Everyone" varsa sil). Kaydet.
-   - **Authentication / Login methods** bölümünde **One-time PIN** işaretli olsun.
-   - **Save application**.
-6. Pages ayarlarına dön (**Workers & Pages → borsa-kaplani → Settings**) ve **Enable access
-   policy**'ye **bir kez daha** bas: bu, önizleme adreslerini (`xxxx.borsa-kaplani.pages.dev`)
-   de korur. Zero Trust → Access → Applications'ta artık 2 uygulama görünmeli.
-7. Zero Trust → **Settings → Authentication**: **Global session timeout** = **1 month**.
-   **Login methods** altında **One-time PIN** varsa tamam; yoksa **Add new → One-time PIN**.
+- `RESEND_API_KEY`: Cloudflare → Workers & Pages → borsa-kaplani → Settings →
+  Variables and secrets → Add → Type **Secret**. Anahtar resend.com → API Keys'ten alınır.
+- `GIRIS_EPOSTA`: `web/wrangler.toml` `[vars]`.
+- İkisinden biri yoksa giriş kapalıdır, site herkese açılır (yanlış ayar kimseyi kilitlemez).
 
-## Deneme
+## Nasıl çalışır
 
-1. Bilgisayarda gizli pencere aç → <https://borsa-kaplani.pages.dev>.
-2. Cloudflare sayfası gelir: e-postanı yaz → **Send me a code**.
-3. Mailine gelen kodu yaz → uygulama açılır. (Kod gelmezse Spam/Promosyonlar'a bak.)
-4. Başka bir adresle dene: kod gelmez, giremez (doğrusu bu).
+- Sunucuda hiçbir şey saklanmaz. Kod ve oturum, `RESEND_API_KEY`'den türetilen anahtarla
+  imzalanmış `HttpOnly; Secure` çerezlerde durur (`bk_kod` 10 dk, `bk_oturum` 1 yıl).
+  Anahtar değiştirilirse (ör. Resend'de yenilenirse) herkes yeniden kod ister.
+- Girişsiz istek: sayfa isteğine giriş ekranı (401, service worker önbelleğe almaz), veri ve
+  API isteklerine 401 JSON. Uygulama 401 görünce sayfayı bir kez yeniler (`web/src/giris.js`).
+- Manifest ve simgeler girişsiz açılır: ana ekran simgesi ve adı bozulmaz.
+- Yanlış kodda 1 sn beklenir; kod 8 hane, 10 dk geçerli.
+- Çıkış: `/api/giris/cikis`.
 
-## iPhone'da
+## iPhone
 
-1. Ana ekrandaki **Borsa Kaplanı** simgesine bas (silme, yeniden ekleme).
-2. Uygulamanın içinde Cloudflare giriş sayfası açılır: e-postanı yaz → **Send me a code**.
-3. Mail uygulamasından kodu kopyala, geri dön, yapıştır. (iOS çoğu zaman klavyenin üstünde
-   kodu kendisi önerir.)
-4. Uygulama açılır. Bir ay boyunca tekrar kod istenmez; ay dolunca bir kez daha kod istenir.
-
-Not: Safari'de ayrıca açarsan orada da bir kez kod girersin; ana ekran uygulaması ile Safari
-oturumu ayrı tutar.
-
-## Uygulama tarafı (kodda yapılanlar)
-
-- `web/src/veri.js`: veri istekleri `X-Requested-With: XMLHttpRequest` başlığı taşır; oturum
-  bitince Access 401 döner, uygulama `OturumBittiHatasi` verir ve `bk-oturum-bitti` olayı yayar.
-- `web/src/giris.js` + `main.js`: bu olayda sayfa bir kez yenilenir (60 sn içinde ikinci kez
-  değil), giriş ekranı gelir. Böylece süre dolunca eski veri "çevrimdışı" diye gösterilmez.
-- `web/index.html`: manifest `crossorigin="use-credentials"` ile istenir; yoksa giriş arkasında
-  ana ekran adı/simgesi yüklenemez.
-- `web/public/sw.js`: değişmedi. Sayfa önce ağdan istenir; giriş yönlendirmesi ve 401 önbelleğe
-  girmez (testi `web/tests/sw.test.js`). Giriş sayfası başka adreste olduğu için service worker
-  ona hiç dokunmaz.
+Ana ekrandaki simgeyi **silme** (portföy de silinir). Uygulamayı aç → e-postanı yaz → "Kod
+gönder" → Mail'deki kodu yaz (iOS çoğu zaman klavyenin üstünde önerir) → açılır. Safari'de
+ayrıca açarsan orada da bir kez kod girersin.
 
 ## Geri almak
 
-Zero Trust → Access → Applications → `borsa-kaplani` uygulamalarını sil (ya da Pages ayarında
-**Disable access policy**). Site hemen yine herkese açılır.
+Cloudflare panelinde `RESEND_API_KEY` gizli değişkenini sil: site hemen herkese açılır.
