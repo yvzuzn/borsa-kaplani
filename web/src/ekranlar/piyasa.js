@@ -5,6 +5,7 @@ import { enCokDegisenler, hisseleriSuz, saatBicimle } from "../piyasa.js";
 import { beklenenHucresi } from "../tahmin.js";
 import { hisseAdresi } from "../yonlendirme.js";
 import { UYARI_METNI } from "../ayarlar.js";
+import { CANLI_KAYNAK, sonIslemBicimle } from "../canli.js";
 
 const ILK_N = 5;
 const VERI_YOK = "Piyasa verisi henüz yok. Toplayıcı bir sonraki çalışmasında getirecek.";
@@ -92,8 +93,9 @@ export async function piyasaEkraniKur(kok, { piyasaGetir, ozetGetir = null, hiss
   function ciz() {
     const gostergeler = veri?.gostergeler ?? [];
     const hisseler = veri?.hisseler ?? [];
-    $("zaman").textContent = veri
-      ? `${saatBicimle(veri.zaman)} itibarıyla · ${veri.kaynak ?? ""}` : "";
+    $("zaman").textContent = !veri ? ""
+      : veri.canli_zaman ? `Anlık · son işlem ${sonIslemBicimle(veri.canli_zaman)} · ${CANLI_KAYNAK}`
+        : `${saatBicimle(veri.zaman)} itibarıyla · ${veri.kaynak ?? ""}`;
     $("gostergeler").innerHTML = gostergeler.map(gostergeHtml).join("");
     const notlu = gostergeler.filter((g) => g.aciklama);
     $("gosterge-notu").textContent = notlu.map((g) => `* ${g.ad}: ${g.aciklama}`).join(" ");

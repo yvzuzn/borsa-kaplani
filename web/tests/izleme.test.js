@@ -185,3 +185,15 @@ describe("izleme listesi: bozuk kayıt (denetim #28)", () => {
     expect(izlemeListesi(d).oku()).toEqual(["THYAO"]);
   });
 });
+
+describe("izleme ekranı: anlık fiyat", () => {
+  it("fiyatlar canlıysa dipnot kapanış yerine son işlem saatini yazar", async () => {
+    document.body.innerHTML = '<div id="k"></div>';
+    const kok = document.getElementById("k");
+    const ozetler = { ...OZETLER, THYAO: { ...OZETLER.THYAO, tarih: "2026-12-10", canli_zaman: 1796903160 }, ASELS: { ...OZETLER.ASELS, tarih: "2026-12-10", canli_zaman: 1796903160 - 60 } };
+    await izlemeEkraniKur(kok, { ozetGetir: async () => ozetler, depo: bellekDepo({ izleme: '["THYAO","ASELS"]' }), hisseAc: vi.fn() });
+    const dipnot = kok.querySelector("[data-alan=dipnot]").textContent;
+    expect(dipnot).toContain("Anlık fiyatlar, son işlem 10 Ara 2026, 14:46 (~15 dk gecikmeli)");
+    expect(dipnot).not.toContain("kapanışı");
+  });
+});
