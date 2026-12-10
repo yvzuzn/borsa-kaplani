@@ -1,6 +1,6 @@
 """Piyasa ekranı verisi: `<klasor>/piyasa.json`.
 
-Her toplayıcı çalışmasında (günde 4 kez) Yahoo'dan TEK toplu istekle BIST 100 endeksi,
+Her toplayıcı çalışmasında (günde 4 kez) Yahoo'dan (sembol başına bir istek) BIST 100 endeksi,
 dolar/TL, euro/TL, ons altın ve BIST 500 hisselerinin son fiyatı alınır; değişim bir
 önceki işlem gününün kapanışına göredir. Gün içinde son fiyat seansın o anki (Yahoo,
 ~15 dk gecikmeli) fiyatıdır; bu dosya veritabanına yazılmaz (yarım mum kuralı bozulmaz).
@@ -12,6 +12,7 @@ hesaplanır; kuyumcu fiyatından farklı olabilir, ekranda bu açıklama göster
 """
 import argparse
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -31,16 +32,55 @@ GOSTERGELER = [  # (kod, ad, Yahoo sembolü)
 ONS_ALTIN = "GC=F"
 
 
-def yahoo_kapanislari(semboller: list[str]) -> pd.DataFrame:
-    """Son ~10 günün günlük kapanışları; kolonlar Yahoo sembolleri (tek toplu istek)."""
-    ham = yf.download(semboller, period="10d", interval="1d", auto_adjust=True,
-                      group_by="column", progress=False, threads=True)
-    if ham is None or ham.empty:
-        return pd.DataFrame()
-    kapanis = ham["Close"]
-    if isinstance(kapanis, pd.Series):  # tek sembol
-        kapanis = kapanis.to_frame(semboller[0])
-    return kapanis
+def son_fiyati_ekle(kapanis: pd.Series, meta: dict) -> pd.Series:
+    """Günlük kapanışlara grafik meta'sındaki son fiyatı (regularMarketPrice) ekler.
+
+    Yahoo bazen seans bittikten saatler sonra bile hisselerin o günkü günlük mumunu
+    vermiyor (2026-12-10 sabahı 9 Aralık mumu yoktu, ekran 8 Aralık'ta kaldı); oysa
+    meta'daki son fiyat ve zamanı günceldir. Son fiyatın günü son mumdan yeniyse o günün
+    değeri olarak eklenir, aynı günse o günün değeri güncellenir, eskiyse dokunulmaz.
+    """
+    seri = kapanis.dropna().astype(float)
+    fiyat, zaman = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+    if fiyat is None or zaman is None:
+        return seri
+    if isinstance(zaman, (int, float)):
+        zaman = pd.Timestamp(zaman, unit="s", tz="UTC").tz_convert(
+            meta.get("exchangeTimezoneName") or "UTC")
+    gun = pd.Timestamp(pd.Timestamp(zaman).date())
+    if not seri.empty and gun < seri.index[-1]:
+        return seri
+    seri = seri.copy()
+    seri.loc[gun] = float(fiyat)
+    return seri.sort_index()
+
+
+def _tek_sembol(sembol: str) -> pd.Series | None:
+    try:
+        t = yf.Ticker(sembol)
+        gecmis = t.history(period="10d", interval="1d", auto_adjust=True)
+        meta = t.history_metadata or {}
+    except Exception:  # noqa: BLE001 - tek sembol düşerse diğerleri sürer
+        return None
+    kapanis = pd.Series(dtype=float)
+    if gecmis is not None and not gecmis.empty and "Close" in gecmis:
+        kapanis = gecmis["Close"]
+        idx = pd.DatetimeIndex(kapanis.index)
+        kapanis.index = (idx.tz_localize(None) if idx.tz is not None else idx).normalize()
+    seri = son_fiyati_ekle(kapanis, meta)
+    return seri if not seri.empty else None
+
+
+def yahoo_kapanislari(semboller: list[str], is_parcacigi: int = 16) -> pd.DataFrame:
+    """Son ~10 günün günlük kapanışları + güncel son fiyat; kolonlar Yahoo sembolleri.
+
+    Sembol başına bir grafik isteği (yf.download da içeride böyle yapar); her isteğin
+    meta'sındaki son fiyat, Yahoo'nun geciken günlük mumunu tamamlar.
+    """
+    with ThreadPoolExecutor(max_workers=is_parcacigi) as havuz:
+        seriler = dict(zip(semboller, havuz.map(_tek_sembol, semboller)))
+    seriler = {s: v for s, v in seriler.items() if v is not None}
+    return pd.DataFrame(seriler) if seriler else pd.DataFrame()
 
 
 def _son_iki(seri: pd.Series):

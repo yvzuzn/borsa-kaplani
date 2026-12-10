@@ -118,18 +118,75 @@ def test_main_indirme_hatasi_kod_1(tmp_path):
     assert p.main(["--klasor", str(tmp_path), "--dosya", str(dosya)], indirici=patla, simdi=ZAMAN) == 1
 
 
-def test_yahoo_toplu_indirme_kapanis_tablosunu_dondurur(monkeypatch):
-    # yf.download çok sembolde (alan, sembol) iki katlı kolon döndürür.
-    tarihler = pd.date_range("2026-12-08", periods=2, freq="B")
-    kolonlar = pd.MultiIndex.from_product([["Close", "Open"], ["THYAO.IS", "XU100.IS"]])
-    ham = pd.DataFrame([[1, 2, 3, 4], [5, 6, 7, 8]], index=tarihler, columns=kolonlar, dtype=float)
-    cagri = {}
+def gunluk(degerler: dict) -> pd.Series:
+    return pd.Series(list(degerler.values()), index=pd.to_datetime(list(degerler)), dtype=float)
 
-    def sahte(semboller, **kw):
-        cagri.update(kw, semboller=semboller)
-        return ham
-    monkeypatch.setattr(p.yf, "download", sahte)
-    tablo = p.yahoo_kapanislari(["THYAO.IS", "XU100.IS"])
-    assert list(tablo.columns) == ["THYAO.IS", "XU100.IS"]
-    assert tablo["THYAO.IS"].tolist() == [1.0, 5.0]
-    assert cagri["progress"] is False
+
+IST_18_09 = pd.Timestamp("2026-12-09 18:09:58", tz="Europe/Istanbul")
+
+
+def test_gunluk_mum_gelmediyse_son_fiyat_o_gunun_kapanisi_olarak_eklenir():
+    # 2026-12-10 sabahı Yahoo 9 Aralık günlük mumunu vermedi; ekran 8 Aralık'ta kaldı.
+    # Oysa grafik meta'sında 9 Aralık 18:09 son fiyatı (seans kapanışı) vardı.
+    seri = gunluk({"2026-12-05": 317.25, "2026-12-08": 309.75})
+    meta = {"regularMarketPrice": 309.5, "regularMarketTime": IST_18_09}
+    sonuc = p.son_fiyati_ekle(seri, meta)
+    assert sonuc.index[-1] == pd.Timestamp("2026-12-09")
+    assert sonuc.tolist() == [317.25, 309.75, 309.5]
+
+
+def test_son_fiyat_son_mumla_ayni_gunse_o_gunun_degeri_guncellenir():
+    seri = gunluk({"2026-12-08": 309.75, "2026-12-09": 300.0})
+    meta = {"regularMarketPrice": 309.5, "regularMarketTime": IST_18_09}
+    assert p.son_fiyati_ekle(seri, meta).tolist() == [309.75, 309.5]
+
+
+def test_son_fiyat_yoksa_ya_da_eskiyse_seri_degismez():
+    seri = gunluk({"2026-12-09": 309.75, "2026-12-10": 311.0})
+    assert p.son_fiyati_ekle(seri, {}).tolist() == [309.75, 311.0]
+    eski = {"regularMarketPrice": 1.0, "regularMarketTime": IST_18_09}
+    assert p.son_fiyati_ekle(seri, eski).tolist() == [309.75, 311.0]
+
+
+def test_son_fiyat_zamani_saniye_olarak_gelirse_borsa_saatiyle_gun_bulunur():
+    seri = gunluk({"2026-12-08": 309.75})
+    meta = {"regularMarketPrice": 309.5, "regularMarketTime": int(IST_18_09.timestamp()),
+            "exchangeTimezoneName": "Europe/Istanbul"}
+    assert p.son_fiyati_ekle(seri, meta).index[-1] == pd.Timestamp("2026-12-09")
+
+
+def test_hic_mum_yoksa_yalniz_son_fiyat_kullanilir():
+    meta = {"regularMarketPrice": 309.5, "regularMarketTime": IST_18_09}
+    sonuc = p.son_fiyati_ekle(pd.Series(dtype=float), meta)
+    assert sonuc.tolist() == [309.5]
+
+
+class SahteTicker:
+    VERI = {
+        "THYAO.IS": (gunluk({"2026-12-05": 317.25, "2026-12-08": 309.75}),
+                     {"regularMarketPrice": 309.5, "regularMarketTime": IST_18_09}),
+        "XU100.IS": (gunluk({"2026-12-08": 10665.3, "2026-12-09": 10812.2}), {}),
+    }
+
+    def __init__(self, sembol):
+        if sembol == "BOZUK.IS":
+            raise OSError("bağlantı koptu")
+        self.sembol = sembol
+        self.history_metadata = {}
+
+    def history(self, **kw):
+        seri, meta = self.VERI.get(self.sembol, (pd.Series(dtype=float), {}))
+        self.history_metadata = meta
+        idx = seri.index.tz_localize("Europe/Istanbul")
+        return pd.DataFrame({"Close": seri.values}, index=idx)
+
+
+def test_yahoo_kapanislari_sembol_basina_mum_ve_son_fiyati_birlestirir(monkeypatch):
+    monkeypatch.setattr(p.yf, "Ticker", SahteTicker)
+    tablo = p.yahoo_kapanislari(["THYAO.IS", "XU100.IS", "BOZUK.IS", "YOK.IS"])
+    assert set(tablo.columns) == {"THYAO.IS", "XU100.IS"}
+    assert tablo["THYAO.IS"].dropna().tolist() == [317.25, 309.75, 309.5]
+    assert tablo["XU100.IS"].dropna().tolist() == [10665.3, 10812.2]
+    v = p.piyasa_verisi(tablo, ["THYAO"], ZAMAN)
+    assert v["hisseler"][0]["tarih"] == "2026-12-09"
+    assert v["hisseler"][0]["degisim_yuzde"] == pytest.approx((309.5 / 309.75 - 1) * 100, abs=1e-3)
