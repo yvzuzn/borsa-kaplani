@@ -87,7 +87,7 @@ def test_haber_adimi_yeni_model_dogrulanana_kadar_kapali():
     assert "haber" not in [a for a, _ in toplayici.varsayilan_adimlar()]
 
 
-# --- Evrenler (Yavuz, 2026-12-09): fiyat ve Piyasa BIST 500, ağır tahminler BIST 100 ---
+# --- Evrenler: fiyat ve Piyasa BIST 500; tahmin evreni ayrı dosya (varsayılan da BIST 500, 2026-12-10) ---
 
 @pytest.fixture
 def evren(tmp_path):
@@ -170,7 +170,8 @@ def test_depodaki_bist500_listesi_bist100u_kapsar():
 
 def test_varsayilan_evrenler():
     assert str(toplayici.EVREN_DOSYASI) == "bist500.txt"
-    assert str(toplayici.TAHMIN_EVRENI) == "bist100.txt"
+    # Yavuz, 2026-12-10: tahminler de BIST 500 (önceden BIST 100)
+    assert str(toplayici.TAHMIN_EVRENI) == "bist500.txt"
 
 
 # --- Şirket gelişmeleri (Yavuz, 2026-12-09): bütün hisseler, açılış ve kapanışta ---

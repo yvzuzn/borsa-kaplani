@@ -3,7 +3,7 @@
     python -m src.toplayici --tur kapanis
 
 Piyasa adımı her çalışmada bist500.txt ile; fiyat (izlenecekler + bist500.txt) ve
-tahmin (izlenecekler + bist100.txt) yalnız kapanışta; KAP haberi yalnız izlenecekler.txt;
+tahmin (izlenecekler + bist500.txt, tüm çekirdeklerde paralel) yalnız kapanışta; KAP haberi yalnız izlenecekler.txt;
 şirket gelişmeleri (izlenecekler + bist500.txt, src.gelismeler) açılış ve kapanışta.
 
 Sırayla: fiyatlar ve hisse ekranı JSON'u (src.disa_aktar); yalnız kapanış
@@ -32,11 +32,13 @@ YALNIZ_KAPANISTA = {"fiyat", "haber", "tahmin"}
 # Şirket gelişmeleri (haber başlıkları, src.gelismeler): sabah seans öncesi ve akşam; bütün
 # hisseler (izlenenler + BIST 500). Google Haberler akışı ücretsiz; günde 2 × ~500 istek.
 YALNIZ_ACILIS_VE_KAPANISTA = {"gelisme"}
-# Evrenler (Yavuz, 2026-12-09): fiyat/gösterge ve Piyasa ekranı BIST 500; ağır tahminler
-# (backtest, LightGBM) BIST 100. KAP haberi yalnız izlenenlerde: KAP 5 hissede bile 429 döndü.
+# Evrenler: fiyat/gösterge ve Piyasa ekranı BIST 500 (Yavuz, 2026-12-09); ağır tahminler
+# (backtest, LightGBM, ARIMA) da BIST 500 (Yavuz, 2026-12-10; önceden BIST 100). Gösterge
+# hesabı hızlandırıldı ve tahmin paralel çalışır, böylece ücretsiz Actions süresine sığar.
+# KAP haberi yalnız izlenenlerde: KAP 5 hissede bile 429 döndü.
 # Her listeye izlenecekler.txt hisseleri de eklenir (Piyasa hariç).
 EVREN_DOSYASI = Path("bist500.txt")
-TAHMIN_EVRENI = Path("bist100.txt")
+TAHMIN_EVRENI = Path("bist500.txt")
 YALNIZ_IZLENENLERLE = {"haber"}
 YALNIZ_EVRENLE = {"piyasa"}  # Piyasa ekranı: endeks, döviz, altın + BIST 500 (src.piyasa_aktar)
 TAHMIN_EVRENIYLE = {"tahmin"}
@@ -73,7 +75,7 @@ def main(argv=None, adimlar=None, simdi=None) -> int:
     ayrac.add_argument("--klasor", default=str(CIKTI_KLASORU))
     ayrac.add_argument("--dosya", default=str(IZLENECEKLER_DOSYASI), help="İzlenen hisseler")
     ayrac.add_argument("--evren", default=str(EVREN_DOSYASI), help="Fiyat ve Piyasa evreni (BIST 500)")
-    ayrac.add_argument("--tahmin-evren", default=str(TAHMIN_EVRENI), help="Tahmin evreni (BIST 100)")
+    ayrac.add_argument("--tahmin-evren", default=str(TAHMIN_EVRENI), help="Tahmin evreni (BIST 500)")
     args = ayrac.parse_args(argv)
 
     if not Path(args.dosya).exists():

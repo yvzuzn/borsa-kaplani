@@ -189,7 +189,7 @@ describe("Tahmin ekranı", () => {
     const { kok } = await kur(null, {
       tahminGetir: async (s) => { throw new VeriYokHatasi(s); },
     });
-    expect(metin(kok, "mesaj")).toContain("BIST 100");
+    expect(metin(kok, "mesaj")).toContain("BIST 500");
   });
 });
 
