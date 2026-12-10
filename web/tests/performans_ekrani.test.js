@@ -1,0 +1,69 @@
+import { describe, expect, it, vi } from "vitest";
+import { performansEkraniKur } from "../src/ekranlar/performans.js";
+
+const OZ = (yon, hep, ek = {}) => ({ n: 480, yon_n: 300, yon_isabet: yon, hep_yukari: hep, yukselen: 51,
+  brier: 0.24, brier_ref: 0.25, mae: 1.8, mae_ref: 1.9, ilk10_getiri: 0.6, son10_getiri: -0.2, tum_getiri: 0.1, ...ek });
+const D = (donem, yon, hep) => ({ donem, bas: donem, son: donem, gun: 1, ...OZ(yon, hep) });
+const KARNE = {
+  zaman: "2026-12-12T19:10:00+03:00",
+  arsiv: { ilk_tarih: "2026-12-10", son_tarih: "2026-12-12", gun: 3, tahmin: 1440 },
+  ufuklar: {
+    1: { bekleyen: 480, ilk_sonuc: "2026-12-11", toplam: OZ(57, 51),
+      etiketler: [{ etiket: "Yükselecek", n: 40, yukselen: 62.5, ort_getiri: 0.8 },
+        { etiket: "Düşecek", n: 20, yukselen: 35, ort_getiri: -0.4 }],
+      gunluk: [D("2026-12-10", 55, 50), D("2026-12-11", 59, 52)],
+      haftalik: [D("2026-12-07", 57, 51)], aylik: [D("2026-12", 57, 51)] },
+    5: { bekleyen: 1440, ilk_sonuc: "2026-12-17", toplam: OZ(null, null, { n: 0, yon_n: 0 }),
+      etiketler: [], gunluk: [], haftalik: [], aylik: [] },
+  },
+  not: "Karne yalnız ...",
+  uyari: "Bu bir yatırım tavsiyesi değildir.",
+};
+
+async function kur(getir = vi.fn(async () => KARNE)) {
+  document.body.innerHTML = '<section id="p"></section>';
+  const kok = document.getElementById("p");
+  const ekran = await performansEkraniKur(kok, { karneGetir: getir });
+  return { kok, ekran, getir };
+}
+
+describe("Performans ekranı", () => {
+  it("varsayılan yarın tahminleri: yön isabeti referanslarla birlikte", async () => {
+    const { kok } = await kur();
+    const ozet = kok.querySelector('[data-alan="toplam"]').textContent;
+    expect(ozet).toContain("%57");
+    expect(ozet).toContain("%50");  // yazı-tura
+    expect(ozet).toContain("%51");  // hep yükselecek
+    expect(ozet).toContain("+%0,6"); // ilk 10
+    expect(ozet).toContain("+%0,1"); // tüm hisseler
+    expect(kok.querySelector('[data-alan="grafik"] svg')).not.toBeNull();
+  });
+
+  it("haftalık ve aylık görünüme geçer", async () => {
+    const { kok } = await kur();
+    kok.querySelector('[data-donem="haftalik"]').click();
+    expect(kok.querySelector('[data-alan="donemler"]').textContent).toContain("7 Ara haftası");
+    kok.querySelector('[data-donem="aylik"]').click();
+    expect(kok.querySelector('[data-alan="donemler"]').textContent).toContain("Aralık 2026");
+  });
+
+  it("vadesi gelmemiş ufukta dürüst boş durum", async () => {
+    const { kok } = await kur();
+    kok.querySelector('[data-ufuk="5"]').click();
+    const metin = kok.querySelector('[data-alan="durum"]').textContent;
+    expect(metin).toContain("17 Ara 2026");
+    expect(kok.querySelector('[data-alan="sonuclar"]').hidden).toBe(true);
+  });
+
+  it("etiketlere göre gerçekleşen tablosu", async () => {
+    const { kok } = await kur();
+    const tablo = kok.querySelector('[data-alan="etiketler"]').textContent;
+    expect(tablo).toContain("Yükselecek");
+    expect(tablo).toContain("%62,5");
+  });
+
+  it("karne dosyası yoksa başlamadı mesajı", async () => {
+    const { kok } = await kur(vi.fn(async () => null));
+    expect(kok.querySelector('[data-alan="durum"]').textContent).toContain("henüz");
+  });
+});

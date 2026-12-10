@@ -12,13 +12,14 @@ import { bildirimIstemcisi } from "./bildirim.js";
 import { tahminEkraniKur } from "./ekranlar/tahmin.js";
 import { asistanEkraniKur } from "./ekranlar/asistan.js";
 import { haberlerEkraniKur } from "./ekranlar/haberler.js";
+import { performansEkraniKur } from "./ekranlar/performans.js";
 import { asistanaSor, baglamHazirla } from "./asistan.js";
 import * as veri from "./veri.js";
 import { hisseAdresi, rotaCoz } from "./yonlendirme.js";
 import { tazelikMetni } from "./tazelik.js";
 import { canliKaynagi, canliVeri } from "./canli.js";
 
-export const EKRANLAR = ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan"];
+export const EKRANLAR = ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan", "performans"];
 // Uygulama açıkken anlık fiyatlı ekranlar bu aralıkla kendiliğinden yenilenir.
 export const CANLI_YENILEME_MS = 60_000;
 const CANLI_EKRANLAR = ["piyasa", "portfoy", "izleme"];
@@ -40,6 +41,7 @@ export function uygulamaKur(kok, {
   kurucular = {
     piyasa: piyasaEkraniKur, portfoy: portfoyEkraniKur, izleme: izlemeEkraniKur, alarmlar: alarmEkraniKur,
     hisse: hisseEkraniKur, tahmin: tahminEkraniKur, haberler: haberlerEkraniKur, asistan: asistanEkraniKur,
+    performans: performansEkraniKur,
   },
   v = veri,
   grafikOlustur = null,
@@ -109,7 +111,7 @@ export function uygulamaKur(kok, {
   belge?.addEventListener?.("visibilitychange", () => { if (belge.visibilityState === "visible") bildirimEsitle(); });
 
   const ayarlar = {
-    piyasa: () => ({ piyasaGetir: v.piyasaGetir, ozetGetir: v.ozetGetir, hisseAc }),
+    piyasa: () => ({ piyasaGetir: v.piyasaGetir, ozetGetir: v.ozetGetir, karneGetir: v.karneGetir, hisseAc }),
     portfoy: () => ({ depo: portfoyDeposuOlustur(), ozetGetir: v.ozetGetir, listeGetir: v.listeGetir, hisseAc }),
     izleme: () => ({ ozetGetir: v.ozetGetir, depo, hisseAc }),
     alarmlar: () => ({ alarmlar, ozetGetir: v.ozetGetir, kontrolEt: bildirim.kontrolEt, bildirimler }),
@@ -122,6 +124,7 @@ export function uygulamaKur(kok, {
       mumKataloguGetir: v.mumKataloguGetir, ozetGetir: v.ozetGetir, adresGit: (a) => { konum.hash = a; }, depo, sembol: rota.sembol,
     }),
     haberler: () => ({ radarGetir: v.radarGetir }),
+    performans: () => ({ karneGetir: v.karneGetir }),
     asistan: () => {
       const portfoy = portfoyDeposuOlustur();
       return {

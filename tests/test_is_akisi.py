@@ -68,3 +68,15 @@ def test_bildirim_worker_ayari():
     assert 'id = "__KV_ID__"' in toml and "workers_dev = false" in toml and "crons" in toml
     pages = Path("web/wrangler.toml").read_text(encoding="utf-8")
     assert 'service = "borsa-kaplani-bildirim"' in pages and pages.rstrip().endswith('service = "borsa-kaplani-bildirim"')
+
+
+def test_tahmin_arsivi_onbellekten_bagimsiz_karne_dalinda_kalici():
+    # Önbellek silinebilir: tahmin arşivi repodaki "karne" dalına yazılır (değişmez geçmiş).
+    assert "contents: write" in AKIS
+    al = adim("Tahmin arşivini al")
+    assert "karne" in al and "path: arsiv" in al
+    kaydet = adim("Tahmin arşivini kaydet")
+    assert "git push" in kaydet and "HEAD:karne" in kaydet
+    assert "kapanis" in kaydet
+    # Yayın kontrolü başarısız olsa da arşiv kaydedilir: kontrolden önce gelir.
+    assert AKIS.index("- name: Tahmin arşivini kaydet") < AKIS.index("- name: Yayın kontrolü")

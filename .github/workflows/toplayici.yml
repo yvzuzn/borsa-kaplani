@@ -19,6 +19,10 @@ on:
         options: [kapanis, acilis, ogle, ogleden_sonra]
         default: kapanis
 
+# Tahmin arşivi (performans karnesi) repodaki "karne" dalına yazılır.
+permissions:
+  contents: write
+
 concurrency:
   group: toplayici
   cancel-in-progress: false
@@ -68,11 +72,42 @@ jobs:
           key: veri-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: veri-
 
+      # Performans karnesi: her akşamki tahminler değişmez biçimde "karne" dalında birikir.
+      # Önbellek silinebildiği için arşiv önbellekte değil repoda durur. Dal yoksa ilk
+      # kapanışta boş başlar.
+      - name: Tahmin arşivini al
+        id: arsiv
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: karne
+          path: arsiv
+
+      - name: Tahmin arşivi yoksa başlat
+        if: steps.arsiv.outcome == 'failure'
+        run: |
+          rm -rf arsiv && mkdir arsiv && cd arsiv
+          git init -q -b karne
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+
       # Tek bir hissenin hatası işi durdurmaz; hata en sonda işi kırmızı bitirir.
       - name: Topla
         id: topla
         continue-on-error: true
         run: python -m src.toplayici --tur ${{ steps.tur.outputs.tur }}
+
+      # Yalnız kapanışta yeni tahmin olur. Yayın kontrolünden önce: site yayınlanmasa da arşiv kalır.
+      - name: Tahmin arşivini kaydet
+        if: steps.tur.outputs.tur == 'kapanis'
+        continue-on-error: true
+        working-directory: arsiv
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "Arşivde yeni tahmin yok."; exit 0; fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Tahmin arşivi $(TZ=Europe/Istanbul date +%F)"
+          git push origin HEAD:karne
 
       # Toplayıcı çöktüyse ya da veri yazamadıysa burada durulur: iyi site boşla değişmez.
       - name: Yayın kontrolü
