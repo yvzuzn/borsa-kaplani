@@ -4,6 +4,8 @@ import { hisseEkraniKur } from "./ekran.js";
 import { izlemeEkraniKur } from "./ekranlar/izleme.js";
 import { piyasaEkraniKur } from "./ekranlar/piyasa.js";
 import { portfoyEkraniKur } from "./ekranlar/portfoy.js";
+import { modelPortfoyEkraniKur } from "./ekranlar/model_portfoy.js";
+import { PORTFOY_TURLERI } from "./portfoy_secici.js";
 import { portfoyDeposu } from "./portfoy_deposu.js";
 import { alarmEkraniKur } from "./ekranlar/alarmlar.js";
 import { alarmDeposu } from "./alarm.js";
@@ -19,10 +21,12 @@ import { hisseAdresi, rotaCoz } from "./yonlendirme.js";
 import { tazelikMetni } from "./tazelik.js";
 import { canliKaynagi, canliVeri } from "./canli.js";
 
-export const EKRANLAR = ["piyasa", "portfoy", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan", "performans"];
+export const EKRANLAR = ["piyasa", "portfoy", "deneme", "model", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan", "performans"];
 // Uygulama açıkken anlık fiyatlı ekranlar bu aralıkla kendiliğinden yenilenir.
 export const CANLI_YENILEME_MS = 60_000;
-const CANLI_EKRANLAR = ["piyasa", "portfoy", "izleme"];
+const CANLI_EKRANLAR = ["piyasa", "portfoy", "deneme", "izleme"];
+// Deneme portföyü gerçek portföyden ayrı bir kayıtta (IndexedDB) durur.
+export const DENEME_DEPOSU = "borsa-kaplani-deneme";
 export const CEVRIMDISI_METNI = "Çevrimdışı – son kaydedilen veri gösteriliyor.";
 
 export function tarayiciDeposu(depolama = globalThis.localStorage) {
@@ -39,7 +43,8 @@ export function tarayiciDeposu(depolama = globalThis.localStorage) {
 export function uygulamaKur(kok, {
   depo = tarayiciDeposu(),
   kurucular = {
-    piyasa: piyasaEkraniKur, portfoy: portfoyEkraniKur, izleme: izlemeEkraniKur, alarmlar: alarmEkraniKur,
+    piyasa: piyasaEkraniKur, portfoy: portfoyEkraniKur, deneme: portfoyEkraniKur, model: modelPortfoyEkraniKur,
+    izleme: izlemeEkraniKur, alarmlar: alarmEkraniKur,
     hisse: hisseEkraniKur, tahmin: tahminEkraniKur, haberler: haberlerEkraniKur, asistan: asistanEkraniKur,
     performans: performansEkraniKur,
   },
@@ -116,6 +121,11 @@ export function uygulamaKur(kok, {
       depo: portfoyDeposuOlustur(), ozetGetir: v.ozetGetir, listeGetir: v.listeGetir, hisseAc, ayarDepo: depo, alarmlar,
       kiyasGetir: v.kiyasGetir, hisseGetir: v.hisseGetir,
     }),
+    deneme: () => ({
+      depo: portfoyDeposuOlustur({ ad: DENEME_DEPOSU }), ozetGetir: v.ozetGetir, listeGetir: v.listeGetir, hisseAc,
+      ayarDepo: depo, kiyasGetir: v.kiyasGetir, hisseGetir: v.hisseGetir, tur: "deneme",
+    }),
+    model: () => ({ sanalPortfoyGetir: v.sanalPortfoyGetir }),
     izleme: () => ({ ozetGetir: v.ozetGetir, depo, hisseAc }),
     alarmlar: () => ({ alarmlar, ozetGetir: v.ozetGetir, kontrolEt: bildirim.kontrolEt, bildirimler }),
     hisse: (rota) => ({
@@ -166,8 +176,9 @@ export function uygulamaKur(kok, {
     const tazelik = tazelikKontrol();
     const rota = rotaCoz(konum.hash);
     for (const e of EKRANLAR) bolum(e).hidden = rota.ekran !== e;
+    const sekme = PORTFOY_TURLERI.includes(rota.ekran) ? "portfoy" : rota.ekran;
     kok.querySelectorAll("[data-sekme]").forEach((a) => {
-      if (a.dataset.sekme === rota.ekran) a.setAttribute("aria-current", "page");
+      if (a.dataset.sekme === sekme) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
     pencere.scrollTo?.(0, 0);

@@ -80,3 +80,9 @@ def test_tahmin_arsivi_onbellekten_bagimsiz_karne_dalinda_kalici():
     assert "kapanis" in kaydet
     # Yayın kontrolü başarısız olsa da arşiv kaydedilir: kontrolden önce gelir.
     assert AKIS.index("- name: Tahmin arşivini kaydet") < AKIS.index("- name: Yayın kontrolü")
+
+
+def test_model_portfoy_durumu_ayni_kalici_arsivde():
+    """Model portföy geçmişi önbellek silinse de kalsın: karne dalına açılan arsiv/ klasöründe."""
+    from src import karne, sanal_portfoy
+    assert sanal_portfoy.ARSIV.parent == karne.ARSIV_KLASORU

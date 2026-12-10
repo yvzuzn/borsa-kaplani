@@ -30,9 +30,11 @@ from src.disa_aktar import IZLENECEKLER_DOSYASI, _json_yaz, sembol_dosyasi_oku
 # Fiyat (hisse dosyaları) yalnız kapanışta: gün içinde yarım mum kaydedilmediği için gün içi
 # çalışmada yeni gün verisi zaten yok. Gün içi güncel fiyatlar piyasa adımından gelir.
 # Böylece BIST 500 ücretsiz kotaya sığar.
-YALNIZ_KAPANISTA = {"fiyat", "haber", "tahmin", "karne"}
+YALNIZ_KAPANISTA = {"fiyat", "haber", "tahmin", "karne", "sanal"}
 # Performans karnesi (src.karne): o akşamki tahminler arşive (repodaki "karne" dalı, iş akışı
 # getirir/kaydeder) girer, vadesi gelen eski tahminler gerçek kapanışla puanlanır. Tahminden sonra.
+# Model (sanal) portföy (src.sanal_portfoy): tahminlerden sonra, günde bir kez kapanışta; durumu
+# aynı kalıcı arşivde (karne dalı → arsiv/sanal_portfoy.json).
 # Şirket gelişmeleri (haber başlıkları, src.gelismeler): sabah seans öncesi ve akşam; bütün
 # hisseler (izlenenler + BIST 500). Google Haberler akışı ücretsiz; günde 2 × ~500 istek.
 YALNIZ_ACILIS_VE_KAPANISTA = {"gelisme", "radar"}
@@ -90,7 +92,7 @@ HABER_ACIK = False
 
 
 def varsayilan_adimlar():
-    from src import disa_aktar, gelismeler, karne, kiyas_aktar, piyasa_aktar, radar, tahmin_aktar
+    from src import disa_aktar, gelismeler, karne, kiyas_aktar, piyasa_aktar, radar, sanal_portfoy, tahmin_aktar
     adimlar = [("piyasa", piyasa_aktar.main), ("kiyas", kiyas_aktar.main), ("fiyat", disa_aktar.main), ("gelisme", gelismeler.main),
                ("radar", radar.main)]
     if HABER_ACIK:
@@ -98,6 +100,7 @@ def varsayilan_adimlar():
         adimlar.append(("haber", haber_aktar.main))
     adimlar.append(("tahmin", tahmin_aktar.main))
     adimlar.append(("karne", karne.main))
+    adimlar.append(("sanal", sanal_portfoy.main))
     return adimlar
 
 

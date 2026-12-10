@@ -8,6 +8,8 @@ export function rotaCoz(hash) {
   if (parcalar[0] === "izleme") return { ekran: "izleme" };
   if (parcalar[0] === "alarmlar") return { ekran: "alarmlar" };
   if (parcalar[0] === "portfoy") return { ekran: "portfoy" };
+  if (parcalar[0] === "deneme") return { ekran: "deneme" };
+  if (parcalar[0] === "model") return { ekran: "model" };
   if (parcalar[0] === "asistan") return { ekran: "asistan" };
   if (parcalar[0] === "haberler") return { ekran: "haberler" };
   if (parcalar[0] === "performans") return { ekran: "performans" };

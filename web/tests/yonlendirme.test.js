@@ -7,6 +7,8 @@ describe("rotaCoz", () => {
     expect(rotaCoz("#/")).toEqual({ ekran: "piyasa" });
     expect(rotaCoz("#/piyasa")).toEqual({ ekran: "piyasa" });
     expect(rotaCoz("#/portfoy")).toEqual({ ekran: "portfoy" });
+    expect(rotaCoz("#/deneme")).toEqual({ ekran: "deneme" });
+    expect(rotaCoz("#/model")).toEqual({ ekran: "model" });
   });
   it("izleme listesi adresi", () => {
     expect(rotaCoz("#/izleme")).toEqual({ ekran: "izleme" });

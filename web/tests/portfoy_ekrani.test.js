@@ -22,14 +22,14 @@ const bellekDepo = () => {
 };
 
 async function kur({ ozetler = OZETLER, depo: verilenDepo, bugun = "2026-12-09", ayarDepo = bellekDepo(),
-  alarmlar = alarmDeposu(bellekDepo()) } = {}) {
+  alarmlar = alarmDeposu(bellekDepo()), tur } = {}) {
   document.body.innerHTML = '<div id="k"></div>';
   const kok = document.getElementById("k");
   const depo = verilenDepo ?? portfoyDeposu({ ad: `ekran-${++n}`, bugun: () => bugun });
   const hisseAc = vi.fn();
   const ekran = await portfoyEkraniKur(kok, {
     depo, ozetGetir: async () => ozetler, listeGetir: async () => ["ASELS", "THYAO"], hisseAc, bugun: () => bugun,
-    ayarDepo, olcum: OLCUM, alarmlar,
+    ayarDepo, olcum: OLCUM, alarmlar, tur,
   });
   return { kok, depo, hisseAc, ekran, ayarDepo, alarmlar };
 }
@@ -373,6 +373,20 @@ describe("portföy ekranı: anlık fiyat", () => {
     g.dispatchEvent(new Event("input", { bubbles: true }));
     expect(kok.querySelector("[name=fiyat]").value).toBe("315,50");
     expect(metin(kok, "fiyat-notu")).toBe("Anlık fiyat (14:46) dolduruldu; alış fiyatın farklıysa değiştir.");
+  });
+
+  it("üstte Benim / Deneme / Model seçimi var, gerçek portföy işaretli", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector(".portfoy-secici [aria-current=page]").textContent).toBe("Benim");
+    expect(kok.querySelector(".ekran-adi").textContent).toBe("Portföy");
+  });
+
+  it("deneme portföyü: başlık ve açıklama farklı, yedek adı ayrı", async () => {
+    const { kok } = await kur({ tur: "deneme" });
+    expect(kok.querySelector(".portfoy-secici [aria-current=page]").textContent).toBe("Deneme");
+    expect(kok.querySelector(".ekran-adi").textContent).toBe("Deneme portföyü");
+    expect(kok.textContent).toContain("Gerçek para yok");
+    expect(kok.textContent).toContain("Deneme portföyün boş");
   });
 });
 
