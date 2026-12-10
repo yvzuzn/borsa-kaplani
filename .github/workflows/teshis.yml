@@ -1,0 +1,26 @@
+name: Teşhis (geçici)
+on: push
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pandas numpy yfinance requests holidays
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/
+            web/public/veri/
+          key: yok-${{ github.run_id }}
+          restore-keys: veri-
+      - run: ls -la data/ && ls web/public/veri | head && ls web/public/veri/gelisme | wc -l
+      - run: PYTHONPATH="." python -m src.radar --dosya bist500.txt --klasor web/public/veri
+      - run: |
+          jq -c '.yukari[] | {sembol, oran, sinyaller, degisim_yuzde, hacim_kat, h: (.haberler|length)}' web/public/veri/radar.json
+          echo ---
+          jq -c '.asagi[] | {sembol, oran, sinyaller, degisim_yuzde, hacim_kat}' web/public/veri/radar.json
+          echo ---
+          jq -c '.haberler | length' web/public/veri/radar.json
+          jq -c '.olcum.taban, .olcum.donem, .tarih' web/public/veri/radar.json

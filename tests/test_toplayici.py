@@ -77,7 +77,7 @@ def test_gecersiz_tur_reddedilir(tmp_path, dosya):
 
 def test_varsayilan_adimlar_gercek_modulleri_cagirir():
     adlar = [a for a, _ in toplayici.varsayilan_adimlar()]
-    assert adlar == ["piyasa", "fiyat", "gelisme", "tahmin"]
+    assert adlar == ["piyasa", "fiyat", "gelisme", "radar", "tahmin"]
 
 
 def test_haber_adimi_yeni_model_dogrulanana_kadar_kapali():
@@ -179,6 +179,16 @@ def test_varsayilan_evrenler():
 def test_gelisme_adimi_bist500_ve_izlenenlerle_acilis_ve_kapanista(tmp_path, dosya, evren, tahmin_evreni):
     kayit = []
     adimlar = [("gelisme", lambda argv: kayit.append(_okunan(argv)) or 0)]
+    for tur in ("acilis", "ogle", "ogleden_sonra", "kapanis"):
+        _calistir(tur, tmp_path, dosya, evren, tahmin_evreni, adimlar)
+    assert kayit == [["THYAO", "ASELS", "AKBNK", "GARAN", "KUYAS", "IZFAS"]] * 2
+
+
+# --- Haberler ekranı (patlama / düşüş adayları): gelişmelerden sonra, açılış ve kapanışta ---
+
+def test_radar_adimi_bist500_ve_izlenenlerle_acilis_ve_kapanista(tmp_path, dosya, evren, tahmin_evreni):
+    kayit = []
+    adimlar = [("radar", lambda argv: kayit.append(_okunan(argv)) or 0)]
     for tur in ("acilis", "ogle", "ogleden_sonra", "kapanis"):
         _calistir(tur, tmp_path, dosya, evren, tahmin_evreni, adimlar)
     assert kayit == [["THYAO", "ASELS", "AKBNK", "GARAN", "KUYAS", "IZFAS"]] * 2
