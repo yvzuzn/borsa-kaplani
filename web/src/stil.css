@@ -659,8 +659,8 @@ body::after {
 .radar-oran strong { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .radar-oran[data-ton="yukselis"] { color: var(--yukselis); }
 .radar-oran[data-ton="dusus"] { color: var(--dusus); }
-.radar-kart .sira-alt [data-ton="yukselis"] { color: var(--yukselis); }
-.radar-kart .sira-alt [data-ton="dusus"] { color: var(--dusus); }
+.radar-alt [data-ton="yukselis"] { color: var(--yukselis); }
+.radar-alt [data-ton="dusus"] { color: var(--dusus); }
 .radar-sinyaller { display: flex; flex-wrap: wrap; gap: 4px; }
 .radar-sinyaller .rozet { margin: 0; font-size: 11px; }
 .radar-olcum-metni { font-size: 13px; line-height: 1.35; color: var(--soluk); }
@@ -669,3 +669,5 @@ body::after {
 .radar-olcum summary { font-weight: 700; }
 .radar-olcum tr[data-gecerli="false"] { color: var(--soluk); }
 .haber-sembol { font-weight: 800; color: var(--vurgu) !important; text-decoration: none; }
+.radar-alt { font-size: 13px; color: var(--soluk); font-variant-numeric: tabular-nums; }
+.radar-kart { grid-template-columns: minmax(0, 1fr); align-items: start; }

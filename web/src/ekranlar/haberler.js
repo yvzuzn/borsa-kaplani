@@ -67,7 +67,7 @@ function adayHtml(a, yon, olcum) {
       <span class="sira-hisse"><strong>${kac(a.sembol)}</strong>${ad ? `<small>${kac(ad)}</small>` : ""}</span>
       <span class="radar-oran" data-ton="${y.ton}"><strong>${yuzde(a.oran)}</strong></span>
     </span>
-    <span class="sira-alt">
+    <span class="radar-alt">
       <span>${sayiBicimle(a.fiyat, 2)} TL</span> ·
       <span data-ton="${tonu(a.degisim_yuzde)}">${yuzdeBicimle(a.degisim_yuzde)}</span> ·
       <span>hacim ${a.hacim_kat == null ? "–" : `${sayiBicimle(a.hacim_kat, 1)} kat`}</span>
