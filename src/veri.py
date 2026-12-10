@@ -11,6 +11,7 @@ import yfinance as yf
 from yfinance.exceptions import YFPricesMissingError, YFTzMissingError
 
 from src.ayarlar import GECMIS_YIL, IST, VERITABANI_YOLU
+from src.takvim import onceki_is_gunu
 from src.yahoo_ozet import fiyat_ozetleri
 
 
@@ -306,10 +307,13 @@ def gunluk_veri_getir(
     conn = _baglan(db_yolu)
     try:
         onceki = _son_cekim(conn, sembol)
+        son_kayit = _son_tarih(conn, sembol)
         guncel = (
             onceki is not None
             and onceki.astimezone(IST).date() == bugun
             and (_kesin_mi(onceki) or not _kesin_mi(simdi))
+            # Dünkü işlem günü eksikse (Yahoo geciktirdiyse) aynı dönemde de tekrar dene.
+            and son_kayit is not None and son_kayit >= onceki_is_gunu(bugun)
         )
         if not guncel:
             son = _son_tarih(conn, sembol)

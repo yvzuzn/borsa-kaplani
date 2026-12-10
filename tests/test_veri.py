@@ -396,6 +396,17 @@ def test_seans_icinde_ikinci_istek_internete_gitmez(db):
     assert len(indirici.cagrilar) == 1
 
 
+def test_dunku_gun_eksikse_ayni_donemde_de_tekrar_indirilir(db):
+    # 10 Aralık 09:00 çalışması Yahoo 9 Aralık'ı vermediği için 8 Aralık'ta kaldı; 12:00
+    # çalışması "bugün zaten indirildi" deyip internete gitmedi, tahminler 8 Aralık'la kaldı.
+    gun = date(2026, 12, 10)
+    indirici = SahteIndirici(tablo(date(2026, 12, 8)), tablo(date(2026, 12, 8), date(2026, 12, 9)))
+    veri.gunluk_veri_getir("THYAO", db_yolu=db, simdi=an(9, 0, gun), indirici=indirici)
+    df = veri.gunluk_veri_getir("THYAO", db_yolu=db, simdi=an(12, 0, gun), indirici=indirici)
+    assert len(indirici.cagrilar) == 2
+    assert df.index[-1] == date(2026, 12, 9)
+
+
 def test_kapanistan_sonra_ikinci_istek_internete_gitmez(db):
     indirici = SahteIndirici(tablo(date(2026, 12, 8), date(2026, 12, 9)))
     veri.gunluk_veri_getir("THYAO", db_yolu=db, simdi=an(18, 45), indirici=indirici)

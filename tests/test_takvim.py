@@ -25,3 +25,10 @@ def test_sonraki_is_gunleri_listesi():
 def test_ilk_is_gunu_bugun_is_gunuyse_kendisi():
     assert takvim.ilk_is_gunu(date(2026, 12, 9)) == date(2026, 12, 9)
     assert takvim.ilk_is_gunu(date(2026, 1, 1)) == date(2026, 1, 2)
+
+
+def test_onceki_is_gunu_hafta_sonu_ve_tatili_atlar():
+    from src.takvim import onceki_is_gunu
+    assert onceki_is_gunu(date(2026, 12, 10)) == date(2026, 12, 9)
+    assert onceki_is_gunu(date(2026, 12, 7)) == date(2026, 12, 4)  # pazartesi → cuma
+    assert onceki_is_gunu(date(2026, 1, 2)) == date(2025, 12, 31)  # 1 Ocak tatil
