@@ -4,7 +4,7 @@ permissions:
   contents: write
 jobs:
   olc:
-    if: "!contains(github.event.head_commit.message, 'risk ölçümü sonucu')"
+    if: "!contains(github.event.head_commit.message, '[olcum-bot]')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,5 +16,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add web/src/risk_verisi.js
-          git commit -m "Portföy risk ölçümü sonucu (BIST 500, Actions)"
+          git commit -m "[olcum-bot] Portföy risk ölçümü (BIST 500, Actions)"
           git push
