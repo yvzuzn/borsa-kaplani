@@ -1,5 +1,5 @@
-// E-posta koduyla giriş Cloudflare Access ile sitenin önünde yapılır (bkz. docs/giris.md).
-// Uygulama yalnızca oturum bittiğinde sayfayı yeniler; Access giriş ekranını gösterir.
+// E-posta koduyla giriş sunucuda yapılır (functions/_middleware.js, bkz. docs/giris.md).
+// Uygulama yalnızca oturum bittiğinde (401) sayfayı yeniler; giriş ekranı gelir.
 // Aynı dakikada tekrar yenilemez ki bir sorun varsa sonsuz döngüye girmesin.
 const ANAHTAR = "bk.oturumYenileme";
 const BEKLEME_MS = 60_000;

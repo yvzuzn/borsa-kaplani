@@ -1,4 +1,4 @@
-// E-posta koduyla giriş (Cloudflare Access) site önünde durur; uygulama tarafında
+// E-posta koduyla giriş sunucuda (functions/_middleware.js) yapılır; uygulama tarafında
 // giriş çerezinin gerekli isteklere gittiğini ve oturum bitince yeniden girişe
 // yönlendirildiğini doğrular.
 import { readFileSync } from "node:fs";
