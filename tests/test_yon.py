@@ -5,7 +5,7 @@ import pytest
 from scipy.stats import binomtest
 
 from src.tahmin.yon import (
-    LightGBMYonModel, guncel_olasilik, kalibrasyon_hukmu, olasilik_kalibrasyonu,
+    LightGBMYonModel, benzer_gun_orani, guncel_olasilik, kalibrasyon_hukmu, olasilik_kalibrasyonu,
     walk_forward_yon, yon_degerlendir, yon_hukmu,
 )
 
@@ -288,3 +288,22 @@ def test_kalibrasyon_hukmu_yuzdeyi_neden_gostermedigini_soyler():
     assert "30" in kalibrasyon_hukmu(kotu)
     iyi = {"guvenilir": True, "kalibrasyon_hatasi": 2.0, "brier": 0.2, "brier_taban": 0.25}
     assert "uyuştu" in kalibrasyon_hukmu(iyi)
+
+
+# --- Ölçülmüş yükselme ihtimali: benzer olasılık verilen günlerde gerçekten kaç kez yükseldi --
+
+def test_benzer_gun_orani_en_yakin_gunlerin_gercek_yukselis_orani():
+    # Model 0,8 dediği 50 günün 30'unda, 0,2 dediği 50 günün 10'unda yükselmiş.
+    p = [0.8] * 50 + [0.2] * 50
+    gercek = [1] * 30 + [0] * 20 + [1] * 10 + [0] * 40
+    o = benzer_gun_orani(sonuc_tablosu(p, gercek), 0.78, en_az=50)
+    assert o == {"oran": pytest.approx(60.0), "ornek": 50}
+    o = benzer_gun_orani(sonuc_tablosu(p, gercek), 0.25, en_az=50)
+    assert o["oran"] == pytest.approx(20.0)
+
+
+def test_benzer_gun_orani_az_veride_hepsini_kullanir_bos_olasilikta_none():
+    s = sonuc_tablosu([0.6, 0.4, 0.5], [1, 0, 1])
+    assert benzer_gun_orani(s, 0.6, en_az=40)["ornek"] == 3
+    assert benzer_gun_orani(s, float("nan")) == {"oran": None, "ornek": 0}
+    assert benzer_gun_orani(s.iloc[:0], 0.6) == {"oran": None, "ornek": 0}
