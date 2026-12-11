@@ -4,6 +4,7 @@
 
 İnternete çıkmaz: toplayıcının yazdığı ozet.json, radar.json ve piyasa.json okunur.
 - rsi: her hissenin son günlük RSI'ı (RSI alarmları sunucuda bununla kontrol edilir).
+- kap_oid: hisse → KAP şirket kimliği (src.kap_sirketler); KAP duyuru bildirimi bununla sorar.
 - aksam: yalnız kapanış çalışmasında; akşam özeti bildirimi (patlama / sert düşüş adayları
   Haberler ekranındaki ölçülmüş sinyallerden, BIST 100 günlük değişimi). Servis bunu aynı
   gün bir kez gönderir. İş akışı dosyayı Workers KV'ye "piyasa_verisi" anahtarıyla yükler.
@@ -68,6 +69,7 @@ def bildirim_verisi(klasor: Path, aksam: bool) -> dict:
     return {
         "zaman": datetime.now(IST).isoformat(timespec="seconds"),
         "rsi": rsi,
+        "kap_oid": ((_oku(klasor / "kap_sirketler.json") or {}).get("kodlar") or {}),
         "aksam": aksam_ozeti(_oku(klasor / "radar.json"), _oku(klasor / "piyasa.json")) if aksam else None,
     }
 

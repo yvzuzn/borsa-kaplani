@@ -40,7 +40,8 @@ YALNIZ_KAPANISTA = {"fiyat", "haber", "tahmin", "ogrenme", "karne", "sanal"}
 # aynı kalıcı arşivde (karne dalı → arsiv/sanal_portfoy.json).
 # Şirket gelişmeleri (haber başlıkları, src.gelismeler): sabah seans öncesi ve akşam; bütün
 # hisseler (izlenenler + BIST 500). Google Haberler akışı ücretsiz; günde 2 × ~500 istek.
-YALNIZ_ACILIS_VE_KAPANISTA = {"gelisme", "radar"}
+YALNIZ_ACILIS_VE_KAPANISTA = {"gelisme", "radar", "kap"}
+# KAP şirket kodları (src.kap_sirketler): telefona KAP duyuru bildirimi için; tek istek.
 # Haberler ekranı (src.radar): patlama / sert düşüş adayları veritabanındaki kesin kapanışlardan,
 # haberler gelişme dosyalarından; internete çıkmaz, saniyeler sürer. Gelişmelerden sonra çalışır.
 # Evrenler: fiyat/gösterge ve Piyasa ekranı BIST 500 (Yavuz, 2026-12-09); ağır tahminler
@@ -95,9 +96,10 @@ HABER_ACIK = False
 
 
 def varsayilan_adimlar():
-    from src import (disa_aktar, gelismeler, karne, kiyas_aktar, ogrenme, piyasa_aktar, radar, sanal_portfoy,
-                     tahmin_aktar)
-    adimlar = [("piyasa", piyasa_aktar.main), ("kiyas", kiyas_aktar.main), ("fiyat", disa_aktar.main), ("gelisme", gelismeler.main),
+    from src import (disa_aktar, gelismeler, kap_sirketler, karne, kiyas_aktar, ogrenme, piyasa_aktar, radar,
+                     sanal_portfoy, tahmin_aktar)
+    adimlar = [("piyasa", piyasa_aktar.main), ("kiyas", kiyas_aktar.main), ("kap", kap_sirketler.main),
+               ("fiyat", disa_aktar.main), ("gelisme", gelismeler.main),
                ("radar", radar.main)]
     if HABER_ACIK:
         from src import haber_aktar

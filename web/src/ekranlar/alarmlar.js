@@ -19,6 +19,15 @@ const SABLON = `
       </div>
       <label class="bildirim-secenek" data-alan="aksam-alani" hidden>
         <input type="checkbox" data-bildirim="aksam" /> Her akşam özet gönder (patlama ve düşüş adayları)</label>
+      <div data-alan="kap-alani" hidden>
+        <label class="alan">KAP duyuruları (portföy + izleme listesi)
+          <select data-bildirim="kap">
+            <option value="onemli">Önemliler</option>
+            <option value="hepsi">Hepsi (rutin formlar dahil)</option>
+            <option value="kapali">Bildirme</option>
+          </select></label>
+        <p class="dipnot">Önemli: temettü, sermaye artırımı, yeni iş/ihale, finansal rapor, pay geri alım, satın alma, dava, ortak alım-satımı, özel durum. Hepsi Haberler ekranında listelenir.</p>
+      </div>
       <p class="form-mesaj" data-alan="bildirim-mesaj" role="status"></p>
     </section>
 
@@ -38,7 +47,7 @@ const SABLON = `
     <h2>Kurulu alarmlar</h2>
     <p class="bos" data-alan="bos">Henüz alarm yok. Yukarıdan bir koşul yazıp kur.</p>
     <ul class="alarmlar" data-alan="liste"></ul>
-    <p class="dipnot">Alarmlar uygulama açıkken birkaç dakikada bir ve uygulamaya her dönüşünde kontrol edilir. Bildirimler açıksa borsa açıkken (10:00–18:30) 5 dakikada bir sunucuda da kontrol edilir ve uygulama kapalıyken telefona bildirim gelir. Fiyat Yahoo'dan ~15 dk gecikmeli, RSI günde 4 kez güncellenir.</p>
+    <p class="dipnot">Alarmlar uygulama açıkken birkaç dakikada bir ve uygulamaya her dönüşünde kontrol edilir. Bildirimler açıksa borsa açıkken (10:00–18:30) 5 dakikada bir sunucuda da kontrol edilir ve uygulama kapalıyken telefona bildirim gelir. Fiyat Yahoo'dan ~15 dk gecikmeli, RSI günde 4 kez güncellenir. Portföy ve izleme listendeki hisselerin KAP duyuruları hafta içi 10:00–24:00 arası 5 dakikada bir kontrol edilir.</p>
     <p class="uyari">${UYARI_METNI}</p>
   </main>
 `;
@@ -65,8 +74,13 @@ function bildirimKartiKur(kart, bildirimler) {
     $('[data-alan="bildirim-durum"]').textContent = BILDIRIM_METINLERI[anahtar];
     dugme("ac").hidden = anahtar !== "kapali";
     dugme("dene").hidden = dugme("kapat").hidden = $('[data-alan="aksam-alani"]').hidden = !acik;
+    $('[data-alan="kap-alani"]').hidden = !acik;
     if (acik) {
-      try { dugme("aksam").checked = (await bildirimler.ayarlarGetir()).aksam !== false; } catch { /* ağ yok */ }
+      try {
+        const ayar = await bildirimler.ayarlarGetir();
+        dugme("aksam").checked = ayar.aksam !== false;
+        dugme("kap").value = ayar.kap ?? "onemli";
+      } catch { /* ağ yok */ }
     }
   }
 
@@ -93,6 +107,16 @@ function bildirimKartiKur(kart, bildirimler) {
     const aksam = dugme("aksam").checked;
     await bildirimler.ayarKaydet({ aksam });
     mesaj(aksam ? "Akşam özeti açık." : "Akşam özeti kapalı.");
+  }));
+  const KAP_MESAJI = {
+    onemli: "Önemli KAP duyuruları bildirilecek.",
+    hepsi: "Bütün KAP duyuruları bildirilecek.",
+    kapali: "KAP duyuruları bildirilmeyecek; Haberler ekranında yine listelenir.",
+  };
+  dugme("kap").addEventListener("change", () => isle(dugme("kap"), async () => {
+    const kap = dugme("kap").value;
+    await bildirimler.ayarKaydet({ kap });
+    mesaj(KAP_MESAJI[kap] ?? "");
   }));
   ciz();
 }

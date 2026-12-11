@@ -67,3 +67,14 @@ def test_main_dosyaya_yazar(tmp_path):
 def test_ozet_yoksa_hata(tmp_path):
     (tmp_path / "bos").mkdir()
     assert bv.main(["--klasor", str(tmp_path / "bos"), "--cikti", str(tmp_path / "x.json")]) == 1
+
+
+def test_kap_sirket_kodlari_servise_gider(tmp_path):
+    klasor = hazirla(tmp_path / "v")
+    (klasor / "kap_sirketler.json").write_text(
+        json.dumps({"zaman": "x", "kodlar": {"THYAO": "oid-thy"}}), encoding="utf-8")
+    assert bv.bildirim_verisi(klasor, aksam=False)["kap_oid"] == {"THYAO": "oid-thy"}
+
+
+def test_kap_sirket_listesi_yoksa_bos(tmp_path):
+    assert bv.bildirim_verisi(hazirla(tmp_path / "v"), aksam=False)["kap_oid"] == {}
