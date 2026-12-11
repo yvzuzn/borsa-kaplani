@@ -105,8 +105,36 @@ function kodUret() {
   return Array.from(sayilar, (s) => String(s % 10)).join("");
 }
 
+const konu = (kod, icin, eposta) => (icin !== eposta
+  ? `Borsa Kaplanı: ${icin} için giriş kodu ${kod}` : `Borsa Kaplanı giriş kodun: ${kod}`);
+const govdeMetni = (kod, icin, eposta) => (icin !== eposta
+  ? `${icin} uygulamaya girmek istiyor. Onaylıyorsan bu kodu ona ilet: ${kod}\n\nKod 10 dakika geçerli. Tanımıyorsan kodu kimseye verme.`
+  : `Giriş kodun: ${kod}\n\nKod 10 dakika geçerli. Bu isteği sen yapmadıysan bu maili yok say.`);
+
+/** Brevo (ücretsiz, günde 300 mail, kartsız): herkese gönderebilir. Gönderen, Brevo'da
+ *  doğrulanmış sahip adresidir (Gmail adresi Brevo tarafından kendi alan adıyla yeniden yazılır). */
+export async function brevoGonder({ eposta, kod, icin = eposta, gonderen }, env) {
+  try {
+    const c = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({
+        sender: { name: "Borsa Kaplanı", email: gonderen },
+        to: [{ email: eposta }],
+        subject: konu(kod, icin, eposta),
+        textContent: govdeMetni(kod, icin, eposta),
+      }),
+    });
+    return { ok: c.ok };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/** BREVO_API_KEY varsa Brevo, yoksa Resend (yalnız sahibe gönderebilir). */
+export const mailGonder = (ileti, env) => (env.BREVO_API_KEY ? brevoGonder(ileti, env) : resendGonder(ileti, env));
+
 export async function resendGonder({ eposta, kod, icin = eposta }, env) {
-  const baskasi = icin !== eposta;
   try {
     const c = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -114,10 +142,8 @@ export async function resendGonder({ eposta, kod, icin = eposta }, env) {
       body: JSON.stringify({
         from: "Borsa Kaplanı <onboarding@resend.dev>",
         to: [eposta],
-        subject: baskasi ? `Borsa Kaplanı: ${icin} için giriş kodu ${kod}` : `Borsa Kaplanı giriş kodun: ${kod}`,
-        text: baskasi
-          ? `${icin} uygulamaya girmek istiyor. Onaylıyorsan bu kodu ona ilet: ${kod}\n\nKod 10 dakika geçerli. Tanımıyorsan kodu kimseye verme.`
-          : `Giriş kodun: ${kod}\n\nKod 10 dakika geçerli. Bu isteği sen yapmadıysan bu maili yok say.`,
+        subject: konu(kod, icin, eposta),
+        text: govdeMetni(kod, icin, eposta),
       }),
     });
     return { ok: c.ok };
@@ -138,7 +164,7 @@ const sayfaIstegi = (istek) => (istek.headers.get("accept") ?? "").includes("tex
 
 /** Test edilebilir çekirdek: gönderici, saat ve bekleme dışarıdan verilebilir. */
 export async function girisIsle(context, {
-  gonder = resendGonder,
+  gonder = mailGonder,
   simdi = () => Math.floor(Date.now() / 1000),
   bekle = (ms) => new Promise((r) => setTimeout(r, ms)),
 } = {}) {
@@ -155,10 +181,12 @@ export async function girisIsle(context, {
     const eposta = epostaDuzelt((await govdeOku(istek)).eposta);
     if (!liste.includes(eposta)) return json({ hata: "Bu e-posta adresiyle giriş izni yok." }, 403);
     const kod = kodUret();
-    const sonuc = await gonder({ eposta: sahip, kod, icin: eposta }, env);
+    // Brevo varsa kod kişinin kendisine; yoksa (Resend kısıtı) sahibe gider, o iletir.
+    const kendine = Boolean(env.BREVO_API_KEY) || eposta === sahip;
+    const sonuc = await gonder({ eposta: kendine ? eposta : sahip, kod, icin: eposta, gonderen: sahip }, env);
     if (!sonuc?.ok) return json({ hata: "Kod gönderilemedi. Biraz sonra tekrar dene." }, 502);
     const b = await belirtec(env, "kod", `${eposta}|${kod}`, t + KOD_SN);
-    return json({ tamam: true, yoneticiye: eposta !== sahip }, 200, [cerez(KOD, b, KOD_SN)]);
+    return json({ tamam: true, yoneticiye: !kendine }, 200, [cerez(KOD, b, KOD_SN)]);
   }
 
   if (yol === "/api/giris/dogrula" && istek.method === "POST") {

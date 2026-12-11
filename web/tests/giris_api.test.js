@@ -2,7 +2,7 @@
 // E-posta koduyla giriş: functions/_middleware.js (Cloudflare Pages Function, ücretsiz).
 // Kod Resend ile maile gider; oturum imzalı çerezle 1 yıl hatırlanır. Ağ yok: gönderici sahte.
 import { describe, expect, it, vi } from "vitest";
-import { girisIsle, KOD_HANE, OTURUM_SN, misafireAcik } from "../functions/_middleware.js";
+import { brevoGonder, girisIsle, KOD_HANE, OTURUM_SN, misafireAcik } from "../functions/_middleware.js";
 
 const EPOSTA = "yavuz@ornek.com";
 const env = { RESEND_API_KEY: "re_test", GIRIS_EPOSTA: EPOSTA };
@@ -267,6 +267,38 @@ describe("e-posta koduyla giriş", () => {
       expect((await k2.iste("/veri/piyasa.json", { cerez: ikisi, accept: "*/*" })).status).toBe(200);
       const r2 = await k2.iste("/api/giris/pro", { method: "POST", govde: { anahtar }, cerez: oturum, accept: "*/*" });
       expect(r2.status).toBe(400);
+    });
+  });
+
+  describe("Brevo ayarlıysa kod kişinin kendi mailine gider", () => {
+    const IKINCI = "ozgun@ornek.com";
+    const ortam = { ...env, GIRIS_EPOSTA: `${EPOSTA}, ${IKINCI}`, BREVO_API_KEY: "xkeysib-test" };
+
+    it("ikinci kişinin kodu kendisine gider, yoneticiye bayrağı yok", async () => {
+      const k = kur({ ortam });
+      const y = await k.iste("/api/giris/kod", { method: "POST", govde: { eposta: IKINCI } });
+      expect((await y.json()).yoneticiye).toBe(false);
+      expect(k.gonder.mock.calls[0][0]).toMatchObject({ eposta: IKINCI, icin: IKINCI, gonderen: EPOSTA });
+    });
+
+    it("Brevo isteği: gönderen sahip, alıcı kişi, anahtar başlıkta", async () => {
+      const sahte = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 201 }));
+      const r = await brevoGonder({ eposta: IKINCI, kod: "12345678", icin: IKINCI, gonderen: EPOSTA }, ortam);
+      expect(r.ok).toBe(true);
+      const [url, secenek] = sahte.mock.calls[0];
+      expect(url).toBe("https://api.brevo.com/v3/smtp/email");
+      expect(secenek.headers["api-key"]).toBe("xkeysib-test");
+      const govde = JSON.parse(secenek.body);
+      expect(govde.sender.email).toBe(EPOSTA);
+      expect(govde.to).toEqual([{ email: IKINCI }]);
+      expect(govde.subject).toContain("12345678");
+      sahte.mockRestore();
+    });
+
+    it("Brevo hata verirse anlaşılır hata", async () => {
+      const sahte = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 401 }));
+      expect((await brevoGonder({ eposta: IKINCI, kod: "1", icin: IKINCI, gonderen: EPOSTA }, ortam)).ok).toBe(false);
+      sahte.mockRestore();
     });
   });
 });
