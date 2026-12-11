@@ -430,18 +430,31 @@ def test_main_yeni_hisse_bir_yildan_kisa_veride_atlanir_hata_sayilmaz(tmp_path, 
     assert "VEYAS atlandı" in cikti and "78" in cikti
 
 
-def test_main_temel_veriyi_bir_kez_ceker_ve_gerekceye_yazar(tmp_path):
-    istenen = []
+def test_main_temel_veriyi_bir_kez_okur_gerekceye_ve_detaya_yazar(tmp_path):
+    cagri = []
 
-    def temelci(semboller):
-        istenen.append(list(semboller))
-        return {"THYAO.IS": {"fk": 8.0, "pddd": 1.5, "ozk": 0.2}}
+    def temelci():
+        cagri.append(1)
+        return {"THYAO": {"donem": "2026/9", "oranlar": {"fk": 8.0, "pddd": 1.5},
+                          "kurallar": {"graham": True}, "ceyrekler": []}}
     df = ohlcv(600)
     ta.main(["THYAO", "ASELS", "--klasor", str(tmp_path), "--isci", "1"],
             getirici=lambda s: df, temelci=temelci)
-    assert istenen == [["THYAO.IS", "ASELS.IS"]]
-    metin = lambda ad: " ".join(  # noqa: E731
-        g["metin"] for g in json.loads((tmp_path / "tahmin" / f"{ad}.json").read_text(
-            encoding="utf-8"))["sinyal"]["gerekceler"])
+    assert cagri == [1]
+    oku = lambda ad: json.loads((tmp_path / "tahmin" / f"{ad}.json").read_text(encoding="utf-8"))  # noqa: E731
+    metin = lambda ad: " ".join(g["metin"] for g in oku(ad)["sinyal"]["gerekceler"])  # noqa: E731
     assert "F/K 8,0" in metin("THYAO")
-    assert "Graham (F/K, PD/DD): temel veri yok" in metin("ASELS")
+    assert "Bilanço verisi yok" in metin("ASELS")
+    t = oku("THYAO")["temel"]
+    assert t["kurallar"]["graham"] is True and t["olcum"]["graham"]["sonuc"]
+    assert "temel" not in oku("ASELS")
+
+
+def test_main_bilanco_klasorunden_okur(tmp_path):
+    from src import bilanco as b
+    from tests.test_temel_aktar import _kayit
+    b.kaydet(tmp_path / "bil", _kayit("THYAO"))
+    ta.main(["THYAO", "--klasor", str(tmp_path), "--isci", "1", "--bilanco", str(tmp_path / "bil")],
+            getirici=lambda s: ohlcv(600))
+    v = json.loads((tmp_path / "tahmin" / "THYAO.json").read_text(encoding="utf-8"))
+    assert v["temel"]["oranlar"]["fk"] == pytest.approx(10.0)

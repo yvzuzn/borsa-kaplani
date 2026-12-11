@@ -2,7 +2,7 @@
 // Her akşam yayınlanan tahminler arşivlenir, vadesi gelince gerçek kapanışla puanlanır.
 // Günlük / haftalık / aylık gelişim; yazı-tura ve "hep yükselecek" referanslarıyla.
 import { htmlKac as kac, sayiBicimle, tarihBicimle, tonu, yuzdeBicimle } from "../bicim.js";
-import { donemAdi, karneDurumu, karneGrafigiSvg, ufukAdi } from "../karne.js";
+import { donemAdi, karneDurumu, karneGrafigiSvg, temelKarnesiHtml, ufukAdi } from "../karne.js";
 import { UYARI_METNI } from "../ayarlar.js";
 
 const UFUKLAR = [1, 5];
@@ -46,6 +46,10 @@ const SABLON = `
         <tbody data-alan="etiketler"></tbody>
       </table></div>
     </div>
+    <section data-alan="temel-karne-kap" hidden>
+      <h2 class="bolum-adi">Temel analiz kuralları (canlı)</h2>
+      <div data-alan="temel-karne"></div>
+    </section>
     <p class="dipnot" data-alan="not"></p>
     <p class="uyari">${UYARI_METNI}</p>
   </main>
@@ -94,6 +98,9 @@ export async function performansEkraniKur(kok, { karneGetir }) {
     $("zaman").textContent = karne?.zaman
       ? `${tarihBicimle(karne.zaman.slice(0, 10))} ${karne.zaman.slice(11, 16)} güncellemesi` : "";
     $("not").textContent = karne?.not ?? "";
+    const tk = temelKarnesiHtml(karne?.temel);
+    $("temel-karne").innerHTML = tk;
+    $("temel-karne-kap").hidden = !tk;
     const d = hata ? { durum: "yok", metin: hata.message ?? String(hata) } : karneDurumu(karne, ufuk);
     $("durum").textContent = d.metin ?? "";
     $("durum").hidden = d.durum === "var";

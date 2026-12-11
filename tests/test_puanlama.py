@@ -102,16 +102,35 @@ def test_uzun_vade_150_gunde_sma200_kurallari_yetersiz_veri():
 
 def test_uzun_vade_temel_veri_yoksa_soyler():
     _, gerekceler = uzun_vade_puanla(altin_kesisim(), temel=None)
-    assert any("temel veri yok" in g.metin for g in gerekceler)
+    assert any("Bilanço verisi yok" in g.metin for g in gerekceler)
 
 
-def test_temel_olcutler_bilgi_olarak_puana_katilmaz():
-    # Graham/Buffett/Lynch BIST'te test edilemedi (geçmiş bilanço verisi yok): yalnız bilgi.
+TEMEL = {"donem": "2026/9", "oranlar": {"fk": 6.0, "pddd": 0.9, "roe_reel": 0.25, "nb_favok": 0.5,
+                                        "banka": False},
+         "kurallar": {"graham": True, "graham_savunmaci": False, "buffett": None, "lynch": True,
+                      "piotroski": False, "greenblatt": True, "ucuz_fk": True, "ucuz_pddd": False,
+                      "dusuk_borc": True, "kar_buyume": False, "zararda": False}}
+
+
+def test_temel_kurallar_backtestte_tutmadigi_icin_puana_katilmaz():
     p0, _ = uzun_vade_puanla(altin_kesisim(), temel=None)
-    p1, G = uzun_vade_puanla(altin_kesisim(), temel={"fk": 6.0, "pddd": 0.9, "ozk": 0.25})
+    p1, G = uzun_vade_puanla(altin_kesisim(), temel=TEMEL)
     assert p0 == p1
-    temel = [g for g in G if any(a in g.metin for a in ("Graham", "Buffett", "Lynch"))]
-    assert len(temel) == 3 and all(g.katki == 0 for g in temel)
+    m = _metinler(G)
+    for parca in ("Bilanço (2026/9)", "F/K 6,0", "PD/DD 0,90", "%25,0", "Graham", "Lynch",
+                  "sağlıyor", "sağlamıyor", "puana katılmaz", "2010–2026"):
+        assert parca in m, (parca, m)
+
+
+def test_tutan_temel_kural_puana_girer(monkeypatch):
+    from src import puanlama as pu
+    from src import temel as t
+    monkeypatch.setitem(t.OLCULEN_TEMEL, "graham", {**t.OLCULEN_TEMEL["graham"], "sonuc": "işe yarıyor"})
+    monkeypatch.setitem(pu.AGIRLIKLAR["uzun"], "temel_graham", 10)
+    p0, _ = uzun_vade_puanla(altin_kesisim(), temel=None)
+    p1, G = uzun_vade_puanla(altin_kesisim(), temel=TEMEL)
+    assert p1 == min(100, p0 + 10)
+    assert any(g.katki == 10 and "Graham" in g.metin for g in G)
 
 
 # --- 5.4 Beklenen aralık ve sinyal ----------------------------------------------
@@ -135,7 +154,7 @@ def test_hisse_sinyali_tum_alanlar_dolu():
 
 def test_hicbir_gerekcede_al_sat_gecmez():
     for df in (yukselis(), dusus(), altin_kesisim(), tablo(np.linspace(100, 110, 30))):
-        s = hisse_sinyali("X.IS", df, temel={"fk": 30.0, "pddd": 0.8})
+        s = hisse_sinyali("X.IS", df, temel=TEMEL)
         for g in s.gerekceler:
             assert isinstance(g, Gerekce)
             assert not AL_SAT.search(g.metin), g.metin
@@ -176,20 +195,6 @@ def test_yetersiz_veri_ve_hareketsiz_fiyat_dallari():
 def test_zirveden_cok_uzak_dali():
     _, G = uzun_vade_puanla(tablo(list(np.linspace(100, 300, 150)) + list(np.linspace(300, 150, 120))), None)
     assert "zirvenin çok altında" in _metinler(G)
-
-
-@pytest.mark.parametrize("temel,parca", [
-    ({"fk": 8, "pddd": 1.5, "ozk": 0.2}, ["Graham", "F/K 8,0", "PD/DD 1,50", "çarpım 12,0", "sağlanıyor",
-                                          "Buffett", "%20,0", "Lynch", "test edilemedi"]),
-    ({"fk": 20, "pddd": 2, "ozk": 0.05}, ["F/K 20,0", "sağlanmıyor", "%5,0"]),
-    ({"fk": -3, "pddd": None, "ozk": None}, ["zarar", "özsermaye kârlılığı verisi yok"]),
-    ({"fk": None, "pddd": None, "ozk": None, "para_birimi": "USD"}, ["USD ile raporluyor", "gösterilmiyor"]),
-])
-def test_graham_buffett_lynch_bilgisi(temel, parca):
-    _, G = uzun_vade_puanla(tablo(np.linspace(100, 120, 300)), temel)
-    m = _metinler(G)
-    for p in parca:
-        assert p in m, (p, m)
 
 
 def test_beklenen_aralik_yetersiz_veride_nan():

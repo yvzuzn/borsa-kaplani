@@ -185,3 +185,31 @@ def test_karne_dosyasi_veritabanindaki_kapanislarla_yazilir(tmp_path):
     assert v["ufuklar"]["1"]["gunluk"][0]["yon_isabet"] == 100
     assert v["arsiv"]["gun"] == 2  # bugünkü tahminler de arşive girdi
     assert (arsiv / "tahminler" / "2026-12-03.json").exists()
+
+
+def test_karne_temel_analiz_kurallarini_arsivler_ve_puanlar(tmp_path):
+    from src import bilanco as b
+    from tests.test_temel_aktar import _kayit
+    db = tmp_path / "borsa.db"
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE gunluk_fiyat (sembol TEXT, tarih TEXT, acilis REAL, en_yuksek REAL, "
+                 "en_dusuk REAL, kapanis REAL, hacim INTEGER)")
+    for s, fiyatlar in (("AAA.IS", [100, 110]), ("BBB.IS", [100, 100])):
+        for t, c in zip(pd.bdate_range(start="2026-12-03", periods=2), fiyatlar):
+            conn.execute("INSERT INTO gunluk_fiyat VALUES (?, ?, ?, ?, ?, ?, 1)",
+                         (s, t.date().isoformat(), c, c, c, c))
+    conn.commit()
+    conn.close()
+    b.kaydet(tmp_path / "bil", _kayit("AAA"))
+    b.kaydet(tmp_path / "bil", _kayit("BBB", carpan=0.1))
+    klasor, arsiv = tmp_path / "veri", tmp_path / "arsiv"
+    klasor.mkdir()
+    kod = k.main(["--klasor", str(klasor), "--arsiv", str(arsiv), "--bilanco", str(tmp_path / "bil")],
+                 db_yolu=db, simdi=datetime(2026, 12, 3, 19, tzinfo=IST))
+    assert kod == 0
+    assert (arsiv / "temel" / "2026-12-03.json").exists()
+    v = json.loads((klasor / "karne.json").read_text(encoding="utf-8"))
+    g = next(r for r in v["temel"]["kurallar"] if r["ad"] == "graham")
+    assert g["kohortlar"][0]["tarih"] == "2026-12-03"
+    assert g["kohortlar"][0]["hisse"] == 1            # yalnız AAA (F/K 10) Graham'ı sağlıyor
+    assert g["kohortlar"][0]["fark"] == pytest.approx(10 - 5)

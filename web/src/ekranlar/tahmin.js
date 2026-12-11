@@ -10,6 +10,7 @@ import { gelismeKartiHtml } from "../gelisme.js";
 import { analizKartiHtml, mumKartiHtml, mumKataloguHtml } from "../mum.js";
 import { ihtimalEtiketi, SIRA_UFUKLARI, tahminSiralamasi, VARSAYILAN_SIRA_UFKU } from "../siralama.js";
 import { tahminAdresi } from "../yonlendirme.js";
+import { temelKartiHtml, temelOzeti } from "../temel.js";
 
 const isaretli = (n) => (n > 0 ? `+${n}` : `${n}`);
 const ton = (g) => (g === "Olumlu görünüm" ? "yukselis" : g === "Olumsuz görünüm" ? "dusus" : "notr");
@@ -87,6 +88,8 @@ const SABLON = `
           <h4>Uzun vade (3–12 ay)</h4>
           <p class="not guven-notu" data-alan="uzun-dogrulama"></p>
           <ul class="gerekceler" data-alan="uzun-gerekceler"></ul>`)}
+
+        ${bolumHtml("temel", "Bilanço ve temel analiz", `<div data-alan="temel"></div>`, true)}
 
         ${bolumHtml("fiyat-araligi", "Fiyat aralığı", `
           <div data-alan="bant-kart" data-guven="dusuk">
@@ -328,6 +331,10 @@ export async function tahminEkraniKur(kok, {
     $("analiz").hidden = !a;
     kok.querySelector('[data-bolum="analiz"]').hidden = !a;
     bolumOzeti("analiz", a && typeof a.ortalama === "number" ? `Ortalama ${sayiBicimle(a.ortalama, 1)} / 10` : "");
+    const tm = veri.temel;
+    $("temel").innerHTML = temelKartiHtml(tm);
+    kok.querySelector('[data-bolum="temel"]').hidden = !tm?.oranlar;
+    bolumOzeti("temel", tm?.oranlar ? temelOzeti(tm) : "");
     $("mum").innerHTML = mumKartiHtml(veri.mum);
     const mumAdlari = Array.isArray(veri.mum.detay) ? veri.mum.detay.map((x) => x.ad) : (veri.mum.formasyonlar ?? []);
     bolumOzeti("mum", mumAdlari.length ? mumAdlari.join(", ") : "Belirgin formasyon yok");

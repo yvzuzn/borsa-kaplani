@@ -1,0 +1,59 @@
+# Her gece bilanço toplar (İş Yatırım ücretsiz mali tablolar + piyasa değeri) ve repodaki
+# "bilanco" dalına yazar. Önbellek silinebildiği için veri dalda durur. İlk gecelerde eksik
+# geçmiş (2009'dan bu yana) dolar; sonra her gece yalnız yeni açıklanan çeyrekler eklenir.
+# Kapanış toplayıcısı (toplayici.yml) bu dalı okuyup temel analizi hesaplar.
+name: Bilanço
+
+on:
+  schedule:
+    - cron: "30 19 * * *"   # her gün 22:30 (İstanbul); bilançolar hafta sonu da açıklanabilir
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bilanco
+  cancel-in-progress: false
+
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bilanço arşivini al
+        id: dal
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: bilanco
+          path: bilanco
+
+      - name: Bilanço arşivi yoksa başlat
+        if: steps.dal.outcome == 'failure'
+        run: |
+          rm -rf bilanco && mkdir bilanco && cd bilanco
+          git init -q -b bilanco
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python paketleri
+        run: pip install requests pandas numpy yfinance holidays
+
+      - name: Topla
+        run: python -m src.bilanco --dosya bist500.txt --klasor bilanco
+
+      - name: Kaydet
+        working-directory: bilanco
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "Yeni bilanço yok."; exit 0; fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Bilanço $(TZ=Europe/Istanbul date +%F)"
+          git push origin HEAD:bilanco

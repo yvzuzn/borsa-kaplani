@@ -86,3 +86,12 @@ def test_model_portfoy_durumu_ayni_kalici_arsivde():
     """Model portföy geçmişi önbellek silinse de kalsın: karne dalına açılan arsiv/ klasöründe."""
     from src import karne, sanal_portfoy
     assert sanal_portfoy.ARSIV.parent == karne.ARSIV_KLASORU
+
+
+def test_bilanco_dali_okunur_ve_gece_toplanir():
+    al = adim("Bilanço verisini al")
+    assert "ref: bilanco" in al and "path: bilanco" in al and "continue-on-error: true" in al
+    assert AKIS.index("- name: Bilanço verisini al") < AKIS.index("- name: Topla\n")
+    gece = Path(".github/workflows/bilanco.yml").read_text(encoding="utf-8")
+    assert "python -m src.bilanco" in gece and "git push origin HEAD:bilanco" in gece
+    assert "contents: write" in gece and "push:" not in gece

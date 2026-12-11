@@ -37,8 +37,9 @@ AGIRLIKLAR = {
         "getiri_6a": 15,    # 6 aylık getiri > +%10 / < −%10
         "getiri_12a": 15,   # 12 aylık getiri > +%10 / < −%10
         "zirve": 10,        # 52 haftalık zirveye %5 içinde +, %30'dan uzak −
-        # F/K ve PD/DD (Graham/Buffett) puana katılmaz: BIST'te geçmiş bilanço verisi ücretsiz
-        # olmadığı için test edilemedi; uzun vade gerekçelerinde bilgi olarak yazılır.
+        # Temel analiz kuralları (src/temel.py): yalnız BIST backtest'inde tutan kural "temel_<ad>"
+        # ağırlığıyla girer. 2026-12-11 backtest'inde (477 hisse, 2010–2026) hiçbiri tutmadı →
+        # Graham, Buffett, Lynch, Piotroski, Greenblatt vb. yalnız bilgi.
     },
 }
 HACIM_KAT = 1.5

@@ -870,3 +870,19 @@ tr[data-zarar-kes="tetiklendi"] td.sembol { box-shadow: inset 3px 0 0 var(--dusu
 .model-portfoy .islemler li small { display: block; margin-top: 2px; font-size: 13px; color: var(--soluk); }
 .model-portfoy .islemler li small [data-ton] { font-weight: 600; }
 .model-portfoy .islemler li strong { font-size: 15px; }
+
+
+/* Bilanço ve temel analiz (hisse detayı) */
+.temel-oranlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; margin: 0.5rem 0 0.75rem; }
+.temel-oranlar > div { background: var(--yuzey-2, rgba(127, 127, 127, 0.08)); border-radius: 0.6rem; padding: 0.45rem 0.6rem; }
+.temel-oranlar dt { font-size: 0.78rem; opacity: 0.75; }
+.temel-oranlar dd { margin: 0; }
+.temel-oranlar dd.sayi { font-size: 1.05rem; font-weight: 600; }
+.temel-oranlar dd.soluk { font-size: 0.72rem; opacity: 0.65; }
+.temel-ceyrek { width: 100%; border-collapse: collapse; }
+.temel-ceyrek th, .temel-ceyrek td { padding: 0.3rem 0.4rem; text-align: right; }
+.temel-ceyrek th[scope="row"], .temel-ceyrek thead th:first-child { text-align: left; }
+.temel-kurallar { list-style: none; padding: 0; margin: 0.4rem 0; }
+.temel-kurallar li { border-left: 3px solid var(--cizgi, rgba(127, 127, 127, 0.35)); padding: 0.3rem 0 0.3rem 0.6rem; margin-bottom: 0.45rem; }
+.temel-kurallar li[data-ton="yukselis"] { border-left-color: var(--yukselis, #1a9e5a); }
+.temel-kurallar li p { margin: 0.1rem 0; }

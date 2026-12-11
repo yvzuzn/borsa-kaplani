@@ -127,6 +127,26 @@ describe("Tahmin ekranı", () => {
     expect(metin(kok, "analiz")).toContain("Mum grafiği yorumu");
   });
 
+  it("bilanço ve temel analiz bölümü: özet F/K, kurallar ve ölçülen sonuç", async () => {
+    const v = ornek();
+    v.temel = {
+      donem: "2026/9", oranlar: { fk: 5.2, pddd: 0.9 }, kurallar: { graham: true },
+      basliklar: { graham: "Graham" }, olcum: { graham: { fazla: 0.2, kirpik: -1.3, isabet: 39, ay: 189, sonuc: "anlamsız" } },
+      ceyrekler: [], test_donemi: "2010–2026", ufuk_ay: 12,
+    };
+    const { kok } = await kur(v);
+    const bolum = kok.querySelector('[data-bolum="temel"]');
+    expect(bolum.hidden).toBe(false);
+    expect(bolum.querySelector("[data-ozet]").textContent).toBe("F/K 5,2 · PD/DD 0,90");
+    expect(bolum.textContent).toContain("Sağlıyor");
+    expect(bolum.textContent).toContain("puana katılmaz");
+  });
+
+  it("bilanço verisi yoksa temel analiz bölümü gizli", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector('[data-bolum="temel"]').hidden).toBe(true);
+  });
+
   it("analiz yoksa (eski dosya) kart gizli", async () => {
     const { kok } = await kur();
     expect(kok.querySelector('[data-alan="analiz"]').hidden).toBe(true);
@@ -551,7 +571,7 @@ describe("Tahmin detayı: derli toplu düzen", () => {
     const bolumler = [...kok.querySelectorAll('[data-alan="bolumler"] > details.bolum')]
       .map((d) => d.dataset.bolum);
     expect(bolumler).toEqual(
-      ["analiz", "gostergeler", "fiyat-araligi", "modeller", "mum", "haberler", "gecmis-basari"]);
+      ["analiz", "gostergeler", "temel", "fiyat-araligi", "modeller", "mum", "haberler", "gecmis-basari"]);
     for (const d of kok.querySelectorAll("details.bolum")) {
       expect(d.querySelector("summary .bolum-ozet")).not.toBeNull();
     }

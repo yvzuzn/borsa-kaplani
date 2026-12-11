@@ -211,6 +211,23 @@ def karne_verisi(kayitlar: dict, tablolar: dict, simdi: datetime) -> dict:
     })
 
 
+def _temel_karnesi(bilanco: Path, klasor: Path, arsiv: Path, simdi: datetime, db_yolu,
+                   tablolari_oku) -> dict | None:
+    """Temel analiz kurallarının canlı karnesi (src/temel_karne.py); sorun karneyi durdurmaz."""
+    from src import temel_karne
+    from src.temel_aktar import temel_verisi, tufe_oku
+    try:
+        temeller = temel_verisi(bilanco, tufe_oku(klasor)) if Path(bilanco).exists() else {}
+        temel_karne.arsive_ekle(temeller, arsiv, simdi.astimezone(IST).date())
+        kayitlar = temel_karne.arsiv_oku(arsiv)
+        semboller = sorted({s for k in kayitlar.values() for s in k.get("hepsi", [])})
+        tablolar = tablolari_oku(semboller, db_yolu) if semboller else {}
+        return _yuvarla(temel_karne.karne(kayitlar, tablolar))
+    except Exception as hata:  # noqa: BLE001
+        print(f"✗ Temel analiz karnesi: {hata}", file=sys.stderr)
+        return None
+
+
 def main(argv=None, db_yolu=VERITABANI_YOLU, simdi=None) -> int:
     from src.disa_aktar import _json_yaz
     from src.radar import tablolari_oku
@@ -218,6 +235,7 @@ def main(argv=None, db_yolu=VERITABANI_YOLU, simdi=None) -> int:
     ayrac.add_argument("--klasor", default=str(CIKTI_KLASORU))
     ayrac.add_argument("--arsiv", default=str(ARSIV_KLASORU))
     ayrac.add_argument("--dosya", default=None, help="Kullanılmaz (toplayıcı uyumu)")
+    ayrac.add_argument("--bilanco", default="bilanco", help="src/bilanco.py klasörü")
     args = ayrac.parse_args(argv)
     klasor, arsiv = Path(args.klasor), Path(args.arsiv)
 
@@ -231,7 +249,9 @@ def main(argv=None, db_yolu=VERITABANI_YOLU, simdi=None) -> int:
     kayitlar = arsiv_oku(arsiv)
     semboller = sorted({s for h in kayitlar.values() for s in h})
     tablolar = tablolari_oku(semboller, db_yolu) if semboller else {}
-    veri = karne_verisi(kayitlar, tablolar, simdi or datetime.now(IST))
+    simdi = simdi or datetime.now(IST)
+    veri = karne_verisi(kayitlar, tablolar, simdi)
+    veri["temel"] = _temel_karnesi(Path(args.bilanco), klasor, arsiv, simdi, db_yolu, tablolari_oku)
     _json_yaz(klasor / "karne.json", veri)
     print(f"  arşive {eklenen} yeni tahmin; arşivde {veri['arsiv']['gun']} gün, "
           f"puanlanan: yarın {veri['ufuklar']['1']['toplam']['n']}, "
