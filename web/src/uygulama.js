@@ -21,6 +21,7 @@ import { hisseAdresi, rotaCoz } from "./yonlendirme.js";
 import { tazelikMetni } from "./tazelik.js";
 import { canliKaynagi, canliVeri } from "./canli.js";
 import { gunIciKaynagi } from "./gunici.js";
+import { anahtarlariGetir as varsayilanAnahtarlar, proGonder as varsayilanProGonder } from "./giris.js";
 
 export const EKRANLAR = ["piyasa", "portfoy", "deneme", "model", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan", "performans"];
 // Alt sekmeler: [rota, görünen ad, simge çizgileri (24×24, çizgi stili)].
@@ -41,6 +42,26 @@ const CANLI_EKRANLAR = ["piyasa", "portfoy", "deneme", "izleme"];
 // Deneme portföyü gerçek portföyden ayrı bir kayıtta (IndexedDB) durur.
 export const DENEME_DEPOSU = "borsa-kaplani-deneme";
 export const CEVRIMDISI_METNI = "Çevrimdışı – son kaydedilen veri gösteriliyor.";
+
+const kacir = (m) => String(m ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+const PRO_KUTUSU = `
+    <div class="kart pro-kutusu" data-alan="pro">
+      <p><strong>Şu an yalnız Piyasa açık.</strong> Tüm uygulama (portföy, grafik, tahmin, Canavar) için Pro anahtarını gir.</p>
+      <form>
+        <input type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+          placeholder="XXXX-XXXX-XXXX" aria-label="Pro anahtarı" required />
+        <button>Pro'yu aç</button>
+      </form>
+      <p class="mesaj" data-alan="pro-mesaj" role="alert"></p>
+    </div>`;
+
+const ANAHTAR_KUTUSU = `
+    <details class="kart bolum anahtar-kutusu" data-alan="anahtarlar">
+      <summary>Kullanıcılar ve Pro anahtarları</summary>
+      <p class="soluk">Pro anahtarını yalnız o kişiye ver; anahtar o kişinin e-postasına bağlı, başkasında çalışmaz. İptal için Claude'a söyle.</p>
+      <ul data-alan="anahtar-listesi"></ul>
+    </details>`;
 
 export function tarayiciDeposu(depolama = globalThis.localStorage) {
   return {
@@ -77,16 +98,26 @@ export function uygulamaKur(kok, {
   // Telefona anlık bildirim (Web Push) istemcisi; alarmlar açıkken sunucuyla eşitlenir.
   bildirimIstemcisiOlustur = (secenek) => bildirimIstemcisi(secenek),
   esitlemeGecikmesiMs = 1000,
+  // E-posta girişi: { pro, sahip }. Pro olmayan kullanıcı yalnız Piyasa'yı görür (sunucu da
+  // diğer veriyi vermez). Sahip, kullanıcıların Pro anahtarlarını Piyasa'nın altında görür.
+  erisim = { pro: true, sahip: false },
+  proGonder = varsayilanProGonder,
+  anahtarlariGetir = varsayilanAnahtarlar,
+  yenile = () => globalThis.location?.reload?.(),
 } = {}) {
+  const pro = erisim?.pro !== false;
+  const sekmeler = pro ? SEKMELER : SEKMELER.filter(([ad]) => ad === "piyasa");
   if (canliKaynak) v = canliVeri(v, canliKaynak);
   kok.innerHTML = `
     <p class="cevrimdisi" data-alan="cevrimdisi" role="status" hidden>${CEVRIMDISI_METNI}</p>
     <p class="eski-veri" data-alan="eski-veri" role="status" hidden></p>
     <div id="alarm-bildirimi"></div>
+    ${pro ? "" : PRO_KUTUSU}
     ${EKRANLAR.map((e) => `<section id="${e}-ekrani" hidden></section>`).join("")}
+    ${erisim?.sahip ? ANAHTAR_KUTUSU : ""}
     <p class="mesaj uygulama-hatasi" data-alan="uygulama-hatasi" role="alert" hidden></p>
     <nav class="sekmeler" aria-label="Ekranlar">
-      ${SEKMELER.map(([ad, yazi, yol]) => `<a href="#/${ad}" data-sekme="${ad}"><svg class="sekme-simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${yol}</svg><span class="sekme-adi">${yazi}</span></a>`).join("")}
+      ${sekmeler.map(([ad, yazi, yol]) => `<a href="#/${ad}" data-sekme="${ad}"><svg class="sekme-simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${yol}</svg><span class="sekme-adi">${yazi}</span></a>`).join("")}
     </nav>`;
   const bolum = (e) => kok.querySelector(`#${e}-ekrani`);
   const hataAlani = kok.querySelector('[data-alan="uygulama-hatasi"]');
@@ -107,7 +138,42 @@ export function uygulamaKur(kok, {
     alarmlar, ozetGetir: v.ozetGetir,
     degisti: () => kurulumlar.alarmlar?.then((e) => e?.ciz?.()),
   });
-  const hisseAc = (s) => { konum.hash = hisseAdresi(s); };
+  const proMesaj = kok.querySelector('[data-alan="pro-mesaj"]');
+  const hisseAc = pro
+    ? (s) => { konum.hash = hisseAdresi(s); }
+    : () => {
+      proMesaj.textContent = "Hisse ayrıntıları, grafik ve tahminler için Pro anahtarı gerekli.";
+      kok.querySelector('[data-alan="pro"] input')?.focus?.();
+    };
+  kok.querySelector('[data-alan="pro"] form')?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const girdi = e.target.querySelector("input");
+    const dugme = e.target.querySelector("button");
+    dugme.disabled = true;
+    proMesaj.textContent = "";
+    try {
+      await proGonder(girdi.value.trim());
+      yenile();
+    } catch (hata) {
+      proMesaj.textContent = hata?.message ?? "Pro anahtarı geçersiz.";
+    } finally {
+      dugme.disabled = false;
+    }
+  });
+  const anahtarKutusu = kok.querySelector('[data-alan="anahtarlar"]');
+  anahtarKutusu?.addEventListener("toggle", async () => {
+    if (!anahtarKutusu.open) return;
+    const liste = anahtarKutusu.querySelector("[data-alan=anahtar-listesi]");
+    liste.textContent = "Yükleniyor…";
+    try {
+      const { kullanicilar = [] } = await anahtarlariGetir();
+      liste.innerHTML = kullanicilar.length
+        ? kullanicilar.map((k) => `<li><span>${kacir(k.eposta)}</span> <code>${kacir(k.anahtar)}</code>${k.iptal ? " <em>(iptal)</em>" : ""}</li>`).join("")
+        : "<li>Senden başka kullanıcı yok.</li>";
+    } catch (hata) {
+      liste.textContent = hata?.message ?? "Anahtarlar alınamadı.";
+    }
+  });
 
   /** Sunucuyla eşitle; uygulama kapalıyken tetiklenen alarm varsa üstte gösterilir. */
   async function bildirimEsitle() {
@@ -183,7 +249,8 @@ export function uygulamaKur(kok, {
 
   async function goster() {
     const tazelik = tazelikKontrol();
-    const rota = rotaCoz(konum.hash);
+    const rota = pro ? rotaCoz(konum.hash) : { ekran: "piyasa" };
+    if (anahtarKutusu) anahtarKutusu.hidden = rota.ekran !== "piyasa";
     for (const e of EKRANLAR) bolum(e).hidden = rota.ekran !== e;
     const sekme = PORTFOY_TURLERI.includes(rota.ekran) ? "portfoy" : rota.ekran;
     kok.querySelectorAll("[data-sekme]").forEach((a) => {

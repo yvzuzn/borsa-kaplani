@@ -322,3 +322,61 @@ describe("telefona bildirim bağlantısı", () => {
     expect(kurucular.alarmlar.mock.calls[0][1].bildirimler).toBe(istemci);
   });
 });
+
+describe("Pro erişimi (Yavuz dışındaki kullanıcı önce yalnız Piyasa)", () => {
+  const sekmeler = (kok) => [...kok.querySelectorAll("[data-sekme]")].map((a) => a.dataset.sekme);
+
+  it("misafir yalnız Piyasa sekmesini görür; başka adrese gitse de Piyasa açılır", async () => {
+    const { kok, kurucular, u } = kur("#/tahmin/THYAO", { erisim: { pro: false, sahip: false } });
+    await u.goster();
+    expect(sekmeler(kok)).toEqual(["piyasa"]);
+    expect(gorunen(kok)).toEqual(["piyasa-ekrani"]);
+    expect(kurucular.tahmin).not.toHaveBeenCalled();
+    expect(kok.querySelector('[data-alan="pro"]').hidden).toBe(false);
+    expect(kok.querySelector('[data-alan="pro"]').textContent).toMatch(/Pro/);
+  });
+
+  it("misafir hisseye dokununca grafik yerine Pro uyarısı", async () => {
+    const { kok, kurucular, konum, u } = kur("", { erisim: { pro: false, sahip: false } });
+    await u.goster();
+    kurucular.piyasa.mock.calls[0][1].hisseAc("THYAO");
+    expect(konum.hash).toBe("");
+    expect(kok.querySelector('[data-alan="pro-mesaj"]').textContent).toMatch(/Pro anahtar/);
+  });
+
+  it("doğru anahtar girilince sayfa yenilenir; yanlışsa hata yazar", async () => {
+    const yenile = vi.fn();
+    const proGonder = vi.fn(async (a) => { if (a !== "AAAA-BBBB-CCCC") throw new Error("Pro anahtarı geçersiz."); });
+    const { kok, u } = kur("", { erisim: { pro: false, sahip: false }, proGonder, yenile });
+    await u.goster();
+    const form = kok.querySelector('[data-alan="pro"] form');
+    const girdi = form.querySelector("input");
+    girdi.value = "yanlis";
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+    await vi.waitFor(() => expect(kok.querySelector('[data-alan="pro-mesaj"]').textContent).toMatch(/geçersiz/));
+    expect(yenile).not.toHaveBeenCalled();
+    girdi.value = "AAAA-BBBB-CCCC";
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+    await vi.waitFor(() => expect(yenile).toHaveBeenCalled());
+  });
+
+  it("tam erişimde tüm sekmeler var, Pro kutusu yok", async () => {
+    const { kok, u } = kur("", { erisim: { pro: true, sahip: false } });
+    await u.goster();
+    expect(sekmeler(kok).length).toBeGreaterThan(5);
+    expect(kok.querySelector('[data-alan="pro"]')).toBeNull();
+    expect(kok.querySelector('[data-alan="anahtarlar"]')).toBeNull();
+  });
+
+  it("sahip Piyasa'da kullanıcıların Pro anahtarlarını görür", async () => {
+    const anahtarlariGetir = vi.fn(async () => ({ kullanicilar: [{ eposta: "o@x.com", anahtar: "AAAA-BBBB-CCCC", iptal: false }] }));
+    const { kok, u } = kur("", { erisim: { pro: true, sahip: true }, anahtarlariGetir });
+    await u.goster();
+    const kutu = kok.querySelector('[data-alan="anahtarlar"]');
+    expect(kutu).not.toBeNull();
+    kutu.open = true;
+    kutu.dispatchEvent(new Event("toggle"));
+    await vi.waitFor(() => expect(kutu.textContent).toContain("AAAA-BBBB-CCCC"));
+    expect(kutu.textContent).toContain("o@x.com");
+  });
+});

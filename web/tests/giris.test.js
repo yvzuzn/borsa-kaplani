@@ -40,3 +40,18 @@ describe("e-posta girişi", () => {
     expect(yenile).toHaveBeenCalledTimes(2);
   });
 });
+
+import { erisimGetir } from "../src/giris.js";
+
+describe("erişim bilgisi (/api/giris/ben)", () => {
+  it("sunucunun cevabını döndürür", async () => {
+    const getir = vi.fn(async () => new Response(JSON.stringify({ eposta: "a@b.c", pro: false, sahip: false })));
+    expect(await erisimGetir({ getir })).toEqual({ eposta: "a@b.c", pro: false, sahip: false });
+    expect(getir.mock.calls[0][0]).toBe("./api/giris/ben");
+  });
+
+  it("giriş kapalıysa ya da ağ yoksa tam erişim varsayar (sunucu yine de denetler)", async () => {
+    expect((await erisimGetir({ getir: async () => new Response("<html>", { status: 404 }) })).pro).toBe(true);
+    expect((await erisimGetir({ getir: async () => { throw new TypeError("ağ"); } })).pro).toBe(true);
+  });
+});

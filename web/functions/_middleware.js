@@ -1,8 +1,14 @@
 // Cloudflare Pages Function: e-posta koduyla giriş (ücretsiz, kartsız).
 // Her istek buradan geçer. Geçerli oturum çerezi yoksa sayfa yerine giriş ekranı (401) gelir.
-// - Kod Resend ile (ücretsiz plan, ayda 3.000 mail) yalnız GIRIS_EPOSTA adresine gönderilir.
-//   Resend'in deneme göndericisi (onboarding@resend.dev) yalnız hesap sahibinin adresine
-//   mail atabilir; bu yüzden GIRIS_EPOSTA Resend hesabının e-postası olmalı.
+// - GIRIS_EPOSTA virgülle ayrılmış izin listesidir; İLK adres Resend hesabının sahibidir.
+//   Kod Resend ile (ücretsiz plan, ayda 3.000 mail) gönderilir. Resend'in deneme göndericisi
+//   (onboarding@resend.dev) yalnız hesap sahibine mail atabildiği için listedeki diğer
+//   kişilerin kodu da hesap sahibine gider ("X için giriş kodu"); o da kodu kişiye iletir
+//   (yani her yeni cihaz girişini hesap sahibi onaylar).
+// - Pro: liste sahibinden (ilk adres) başkası girince "misafir"dir; yalnız Piyasa verisi
+//   (misafireAcik) gelir, gerisi 403. Kişiye özel Pro anahtarını (proAnahtari, gizli anahtardan
+//   türer) girince bk_pro çerezi 1 yıl tam erişim verir. Sahip anahtarları uygulamada görür
+//   (/api/giris/anahtarlar). İptal: wrangler.toml PRO_IPTAL listesine adres eklenir.
 // - Sunucuda hiçbir şey saklanmaz: kod ve oturum, RESEND_API_KEY'den türeyen anahtarla
 //   imzalanmış çerezlerde durur. Anahtar değişirse tüm oturumlar düşer (yeniden kod istenir).
 // - RESEND_API_KEY (Cloudflare panelinde gizli değişken) ya da GIRIS_EPOSTA (wrangler.toml)
@@ -13,6 +19,17 @@ export const KOD_SN = 10 * 60;
 export const OTURUM_SN = 365 * 24 * 3600;
 const OTURUM = "bk_oturum";
 const KOD = "bk_kod";
+const PRO = "bk_pro";
+// Pro anahtarı olmayan kullanıcı (misafir) yalnız Piyasa ekranının verisini alabilir.
+// Kontrol burada, sunucuda: uygulama kodu değiştirilse de diğer veri gelmez.
+const MISAFIR_VERI = new Set(["/veri/piyasa.json", "/veri/ozet.json", "/veri/karne.json", "/veri/meta.json"]);
+const MISAFIR_API = new Set(["/api/canli", "/api/giris/ben", "/api/giris/pro", "/api/giris/cikis"]);
+
+export function misafireAcik(yol) {
+  if (yol.startsWith("/veri/")) return MISAFIR_VERI.has(yol);
+  if (yol.startsWith("/api/")) return MISAFIR_API.has(yol);
+  return true; // uygulama dosyaları (sayfa, JS, CSS, simgeler)
+}
 // Girişsiz de açılabilen dosyalar: ana ekran simgesi ve adı bunlardan gelir.
 const ACIK = new Set([
   "/manifest.webmanifest", "/apple-touch-icon.png", "/ikon-192.png", "/ikon-512.png", "/ikon-maskable-512.png",
@@ -68,13 +85,28 @@ function json(veri, status = 200, setCookie = []) {
 }
 
 const epostaDuzelt = (e) => String(e ?? "").trim().toLowerCase();
+const izinListesi = (env) => String(env.GIRIS_EPOSTA ?? "").split(",").map(epostaDuzelt).filter(Boolean);
+
+async function oturumSahibi(env, liste, b, simdi) {
+  for (const e of liste) if (await belirtecGecerli(env, "oturum", e, b, simdi)) return e;
+  return null;
+}
+
+/** Kişiye özel Pro anahtarı: gizli anahtardan türetilir, hiçbir yerde saklanmaz (XXXX-XXXX-XXXX). */
+export async function proAnahtari(env, eposta) {
+  const imza = await crypto.subtle.sign("HMAC", await hmacAnahtari(env), metin.encode(`pro-anahtar|${eposta}`));
+  const hex = Array.from(new Uint8Array(imza).slice(0, 6), (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+  return `${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
+}
+const anahtarDuzelt = (a) => String(a ?? "").toUpperCase().replace(/[^0-9A-F]/g, "");
 
 function kodUret() {
   const sayilar = crypto.getRandomValues(new Uint32Array(KOD_HANE));
   return Array.from(sayilar, (s) => String(s % 10)).join("");
 }
 
-export async function resendGonder({ eposta, kod }, env) {
+export async function resendGonder({ eposta, kod, icin = eposta }, env) {
+  const baskasi = icin !== eposta;
   try {
     const c = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -82,8 +114,10 @@ export async function resendGonder({ eposta, kod }, env) {
       body: JSON.stringify({
         from: "Borsa Kaplanı <onboarding@resend.dev>",
         to: [eposta],
-        subject: `Borsa Kaplanı giriş kodun: ${kod}`,
-        text: `Giriş kodun: ${kod}\n\nKod 10 dakika geçerli. Bu isteği sen yapmadıysan bu maili yok say.`,
+        subject: baskasi ? `Borsa Kaplanı: ${icin} için giriş kodu ${kod}` : `Borsa Kaplanı giriş kodun: ${kod}`,
+        text: baskasi
+          ? `${icin} uygulamaya girmek istiyor. Onaylıyorsan bu kodu ona ilet: ${kod}\n\nKod 10 dakika geçerli. Tanımıyorsan kodu kimseye verme.`
+          : `Giriş kodun: ${kod}\n\nKod 10 dakika geçerli. Bu isteği sen yapmadıysan bu maili yok say.`,
       }),
     });
     return { ok: c.ok };
@@ -109,8 +143,9 @@ export async function girisIsle(context, {
   bekle = (ms) => new Promise((r) => setTimeout(r, ms)),
 } = {}) {
   const { request: istek, env = {}, next } = context;
-  const izinli = epostaDuzelt(env.GIRIS_EPOSTA);
-  if (!env.RESEND_API_KEY || !izinli) return next();
+  const liste = izinListesi(env);
+  if (!env.RESEND_API_KEY || !liste.length) return next();
+  const sahip = liste[0];
 
   const yol = new URL(istek.url).pathname;
   const c = cerezler(istek);
@@ -118,18 +153,22 @@ export async function girisIsle(context, {
 
   if (yol === "/api/giris/kod" && istek.method === "POST") {
     const eposta = epostaDuzelt((await govdeOku(istek)).eposta);
-    if (eposta !== izinli) return json({ hata: "Bu e-posta adresiyle giriş izni yok." }, 403);
+    if (!liste.includes(eposta)) return json({ hata: "Bu e-posta adresiyle giriş izni yok." }, 403);
     const kod = kodUret();
-    const sonuc = await gonder({ eposta, kod }, env);
+    const sonuc = await gonder({ eposta: sahip, kod, icin: eposta }, env);
     if (!sonuc?.ok) return json({ hata: "Kod gönderilemedi. Biraz sonra tekrar dene." }, 502);
-    const b = await belirtec(env, "kod", kod, t + KOD_SN);
-    return json({ tamam: true }, 200, [cerez(KOD, b, KOD_SN)]);
+    const b = await belirtec(env, "kod", `${eposta}|${kod}`, t + KOD_SN);
+    return json({ tamam: true, yoneticiye: eposta !== sahip }, 200, [cerez(KOD, b, KOD_SN)]);
   }
 
   if (yol === "/api/giris/dogrula" && istek.method === "POST") {
     const kod = String((await govdeOku(istek)).kod ?? "").replace(/\D/g, "");
-    if (kod.length === KOD_HANE && await belirtecGecerli(env, "kod", kod, c[KOD], t)) {
-      const b = await belirtec(env, "oturum", izinli, t + OTURUM_SN);
+    let kim = null;
+    if (kod.length === KOD_HANE) {
+      for (const e of liste) if (await belirtecGecerli(env, "kod", `${e}|${kod}`, c[KOD], t)) kim = e;
+    }
+    if (kim) {
+      const b = await belirtec(env, "oturum", kim, t + OTURUM_SN);
       return json({ tamam: true }, 200, [cerez(OTURUM, b, OTURUM_SN), cerez(KOD, "", 0)]);
     }
     await bekle(1000); // deneme-yanılmayı yavaşlatır
@@ -139,10 +178,40 @@ export async function girisIsle(context, {
   if (yol === "/api/giris/cikis") {
     const h = new Headers({ location: "/", "cache-control": "no-store" });
     h.append("set-cookie", cerez(OTURUM, "", 0));
+    h.append("set-cookie", cerez(PRO, "", 0));
     return new Response(null, { status: 302, headers: h });
   }
 
-  if (await belirtecGecerli(env, "oturum", izinli, c[OTURUM], t)) return next();
+  const kim = await oturumSahibi(env, liste, c[OTURUM], t);
+  if (kim) {
+    const iptal = String(env.PRO_IPTAL ?? "").split(",").map(epostaDuzelt).filter(Boolean);
+    const pro = kim === sahip || (!iptal.includes(kim) && await belirtecGecerli(env, "pro", kim, c[PRO], t));
+
+    if (yol === "/api/giris/ben") return json({ eposta: kim, pro, sahip: kim === sahip });
+
+    if (yol === "/api/giris/pro" && istek.method === "POST") {
+      const girilen = anahtarDuzelt((await govdeOku(istek)).anahtar);
+      const dogru = anahtarDuzelt(await proAnahtari(env, kim));
+      if (kim !== sahip && !iptal.includes(kim) && girilen.length === dogru.length && esitMi(girilen, dogru)) {
+        const b = await belirtec(env, "pro", kim, t + OTURUM_SN);
+        return json({ tamam: true }, 200, [cerez(PRO, b, OTURUM_SN)]);
+      }
+      await bekle(1000);
+      return json({ hata: "Pro anahtarı geçersiz." }, 400);
+    }
+
+    if (yol === "/api/giris/anahtarlar") {
+      if (kim !== sahip) return json({ hata: "Yalnız uygulama sahibi görebilir." }, 403);
+      const kullanicilar = [];
+      for (const e of liste.slice(1)) {
+        kullanicilar.push({ eposta: e, anahtar: await proAnahtari(env, e), iptal: iptal.includes(e) });
+      }
+      return json({ kullanicilar });
+    }
+
+    if (!pro && !misafireAcik(yol)) return json({ hata: "Bu bölüm için Pro anahtarı gerekli.", pro: false }, 403);
+    return next();
+  }
   if (ACIK.has(yol)) return next();
 
   if (sayfaIstegi(istek)) {
@@ -219,6 +288,7 @@ export const GIRIS_SAYFASI = `<!doctype html>
     const c = await fetch(yol, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(veri) });
     const j = await c.json().catch(() => ({}));
     if (!c.ok) throw new Error(j.hata || "Bir sorun oldu, tekrar dene.");
+    return j;
   }
   async function isle(form, is) {
     const d = form.querySelector("button");
@@ -227,10 +297,12 @@ export const GIRIS_SAYFASI = `<!doctype html>
   }
   $("#adim1").addEventListener("submit", (e) => { e.preventDefault(); isle(e.target, async () => {
     const eposta = $("#eposta").value.trim();
-    await gonder("/api/giris/kod", { eposta });
+    const j = await gonder("/api/giris/kod", { eposta });
     localStorage.setItem("bk.eposta", eposta);
     $("#adim1").hidden = true; $("#adim2").hidden = false;
-    $("#bilgi").textContent = eposta + " adresine kod gönderildi. Spam klasörüne de bak.";
+    $("#bilgi").textContent = j.yoneticiye
+      ? "Kod uygulama sahibine gönderildi. Onaylayınca kodu sana iletecek; gelince buraya yaz."
+      : eposta + " adresine kod gönderildi. Spam klasörüne de bak.";
     $("#kod").focus();
   }); });
   $("#adim2").addEventListener("submit", (e) => { e.preventDefault(); isle(e.target, async () => {

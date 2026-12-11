@@ -8,11 +8,13 @@ compatibility_date = "2025-09-01"
 [ai]
 binding = "AI"
 
-# E-posta koduyla giriş (functions/_middleware.js). Kod yalnız bu adrese gider; Resend
-# hesabının e-postası olmalı. Gizli RESEND_API_KEY Cloudflare panelinde (Settings →
+# E-posta koduyla giriş (functions/_middleware.js). Virgülle izin listesi; İLK adres Resend
+# hesabının sahibi, diğerlerinin kodu da ona gider (iletir). Gizli RESEND_API_KEY panelde (Settings →
 # Variables and secrets) durur; o yoksa giriş kapalıdır ve site herkese açılır.
 [vars]
-GIRIS_EPOSTA = "yvzuznn08@gmail.com"
+GIRIS_EPOSTA = "yvzuznn08@gmail.com, ozgunsdkyildiz122@gmail.com"
+# Pro erişimi iptal edilenler (virgülle). Bu kişiler yine girer ama yalnız Piyasa'yı görür.
+PRO_IPTAL = ""
 
 # Telefona anlık bildirim (functions/api/bildirim/[[yol]].js → bildirim/worker.js).
 # Ayrı Worker "borsa-kaplani-bildirim"e servis bağlaması (ücretsiz). Worker'ı ve KV'yi

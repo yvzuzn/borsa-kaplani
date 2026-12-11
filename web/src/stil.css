@@ -947,3 +947,18 @@ tr[data-zarar-kes="tetiklendi"] td.sembol { box-shadow: inset 3px 0 0 var(--dusu
 .cizim-araclari { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
 .cizim-ipucu { margin: 8px 2px 0; font-size: 13px; color: var(--vurgu); }
 .lejant[hidden] { display: none; }
+
+/* Pro anahtarı kutusu (misafir) ve sahibin anahtar listesi */
+.pro-kutusu { margin: 12px 16px; }
+.pro-kutusu p { margin: 0 0 10px; }
+.pro-kutusu form { display: flex; gap: 8px; }
+.pro-kutusu input { flex: 1; min-width: 0; font: inherit; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--cizgi, rgba(127,127,127,.35)); background: transparent; color: inherit;
+  letter-spacing: .08em; text-transform: uppercase; }
+.pro-kutusu button { font: inherit; font-weight: 600; padding: 10px 14px; border: 0; border-radius: 10px;
+  color: #fff; background: var(--vurgu); }
+.pro-kutusu .mesaj:empty { display: none; }
+.anahtar-kutusu { margin: 12px 16px 96px; }
+.anahtar-kutusu ul { margin: 8px 0 0; padding-left: 18px; }
+.anahtar-kutusu li { margin: 6px 0; word-break: break-all; }
+.anahtar-kutusu code { font-size: 15px; font-weight: 700; user-select: all; -webkit-user-select: all; }

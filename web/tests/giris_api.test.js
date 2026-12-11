@@ -2,7 +2,7 @@
 // E-posta koduyla giriş: functions/_middleware.js (Cloudflare Pages Function, ücretsiz).
 // Kod Resend ile maile gider; oturum imzalı çerezle 1 yıl hatırlanır. Ağ yok: gönderici sahte.
 import { describe, expect, it, vi } from "vitest";
-import { girisIsle, KOD_HANE, OTURUM_SN } from "../functions/_middleware.js";
+import { girisIsle, KOD_HANE, OTURUM_SN, misafireAcik } from "../functions/_middleware.js";
 
 const EPOSTA = "yavuz@ornek.com";
 const env = { RESEND_API_KEY: "re_test", GIRIS_EPOSTA: EPOSTA };
@@ -143,5 +143,130 @@ describe("e-posta koduyla giriş", () => {
     const y = await k.iste("/api/giris/cikis");
     expect(y.status).toBe(302);
     expect((y.headers.getSetCookie?.() ?? [y.headers.get("set-cookie")]).join(" ")).toMatch(/bk_oturum=;.*Max-Age=0/);
+  });
+
+  describe("ikinci kişi (izin listesinde, Resend hesabı sahibi değil)", () => {
+    const IKINCI = "ozgun@ornek.com";
+    const ortam = { ...env, GIRIS_EPOSTA: `${EPOSTA}, ${IKINCI}` };
+
+    it("kod hesap sahibine gider, kimin için olduğu yazar; ikinci kişi o kodla girer", async () => {
+      const k = kur({ ortam });
+      const y = await k.iste("/api/giris/kod", { method: "POST", govde: { eposta: "Ozgun@Ornek.com" } });
+      expect(y.status).toBe(200);
+      expect((await y.json()).yoneticiye).toBe(true);
+      const { eposta, kod, icin } = k.gonder.mock.calls[0][0];
+      expect(eposta).toBe(EPOSTA); // Resend deneme göndericisi yalnız hesap sahibine yollayabilir
+      expect(icin).toBe(IKINCI);
+      const r = await k.iste("/api/giris/dogrula", { method: "POST", govde: { kod }, cerez: cerezAl(y, "bk_kod") });
+      expect(r.status).toBe(200);
+      const oturum = cerezAl(r, "bk_oturum");
+      expect((await k.iste("/", { cerez: oturum })).status).toBe(200);
+
+      // Listeden çıkarılınca oturumu düşer.
+      const k2 = kur({ ortam: env });
+      expect((await k2.iste("/", { cerez: oturum })).status).toBe(401);
+    });
+
+    it("hesap sahibinin kodu kendine gider, yoneticiye bayrağı yok", async () => {
+      const k = kur({ ortam });
+      const y = await k.iste("/api/giris/kod", { method: "POST", govde: { eposta: EPOSTA } });
+      expect((await y.json()).yoneticiye).toBeFalsy();
+      expect(k.gonder.mock.calls[0][0]).toMatchObject({ eposta: EPOSTA, icin: EPOSTA });
+    });
+
+    it("listede olmayan adres yine reddedilir", async () => {
+      const k = kur({ ortam });
+      const y = await k.iste("/api/giris/kod", { method: "POST", govde: { eposta: "yabanci@ornek.com" } });
+      expect(y.status).toBe(403);
+      expect(k.gonder).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Pro erişim (Yavuz dışındakiler önce yalnız Piyasa)", () => {
+    const IKINCI = "ozgun@ornek.com";
+    const ortam = { ...env, GIRIS_EPOSTA: `${EPOSTA}, ${IKINCI}` };
+
+    async function girenOl(k, eposta) {
+      const y = await k.iste("/api/giris/kod", { method: "POST", govde: { eposta } });
+      const kod = k.gonder.mock.calls.at(-1)[0].kod;
+      const r = await k.iste("/api/giris/dogrula", { method: "POST", govde: { kod }, cerez: cerezAl(y, "bk_kod") });
+      return cerezAl(r, "bk_oturum");
+    }
+    const json = async (y) => y.json();
+
+    it("misafire yalnız Piyasa verisi ve canlı fiyat açık", () => {
+      for (const yol of ["/", "/index.html", "/assets/index-x.js", "/veri/piyasa.json", "/veri/ozet.json",
+        "/veri/karne.json", "/veri/meta.json", "/api/canli", "/api/giris/ben"]) expect(misafireAcik(yol), yol).toBe(true);
+      for (const yol of ["/veri/tahmin/THYAO.json", "/veri/hisse/THYAO.json", "/veri/liste.json", "/veri/radar.json",
+        "/api/asistan", "/api/gunici", "/api/bildirim/kayit"]) expect(misafireAcik(yol), yol).toBe(false);
+    });
+
+    it("ikinci kişi girince misafir: Piyasa açılır, tahmin ve asistan 403", async () => {
+      const k = kur({ ortam });
+      const oturum = await girenOl(k, IKINCI);
+      expect(await json(await k.iste("/api/giris/ben", { cerez: oturum, accept: "*/*" })))
+        .toEqual({ eposta: IKINCI, pro: false, sahip: false });
+      expect((await k.iste("/veri/piyasa.json", { cerez: oturum, accept: "*/*" })).status).toBe(200);
+      const y = await k.iste("/veri/tahmin/THYAO.json", { cerez: oturum, accept: "*/*" });
+      expect(y.status).toBe(403);
+      expect((await json(y)).pro).toBe(false);
+      expect((await k.iste("/api/asistan", { method: "POST", cerez: oturum, accept: "*/*" })).status).toBe(403);
+    });
+
+    it("sahip her zaman tam erişimli ve kullanıcıların Pro anahtarlarını görür", async () => {
+      const k = kur({ ortam });
+      const oturum = await girenOl(k, EPOSTA);
+      expect(await json(await k.iste("/api/giris/ben", { cerez: oturum, accept: "*/*" })))
+        .toEqual({ eposta: EPOSTA, pro: true, sahip: true });
+      expect((await k.iste("/veri/tahmin/THYAO.json", { cerez: oturum, accept: "*/*" })).status).toBe(200);
+      const liste = (await json(await k.iste("/api/giris/anahtarlar", { cerez: oturum, accept: "*/*" }))).kullanicilar;
+      expect(liste).toHaveLength(1);
+      expect(liste[0].eposta).toBe(IKINCI);
+      expect(liste[0].anahtar).toMatch(/^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/);
+    });
+
+    it("misafir anahtarları göremez", async () => {
+      const k = kur({ ortam });
+      const oturum = await girenOl(k, IKINCI);
+      expect((await k.iste("/api/giris/anahtarlar", { cerez: oturum, accept: "*/*" })).status).toBe(403);
+    });
+
+    it("doğru Pro anahtarıyla tam erişim açılır; yanlış anahtar ve başkasının anahtarı geçmez", async () => {
+      const k = kur({ ortam: { ...ortam, GIRIS_EPOSTA: `${EPOSTA}, ${IKINCI}, ucuncu@ornek.com` } });
+      const sahipOturum = await girenOl(k, EPOSTA);
+      const liste = (await json(await k.iste("/api/giris/anahtarlar", { cerez: sahipOturum, accept: "*/*" }))).kullanicilar;
+      const anahtar = liste.find((x) => x.eposta === IKINCI).anahtar;
+      const baskasininki = liste.find((x) => x.eposta === "ucuncu@ornek.com").anahtar;
+      const oturum = await girenOl(k, IKINCI);
+
+      for (const yanlis of ["0000-0000-0000", baskasininki]) {
+        const r = await k.iste("/api/giris/pro", { method: "POST", govde: { anahtar: yanlis }, cerez: oturum, accept: "*/*" });
+        expect(r.status).toBe(400);
+        expect(cerezAl(r, "bk_pro")).toBeNull();
+      }
+      const r = await k.iste("/api/giris/pro", {
+        method: "POST", govde: { anahtar: ` ${anahtar.toLowerCase().replaceAll("-", "")} ` }, cerez: oturum, accept: "*/*",
+      });
+      expect(r.status).toBe(200);
+      const pro = cerezAl(r, "bk_pro");
+      const ikisi = `${oturum}; ${pro}`;
+      expect((await json(await k.iste("/api/giris/ben", { cerez: ikisi, accept: "*/*" }))).pro).toBe(true);
+      expect((await k.iste("/veri/tahmin/THYAO.json", { cerez: ikisi, accept: "*/*" })).status).toBe(200);
+    });
+
+    it("PRO_IPTAL listesine eklenen kişinin Pro erişimi düşer, Piyasa kalır", async () => {
+      const k = kur({ ortam });
+      const sahipOturum = await girenOl(k, EPOSTA);
+      const anahtar = (await json(await k.iste("/api/giris/anahtarlar", { cerez: sahipOturum, accept: "*/*" }))).kullanicilar[0].anahtar;
+      const oturum = await girenOl(k, IKINCI);
+      const r = await k.iste("/api/giris/pro", { method: "POST", govde: { anahtar }, cerez: oturum, accept: "*/*" });
+      const ikisi = `${oturum}; ${cerezAl(r, "bk_pro")}`;
+
+      const k2 = kur({ ortam: { ...ortam, PRO_IPTAL: IKINCI } });
+      expect((await k2.iste("/veri/tahmin/THYAO.json", { cerez: ikisi, accept: "*/*" })).status).toBe(403);
+      expect((await k2.iste("/veri/piyasa.json", { cerez: ikisi, accept: "*/*" })).status).toBe(200);
+      const r2 = await k2.iste("/api/giris/pro", { method: "POST", govde: { anahtar }, cerez: oturum, accept: "*/*" });
+      expect(r2.status).toBe(400);
+    });
   });
 });
