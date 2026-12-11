@@ -69,3 +69,28 @@ export function karneGrafigiSvg(donemler) {
   ${noktalar}
 </svg>`;
 }
+
+/** Temel analiz kurallarının canlı karnesi (karne.json → temel). Kohort: her ayın ilk kaydı. */
+export function temelKarnesiHtml(t) {
+  if (!t?.kurallar?.length) return "";
+  const kac = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fark = (x) => (x === null || x === undefined ? "–"
+    : `<span data-ton="${x > 0 ? "yukselis" : x < 0 ? "dusus" : "notr"}">${x > 0 ? "+" : x < 0 ? "-" : ""}%${Math.abs(x).toFixed(1).replace(".", ",")}</span>`);
+  if (!t.ilk_tarih) {
+    return `<p class="dipnot">Kayıt henüz yok: ilk kapanışta hangi hissenin hangi kuralı sağladığı arşivlenmeye başlar.</p>`;
+  }
+  const satirlar = t.kurallar.map((r) => {
+    const son = [...r.kohortlar].reverse().find((c) => c.fark !== null && c.fark !== undefined);
+    const n = r.kohortlar.filter((c) => c.fark !== null && c.fark !== undefined).length;
+    return `<tr data-temel-kural="${kac(r.ad)}"><th scope="row">${kac(r.baslik)}</th>
+      <td class="sayi">${son ? son.hisse : "–"}</td>
+      <td class="sayi">${fark(r.ort_fark)}</td>
+      <td class="sayi">${n ? `${r.pozitif} / ${n}` : "–"}</td></tr>`;
+  }).join("");
+  return `<p class="dipnot">${kac(t.not)} İlk kayıt: ${kac(t.ilk_tarih)}.</p>
+    <div class="tablo-kap"><table class="backtest">
+      <thead><tr><th scope="col">Kural</th><th scope="col" class="sayi">Hisse</th>
+        <th scope="col" class="sayi">Ortalamaya göre</th><th scope="col" class="sayi">Geçen ay</th></tr></thead>
+      <tbody>${satirlar}</tbody>
+    </table></div>`;
+}

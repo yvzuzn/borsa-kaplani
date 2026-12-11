@@ -66,4 +66,26 @@ describe("Performans ekranı", () => {
     const { kok } = await kur(vi.fn(async () => null));
     expect(kok.querySelector('[data-alan="durum"]').textContent).toContain("henüz");
   });
+  it("temel analiz kurallarının canlı karnesi: hisse sayısı, ortalamaya göre fark, geçen ay", async () => {
+    const temel = { ilk_tarih: "2026-12-11", not: "Kuralların canlı sonucu.", kurallar: [
+      { ad: "graham", baslik: "Graham <F/K>", ort_fark: 1.25, pozitif: 1,
+        kohortlar: [{ tarih: "2026-12-11", hisse: 90, getiri: 2, tum: 0.75, fark: 1.25 }] },
+      { ad: "buffett", baslik: "Buffett", ort_fark: null, pozitif: 0,
+        kohortlar: [{ tarih: "2026-12-11", hisse: 0, getiri: null, tum: 0.75, fark: null }] },
+    ] };
+    const { kok } = await kur(vi.fn(async () => ({ ...KARNE, temel })));
+    const kap = kok.querySelector('[data-alan="temel-karne-kap"]');
+    expect(kap.hidden).toBe(false);
+    const g = kok.querySelector('[data-temel-kural="graham"]');
+    expect(g.textContent).toContain("90");
+    expect(g.textContent).toContain("+%1,3");
+    expect(g.textContent).toContain("1 / 1");
+    expect(g.innerHTML).toContain("&lt;F/K&gt;");
+    expect(kok.querySelector('[data-temel-kural="buffett"]').textContent).toContain("–");
+  });
+
+  it("temel karnesi yoksa bölüm gizli", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector('[data-alan="temel-karne-kap"]').hidden).toBe(true);
+  });
 });

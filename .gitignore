@@ -37,6 +37,8 @@ Thumbs.db
 web/public/veri/
 # Tahmin arşivi: Actions'ta repodaki "karne" dalından gelir (src/karne.py)
 arsiv/
+# Bilanço verisi: Actions'ta repodaki "bilanco" dalından gelir (src/bilanco.py)
+bilanco/
 
 # Elle alınan yedek klasörleri
 .yedek-*/

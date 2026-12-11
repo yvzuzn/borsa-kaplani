@@ -50,6 +50,8 @@ python -m src.piyasa_aktar         # Piyasa ekranı: piyasa.json (endeks, döviz
 python -m src.radar --dosya bist500.txt  # Haberler ekranı: radar.json (patlama / sert düşüş adayları; veritabanından, açılış + kapanış)
 python -m src.bildirim_verisi --tur kapanis  # Bildirim servisine RSI + akşam özeti (bildirim.json → Workers KV; iş akışı yükler)
 # Telefona bildirim servisi: web/bildirim/ (ayrı Worker + KV, iş akışı kurar), ayrıntı docs/bildirim.md
+python -m src.bilanco --dosya bist500.txt  # Bilanço: İş Yatırım mali tabloları → bilanco/<SYM>.json (gece iş akışı bilanco.yml, Actions'ta "bilanco" dalında)
+python betikler/temel_testi.py --klasor bilanco  # Graham/Buffett/Lynch vb. BIST backtest'i (TÜFE için internet)
 python -m src.karne                 # Performans ekranı: karne.json (tahmin arşivi arsiv/ + gerçek kapanışla puan; yalnız kapanışta, tahminden sonra; Actions'ta arşiv repodaki "karne" dalında)
 
 # Web arayüzü

@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from src import gostergeler as g
+from src import temel as temel_kurallari
 from src.tahmin import ustalar
 from src.ayarlar import (
     AGIRLIKLAR, ESIK_OLUMLU, ESIK_OLUMSUZ, GETIRI_ESIK, HACIM_KAT, RSI_ASIRI_ALIM,
@@ -245,43 +246,65 @@ def uzun_vade_puanla(df: pd.DataFrame, temel: dict | None) -> tuple[int, list[Ge
     return kirp(sum(x.katki for x in G)), G
 
 
-TEST_EDILEMEDI = ("Bilgi, puana katılmaz: BIST'te test edilemedi, geçmiş tarihli bilanço verisi "
-                  "ücretsiz kaynaklarda yok.")
+KISA_ADLAR = {
+    "graham": "Graham", "graham_savunmaci": "Graham savunmacı", "buffett": "Buffett",
+    "lynch": "Lynch (PEG)", "piotroski": "Piotroski", "greenblatt": "Greenblatt",
+    "ucuz_fk": "en düşük F/K %20", "ucuz_pddd": "en düşük PD/DD %20", "dusuk_borc": "düşük borç",
+    "kar_buyume": "reel kâr büyümesi > %20", "zararda": "zarar ediyor",
+}
 
 
 def _temel_bilgisi(temel: dict | None, ekle) -> None:
-    """Graham, Buffett, Lynch: bugünkü değerler ve kitaptaki ölçüt; puana katılmaz."""
-    temel = temel or {}
-    fk, pddd, ozk = temel.get("fk"), temel.get("pddd"), temel.get("ozk")
-    if temel.get("para_birimi"):
-        ekle(0, f"Graham/Buffett: şirket bilançosunu {temel['para_birimi']} ile raporluyor; Yahoo'nun "
-                f"F/K, PD/DD ve kârlılık değerleri TL fiyatla karıştığı için yanlış, gösterilmiyor. "
-                f"{TEST_EDILEMEDI}")
-    elif _bos(fk) and _bos(pddd):
-        ekle(0, f"Graham (F/K, PD/DD): temel veri yok. {TEST_EDILEMEDI}")
-    else:
-        parca = []
-        if not _bos(fk):
-            parca.append(f"F/K {_sayi(fk)}" + (" (şirket zararda)" if fk <= 0 else ""))
-        elif temel.get("zarar"):
-            parca.append("F/K yok (şirket zararda)")
-        if not _bos(pddd):
-            parca.append(f"PD/DD {_sayi(pddd, 2)}")
-        if not _bos(fk) and not _bos(pddd):
-            carpim = fk * pddd
-            uygun = 0 < fk <= 15 and carpim <= 22.5
-            parca.append(f"çarpım {_sayi(carpim)}; Graham ölçütü (F/K ≤ 15 ve çarpım ≤ 22,5) "
-                         f"{'sağlanıyor' if uygun else 'sağlanmıyor'}")
-        ekle(0, f"Graham: {', '.join(parca)}. {TEST_EDILEMEDI}")
-    if temel.get("para_birimi"):
-        pass
-    elif _bos(ozk):
-        ekle(0, f"Buffett: özsermaye kârlılığı verisi yok. {TEST_EDILEMEDI}")
-    else:
-        ekle(0, f"Buffett: özsermaye kârlılığı %{_sayi(ozk * 100)} (ölçüt: yıllarca ≥ %15; yalnız son "
-                f"12 ay biliniyor). {TEST_EDILEMEDI}")
-    ekle(0, "Lynch (PEG = F/K ÷ kâr büyümesi): kâr büyümesi verisi ücretsiz kaynakta yok. "
-            "Bilgi, puana katılmaz.")
+    """Bilanço oranları ve değer kuralları (src/temel.py). Yalnız BIST backtest'inde tutan kural
+    puana girer (src/temel.py: OLCULEN_TEMEL); şu an hiçbiri tutmadı, hepsi bilgi."""
+    if not temel or not temel.get("oranlar"):
+        ekle(0, "Bilanço verisi yok (bu hisse için mali tablo toplanamadı). Graham, Buffett, Lynch "
+                "kuralları hesaplanamadı.")
+        return
+    o, k = temel["oranlar"], temel.get("kurallar") or {}
+    parca = []
+    if not _bos(o.get("fk")):
+        parca.append(f"F/K {_sayi(o['fk'])}")
+    elif o.get("zarar"):
+        parca.append("F/K yok (şirket son 12 ayda zararda)")
+    if not _bos(o.get("pddd")):
+        parca.append(f"PD/DD {_sayi(o['pddd'], 2)}")
+    if not _bos(o.get("roe_reel")):
+        parca.append(f"reel özsermaye kârlılığı %{_sayi(o['roe_reel'] * 100)}")
+    if not _bos(o.get("nb_favok")):
+        parca.append(f"net borç/FAVÖK {_sayi(o['nb_favok'])}")
+    ekle(0, f"Bilanço ({temel.get('donem')}): " + (", ".join(parca) or "oran hesaplanamadı") + ".")
+
+    a = AGIRLIKLAR["uzun"]
+    sagliyor, saglamiyor, bilinmiyor = [], [], []
+    for ad, kisa in KISA_ADLAR.items():
+        durum = k.get(ad)
+        olcum = temel_kurallari.OLCULEN_TEMEL.get(ad, {})
+        agirlik = a.get(f"temel_{ad}", 0)
+        tutan = olcum.get("sonuc") in ("işe yarıyor", "olumsuz işaret") and agirlik
+        if tutan and durum is not True:
+            ekle(0, f"{temel_kurallari.KURAL_BASLIKLARI[ad]}: "
+                    f"{'sağlamıyor' if durum is False else 'hesaplanamadı'}.")
+            continue
+        if tutan:
+            isaret = 1 if olcum["sonuc"] == "işe yarıyor" else -1
+            ekle(isaret * agirlik,
+                 f"{temel_kurallari.KURAL_BASLIKLARI[ad]}: sağlıyor. BIST 500'de "
+                 f"({temel_kurallari.TEMEL_DONEM}) sonraki {temel_kurallari.TEMEL_UFUK_AY} ayda "
+                 f"ortalamaya göre %{_sayi(olcum['fazla'])} fark.")
+            continue
+        (sagliyor if durum is True else saglamiyor if durum is False else bilinmiyor).append(kisa)
+    metin = []
+    if sagliyor:
+        metin.append("sağlıyor: " + ", ".join(sagliyor))
+    if saglamiyor:
+        metin.append("sağlamıyor: " + ", ".join(saglamiyor))
+    if bilinmiyor:
+        metin.append("hesaplanamadı: " + ", ".join(bilinmiyor))
+    if metin:
+        ekle(0, "Değer kuralları " + "; ".join(metin) + ". Bilgi, puana katılmaz: BIST 500'ün "
+                f"{temel_kurallari.TEMEL_DONEM} geçmişinde bu kurallar şans eseri olabilecek "
+                "düzeyin üstünde fazla getiri sağlamadı (ayrıntı: Bilanço ve temel analiz).")
 
 
 # --- Aralık ve sinyal -----------------------------------------------------------

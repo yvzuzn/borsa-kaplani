@@ -47,7 +47,8 @@ from src.tahmin.yon import (
 )
 from src.takvim import sonraki_is_gunleri
 from src.veri import gunluk_veri_getir, sembol_normallestir
-from src.yahoo_ozet import temel_ozetleri
+from src import temel as temel_kurallari
+from src.temel_aktar import temel_verisi, tufe_oku
 
 UFUK = 20
 # Tahmin adımının süre sınırı (dakika). 2026-12-10: BIST 500'ün tamamı 2 çekirdekli ücretsiz
@@ -280,6 +281,12 @@ def tahmin_verisi(df: pd.DataFrame, sembol: str, temel: dict | None = None,
                                f"{esik:.4f} eşiğiyle değerlendirildi (Bonferroni).")},
         "uyari": UYARI,
     }
+    # 5b) Bilanço ve temel analiz (hisse detayındaki bölüm): oranlar, kurallar ve BIST backtest'i
+    if temel and temel.get("oranlar"):
+        veri["temel"] = {**temel, "olcum": temel_kurallari.OLCULEN_TEMEL,
+                         "basliklar": temel_kurallari.KURAL_BASLIKLARI,
+                         "donem": temel.get("donem"), "test_donemi": temel_kurallari.TEMEL_DONEM,
+                         "ufuk_ay": temel_kurallari.TEMEL_UFUK_AY}
     # 6) Analiz özeti: her etken 10 üzerinden (geçmişte gerçekleşen yükselme oranından)
     veri["analiz"] = analiz_ozeti(veri)
     return _temizle(veri)
@@ -353,6 +360,7 @@ def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic, temelci=Non
     ayrac.add_argument("--dosya", default=str(IZLENECEKLER_DOSYASI))
     ayrac.add_argument("--isci", type=int, default=os.cpu_count() or 1,
                        help="Paralel süreç sayısı (varsayılan: çekirdek sayısı)")
+    ayrac.add_argument("--bilanco", default="bilanco", help="src/bilanco.py klasörü")
     ayrac.add_argument("--sure", type=float, default=TAHMIN_SURE_DK,
                        help="Dakika; dolunca yeni hisse başlatılmaz (0 = sınırsız)")
     args = ayrac.parse_args(argv)
@@ -367,15 +375,14 @@ def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic, temelci=Non
     print(f"  {len(semboller)} hisse, {isci} paralel süreç, süre sınırı "
           f"{f'{args.sure:g} dk' if bitis else 'yok'}", flush=True)
 
-    # Graham/Buffett bilgisi (F/K, PD/DD, özsermaye kârlılığı): tek seferde, 100'erli istekle.
-    # Yalnız bilgi; alınamazsa gerekçede "temel veri yok" yazar.
-    yahoo = []
-    for girdi in semboller:
-        try:
-            yahoo.append(sembol_normallestir(girdi))
-        except Exception:  # noqa: BLE001 - geçersiz sembolün hatası aşağıda kendi satırında yazılır
-            pass
-    temeller = (temelci or temel_ozetleri)(yahoo)
+    # Bilanço ve temel analiz (src/temel_aktar.py): `bilanco` dalından, bir kez. Yoksa gerekçede
+    # "Bilanço verisi yok" yazar. Reel büyüme için TÜFE portföy karnesinin kiyas.json'ından.
+    try:
+        temeller = (temelci or (lambda: temel_verisi(Path(args.bilanco), tufe_oku(klasor))))()
+    except Exception as hata:  # noqa: BLE001 - bilanço sorunu tahminleri durdurmasın
+        print(f"✗ Bilanço verisi okunamadı: {hata}", file=sys.stderr, flush=True)
+        temeller = {}
+    print(f"  bilanço: {len(temeller)} hissenin temel analizi", flush=True)
 
     def gonder(havuz, girdi):
         try:
@@ -383,7 +390,7 @@ def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic, temelci=Non
             # Düzeltilmemiş bölünme/bedelsiz sıçraması varsa yalnız sonrasındaki veri kullanılır.
             df, sicramalar = sicrama_sonrasi(getirici(sembol))
             return sembol, sicramalar, havuz.submit(_hesapla, df, sembol, len(semboller),
-                                                     temeller.get(sembol))
+                                                     temeller.get(_soneksiz(sembol)))
         except Exception as hata:  # noqa: BLE001 - bir hisse tüm toplu işi düşürmesin
             return hata
 

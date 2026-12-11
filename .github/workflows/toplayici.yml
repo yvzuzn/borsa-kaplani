@@ -90,6 +90,15 @@ jobs:
           git init -q -b karne
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
 
+      # Bilanço ve temel analiz: her gece bilanco.yml'nin topladığı veri repodaki "bilanco"
+      # dalında. Yalnız okunur; dal yoksa (henüz toplanmadıysa) temel analiz boş kalır.
+      - name: Bilanço verisini al
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: bilanco
+          path: bilanco
+
       # Tek bir hissenin hatası işi durdurmaz; hata en sonda işi kırmızı bitirir.
       - name: Topla
         id: topla
