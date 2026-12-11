@@ -7,7 +7,7 @@
 // - Önem: KAP'ın kendi "konu" alanına göre (dil modeli yok). Rutin formlar (genel bilgi formu,
 //   tahvil işlemleri, devre kesici) varsayılan olarak bildirilmez ama listede görünür.
 // KV anahtarları: kap_semboller (telefon yazar), kap_son (son görülen bildirim no),
-// kap_liste (son 30 gün, en çok 150), kap_durum (son kontrol sonucu, saatte en çok bir yazım).
+// kap_liste (son 30 gün, en çok 150), kap_gecmis (30 günü doldurulan hisse listesi), kap_durum (son kontrol sonucu, saatte en çok bir yazım).
 
 import { ayarlarOku, herkeseGonder } from "./ortak.js";
 
@@ -106,13 +106,17 @@ export async function kapKontrolEt(KV, { simdi, getir, gonder, veri, ayar }) {
     return { bildirilen: 0, hata };
   }
 
+  // Hisse listesi ilk kez ya da değişince son 30 gün tek istekte doldurulur (liste boş kalmasın);
+  // sonra her tur son 3 gün. Eskiler bildirilmez (6 saat kuralı), yalnız listeye girer.
+  const imza = [...semboller].sort().join(",");
+  const doldur = (await KV.get("kap_gecmis", "json")) !== imza;
   let satirlar;
   try {
     const c = await getir(KAP_SORGU, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json", "user-agent": "Mozilla/5.0" },
       body: JSON.stringify({
-        fromDate: gunOnce(simdi, GERI_GUN), toDate: gunOnce(simdi, 0), mkkMemberOidList: oidListesi, subjectList: [],
+        fromDate: gunOnce(simdi, doldur ? LISTE_GUN : GERI_GUN), toDate: gunOnce(simdi, 0), mkkMemberOidList: oidListesi, subjectList: [],
       }),
     });
     if (!c.ok) throw new Error(`KAP ${c.status} döndü.`);
@@ -145,6 +149,7 @@ export async function kapKontrolEt(KV, { simdi, getir, gonder, veri, ayar }) {
     .sort((a, b) => b.no - a.no).slice(0, LISTE_EN_COK);
   if (JSON.stringify(liste) !== JSON.stringify(eskiListe)) await KV.put("kap_liste", JSON.stringify(liste));
   if (sonNo === null || enBuyuk > sonNo) await KV.put("kap_son", JSON.stringify(enBuyuk));
+  if (doldur) await KV.put("kap_gecmis", JSON.stringify(imza));
   await durumYaz(KV, simdi, { ok: true });
 
   const gonderilecek = ayar === "kapali" ? [] : yeniler.filter((k) => ayar === "hepsi" || k.onemli);

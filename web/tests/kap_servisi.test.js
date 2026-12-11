@@ -92,7 +92,7 @@ describe("kapZamani", () => {
 
 describe("kapKontrolEt", () => {
   it("izlenen hisselerin şirket kodlarıyla son 3 günü tek istekte sorar", async () => {
-    const KV = sahteKV({ kap_semboller: ["THYAO", "ASELS", "YOKSIRKET"], kap_son: 100 });
+    const KV = sahteKV({ kap_semboller: ["THYAO", "ASELS", "YOKSIRKET"], kap_son: 100, kap_gecmis: "ASELS,THYAO,YOKSIRKET" });
     const k = kap([]);
     await kapKontrolEt(KV, { simdi: saat(10), getir: k.getir, gonder: pushKaydi().gonder, veri: VERI });
     expect(k.istekler).toHaveLength(1);
@@ -100,6 +100,18 @@ describe("kapKontrolEt", () => {
     expect(k.istekler[0].govde).toEqual({
       fromDate: "2026-12-08", toDate: "2026-12-11", mkkMemberOidList: ["oid-thy", "oid-asl"], subjectList: [],
     });
+  });
+
+  it("hisse listesi ilk kez ya da değişince son 30 günü doldurur, sonra 3 güne döner", async () => {
+    const KV = sahteKV({ kap_semboller: ["THYAO"] });
+    const k = kap([]);
+    const bag = { simdi: saat(10), getir: k.getir, gonder: pushKaydi().gonder, veri: VERI };
+    await kapKontrolEt(KV, bag);
+    await kapKontrolEt(KV, bag);
+    expect(k.istekler.map((i) => i.govde.fromDate)).toEqual(["2026-11-11", "2026-12-08"]);
+    await KV.put("kap_semboller", JSON.stringify(["THYAO", "ASELS"]));
+    await kapKontrolEt(KV, bag);
+    expect(k.istekler.at(-1).govde.fromDate).toBe("2026-11-11");
   });
 
   it("izlenen hisse yoksa KAP'a gidilmez", async () => {
