@@ -8,6 +8,7 @@ import {
   CrosshairMode,
 } from "lightweight-charts";
 import { RSI_ALT, RSI_UST } from "./ayarlar.js";
+import { cizimKatmani } from "./cizim_katmani.js";
 
 const PANELLER = [
   { ad: "Fiyat", oran: 0.56 },
@@ -91,6 +92,7 @@ export function grafikOlustur(kap) {
   gozlemci.observe(kap);
 
   let son = [];
+  const cizim = cizimKatmani(chart, s.mum, () => son.map((g) => g.tarih));
 
   function temaUygula() {
     const r = renkler();
@@ -143,6 +145,7 @@ export function grafikOlustur(kap) {
   return {
     guncelle,
     temaUygula,
+    cizim,
     yokEt() {
       gozlemci.disconnect();
       chart.remove();
