@@ -9,6 +9,7 @@ on:
     paths:
       - "web/**"
       - "!web/bildirim/**"
+      - "!web/zamanlayici/**"
   workflow_dispatch:
 
 # Toplayıcının kuyruğuna girmesin (aynı grupta bekleyen toplayıcı çalışması iptal olurdu).

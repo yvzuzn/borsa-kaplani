@@ -1,0 +1,13 @@
+# Yedek zamanlayıcı (ayrı Worker, ücretsiz plan): toplayıcıyı GitHub'da başlatır.
+# Yayın: .github/workflows/toplayici.yml "Yedek zamanlayıcıyı kur" adımı.
+name = "borsa-kaplani-zamanlayici"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+# İnternete açık adresi yok; yalnız zamanlayıcıyla çalışır.
+workers_dev = false
+preview_urls = false
+
+# UTC (İstanbul = UTC+3): 10:15, 12:15, 15:15 ve 18:45, hafta içi. toplayici.yml ile aynı saatler.
+# Ücretsiz plan hesapta en çok 5 zamanlayıcı: bildirim 1 + bu 2.
+[triggers]
+crons = ["15 7,9,12 * * 1-5", "45 15 * * 1-5"]
