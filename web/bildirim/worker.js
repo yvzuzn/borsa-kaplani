@@ -8,10 +8,13 @@
 //   * RSI alarmları toplayıcının her çalışmada yüklediği günlük RSI ile kontrol edilir.
 //   * Kapanış çalışmasının yüklediği akşam özeti bir kez gönderilir (ayarlardan kapatılabilir).
 //   * Telefonun gönderdiği hisselerin (portföy + izleme) yeni KAP duyuruları bildirilir (kap.js).
-// KV anahtarları: vapid, abonelikler, alarmlar, ayarlar, piyasa_verisi (toplayıcı yazar), aksam_gonderilen,
-// kap_semboller, kap_son, kap_liste, kap_durum.
+// KV anahtarları: ortak vapid, piyasa_verisi (toplayıcı yazar), kullanicilar; kullanıcı başına abonelikler,
+// alarmlar, ayarlar, aksam_gonderilen, kap_semboller, kap_son, kap_liste, kap_gecmis, kap_durum. Sahibin
+// (Yavuz) kayıtları önekisiz, diğer girişli kullanıcılarınki "k:<kimlik>:" önekli (ortak.js kullaniciKV).
 import { pushGonder } from "./webpush.js";
-import { aboneliklerOku, ayarlarOku, herkeseGonder, vapidGetir } from "./ortak.js";
+import {
+  aboneliklerOku, ayarlarOku, herkeseGonder, KIMLIK, kullaniciKaydet, kullaniciKV, kullanicilarOku, vapidGetir,
+} from "./ortak.js";
 import { PARCA, satirAyikla } from "../functions/api/canli.js";
 import { sayiBicimle, tlBicimle } from "../src/bicim.js";
 import { KAP_AYARLARI, kapKontrolEt } from "./kap.js";
@@ -68,7 +71,11 @@ const gecerliAbonelik = (a) =>
   typeof a?.keys?.p256dh === "string" && typeof a?.keys?.auth === "string";
 
 export async function istekIsle(istek, env, { gonder = pushGonder } = {}) {
-  const { KV } = env;
+  // Kullanıcı başına kayıt (Pages köprüsü ekler; sahipte başlık yok).
+  const kimlik = istek.headers.get("x-bk-kullanici");
+  if (kimlik !== null && !KIMLIK.test(kimlik)) return json({ hata: "Geçersiz kullanıcı." }, 400);
+  const KV = kullaniciKV(env.KV, kimlik);
+  if (kimlik && istek.method !== "GET") await kullaniciKaydet(env.KV, kimlik);
   const yol = new URL(istek.url).pathname.replace(/\/+$/, "").split("/").pop();
   const m = istek.method;
 
@@ -211,9 +218,7 @@ async function aksamOzetiGonder(KV, { simdi, gonder, veri }) {
   return true;
 }
 
-export async function zamanlanmisIsle(env, { simdi = new Date(), getir = fetch, gonder = pushGonder } = {}) {
-  const { KV } = env;
-  const veri = await KV.get("piyasa_verisi", "json");
+async function kullaniciIcinIsle(KV, { simdi, getir, gonder, veri }) {
   const tetiklenen = await alarmlariKontrolEt(KV, { simdi, getir, gonder, veri });
   const aksam = await aksamOzetiGonder(KV, { simdi, gonder, veri });
   let kap;
@@ -223,6 +228,20 @@ export async function zamanlanmisIsle(env, { simdi = new Date(), getir = fetch, 
     kap = { bildirilen: 0, hata: String(h?.message ?? h) };
   }
   return { tetiklenen, aksam, kap };
+}
+
+/** Her kullanıcı (sahip + kayıtlı diğerleri) yalnız kendi alarm, özet ve KAP bildirimini alır. */
+export async function zamanlanmisIsle(env, { simdi = new Date(), getir = fetch, gonder = pushGonder } = {}) {
+  const veri = await env.KV.get("piyasa_verisi", "json");
+  const sonuclar = {};
+  for (const kimlik of ["", ...(await kullanicilarOku(env.KV))]) {
+    try {
+      sonuclar[kimlik || "sahip"] = await kullaniciIcinIsle(kullaniciKV(env.KV, kimlik), { simdi, getir, gonder, veri });
+    } catch (h) {
+      sonuclar[kimlik || "sahip"] = { hata: String(h?.message ?? h) }; // biri çökse diğerleri sürsün
+    }
+  }
+  return { ...sonuclar.sahip, kullanicilar: sonuclar };
 }
 
 export default {

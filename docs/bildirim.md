@@ -27,6 +27,9 @@ Alarm tutunca (ör. "THYAO fiyatı 300 TL üstüne çıkarsa") uygulama kapalıy
   "Önemliler / Hepsi / Bildirme" seçilir. Son 6 saatten eski duyuru bildirilmez (yeni eklenen hissenin geçmişi
   yağmasın); bir turda en çok 5 bildirim, fazlası tek özet. KAP'ın şirket kimlikleri toplayıcının
   `src/kap_sirketler.py` adımıyla (açılış + kapanış, tek istek) gelir.
+- Kullanıcı başına ayrı (2026-12-11): girişli her kişinin kendi telefon aboneliği, alarmları, ayarları ve KAP
+  hisseleri var; herkes yalnız kendi bildirimini alır. Pages köprüsü e-postadan türeyen kimliği sunucuda ekler
+  (istemci taklit edemez). Sahibin kayıtları eski yerinde kaldı, taşıma gerekmedi.
 - Servisin internete açık adresi yok; uygulama ona yalnız e-posta koduyla giriş yapılmış oturumla ulaşır.
 
 ## Kurulum (otomatik)

@@ -24,3 +24,30 @@ export async function herkeseGonder(KV, yuk, gonder) {
   return { gonderilen: sonuclar.filter((s) => s.ok).length, abone: abonelikler.length };
 }
 
+
+// Kullanıcı başına kayıt: sahip (eski kayıtlar) önekisiz, diğerleri "k:<kimlik>:" önekiyle.
+// VAPID anahtarı, toplayıcının verisi ve kullanıcı listesi ortaktır.
+const ORTAK_ANAHTARLAR = new Set(["vapid", "piyasa_verisi", "kullanicilar"]);
+export const KIMLIK = /^[0-9a-f]{24}$/;
+export const EN_COK_KULLANICI = 20;
+
+export function kullaniciKV(KV, kimlik) {
+  if (!kimlik) return KV;
+  const ad = (k) => (ORTAK_ANAHTARLAR.has(k) ? k : `k:${kimlik}:${k}`);
+  return {
+    get: (k, tur) => KV.get(ad(k), tur),
+    put: (k, deger) => KV.put(ad(k), deger),
+    delete: (k) => KV.delete(ad(k)),
+  };
+}
+
+export const kullanicilarOku = async (KV) =>
+  ((await KV.get("kullanicilar", "json")) ?? []).filter((k) => KIMLIK.test(k)).slice(0, EN_COK_KULLANICI);
+
+export async function kullaniciKaydet(KV, kimlik) {
+  if (!kimlik) return;
+  const liste = await kullanicilarOku(KV);
+  if (!liste.includes(kimlik) && liste.length < EN_COK_KULLANICI) {
+    await KV.put("kullanicilar", JSON.stringify([...liste, kimlik]));
+  }
+}
