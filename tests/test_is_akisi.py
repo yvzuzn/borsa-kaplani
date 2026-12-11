@@ -90,6 +90,12 @@ def test_model_portfoy_durumu_ayni_kalici_arsivde():
     assert sanal_portfoy.ARSIV.parent == karne.ARSIV_KLASORU
 
 
+def test_ogrenme_gunlugu_ayni_kalici_arsivde():
+    """Düzeltme modelinin karar günlüğü önbellek silinse de kalsın (karne dalı)."""
+    from src import karne, ogrenme
+    assert ogrenme.ARSIV_KLASORU == karne.ARSIV_KLASORU
+
+
 def test_bilanco_dali_okunur_ve_gece_toplanir():
     al = adim("Bilanço verisini al")
     assert "ref: bilanco" in al and "path: bilanco" in al and "continue-on-error: true" in al
