@@ -180,7 +180,14 @@ jobs:
             exit 1
           fi
           sed -i "s/__KV_ID__/$ID/" web/bildirim/wrangler.toml
-          (cd web/bildirim && npx --yes wrangler@4 deploy)
+          # Yeni Worker'ın ilk kurulumunda Cloudflare, yüklemeden hemen sonraki ayar isteğinde
+          # Worker'ı henüz görmeyebiliyor ("This Worker does not exist", 10007): birkaç kez dene.
+          for deneme in 1 2 3 4; do
+            if (cd web/bildirim && npx --yes wrangler@4 deploy); then break; fi
+            if [ "$deneme" = 4 ]; then exit 1; fi
+            echo "Kurulum tamamlanmadı, $((deneme * 10)) sn sonra yeniden deneniyor."
+            sleep $((deneme * 10))
+          done
           if [ -f bildirim.json ]; then
             api -X PUT -H "content-type: text/plain" "$KOK/$ID/values/piyasa_verisi" --data-binary @bildirim.json \
               | jq -c '{success, errors}'
