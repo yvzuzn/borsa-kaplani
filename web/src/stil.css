@@ -809,7 +809,28 @@ body::after {
   border-top: 2.5px solid var(--vurgu); }
 .lejant.referans { border-top: 1.5px dashed var(--soluk); }
 .lejant.yari { border-top: 1px solid var(--cizgi); }
-.performans .geri { display: inline-block; margin-top: 8px; }
+.performans .hata-sec { --sutun: 2; }
+/* Hatalardan öğrenme */
+.ogrenme-kart { margin-top: 14px; padding: 12px 14px; background: var(--yuzey); border-radius: 14px; }
+.ogrenme-kart .rozet[data-ton="yukselis"] { color: #fff; background: var(--yukselis); }
+.ogrenme-neden { margin: 4px 0 8px; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.ogrenme-onem-baslik { margin-top: 12px; }
+.ogrenme-onem { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.ogrenme-onem li { display: grid; grid-template-columns: 1fr 34% 3em; gap: 8px; align-items: center; padding: 3px 0; }
+.ogrenme-onem b { text-align: right; font-variant-numeric: tabular-nums; }
+.onem-cubuk { height: 8px; border-radius: 4px; background: var(--izgara); position: relative; overflow: hidden; }
+.onem-cubuk::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--pay); background: var(--vurgu); border-radius: 4px; }
+.hata-boyut { margin-top: 8px; padding: 4px 12px; background: var(--yuzey); border-radius: 12px; }
+.hata-boyut summary { cursor: pointer; padding: 8px 0; font-weight: 650; }
+.hata-boyut .rozet { margin-left: 2px; font-size: 11px; }
+.ogrenme-gunluk { margin: 8px 0 0; padding: 0; list-style: none; }
+.ogrenme-gunluk li { padding: 10px 12px; margin-bottom: 6px; background: var(--yuzey); border-radius: 12px; font-size: 14px; }
+.ogrenme-gunluk li.dipnot { background: none; padding: 4px 2px; }
+.ogrenme-gunluk li[data-olay="devreye girdi"] { box-shadow: inset 3px 0 0 var(--yukselis); }
+.ogrenme-gunluk li[data-olay="kapandı"] { box-shadow: inset 3px 0 0 var(--dusus); }
+.gunluk-tarih { display: block; font-size: 12px; color: var(--soluk); }
+.gunluk-neden { display: block; margin-top: 2px; color: var(--soluk); font-size: 13px; line-height: 1.4; }
+.ogrenme-notu { margin: 6px 0 0; font-size: 13px; color: var(--soluk); }
 /* --- Portföy risk araçları ----------------------------------------------- */
 .zarar-kes { display: block; color: var(--soluk); font-size: 11px; font-weight: 500; }
 tr[data-zarar-kes="tetiklendi"] .zarar-kes { color: var(--dusus); font-weight: 700; }

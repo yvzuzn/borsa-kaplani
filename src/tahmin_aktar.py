@@ -45,6 +45,7 @@ from src.tahmin.yon import (
     LightGBMYonModel, benzer_gun_orani, guncel_olasilik, kalibrasyon_hukmu, olasilik_kalibrasyonu, walk_forward_yon,
     yon_degerlendir, yon_hukmu,
 )
+from src.ogrenme import gecmis_klasoru, hisse_gecmisi
 from src.takvim import sonraki_is_gunleri
 from src.veri import gunluk_veri_getir, sembol_normallestir
 from src import temel as temel_kurallari
@@ -82,6 +83,7 @@ class YetersizVeri(ValueError):
     """Hisse backtest'e yetecek kadar işlem görmedi (ör. yeni halka arz): tahmin üretilmez."""
 
 
+OGRENME_ALANI = "_ogrenme"
 EN_AZ_GUN = EGITIM_GUN + YON_UFUK + 1  # 1 yıllık eğitim + 5 günlük yön hedefi
 
 
@@ -237,8 +239,11 @@ def tahmin_verisi(df: pd.DataFrame, sembol: str, temel: dict | None = None,
 
     # 3b) Ertesi gün: %80 yüzde aralığı + geçmiş isabeti, 1 günlük yön olasılığı
     ertesi = ertesi_gun_araligi(df)
+    ogrenme = [hisse_gecmisi(df, yon_sonuc, YON_UFUK, yon["olasilik"], yon["gerceklesen"])]
     if ertesi is not None:
-        ertesi["yon"], _ = _yon_ozeti(df, 1, esik)
+        ertesi["yon"], yon1_sonuc = _yon_ozeti(df, 1, esik)
+        ogrenme.append(hisse_gecmisi(df, yon1_sonuc, 1, ertesi["yon"]["olasilik"],
+                                     ertesi["yon"]["gerceklesen"]))
 
     # 3c) Beklenen % değişim (1 ve 5 gün), %80 aralığı ve geçmiş isabeti
     beklenen = beklenen_ozeti(df, esik)
@@ -289,7 +294,11 @@ def tahmin_verisi(df: pd.DataFrame, sembol: str, temel: dict | None = None,
                          "ufuk_ay": temel_kurallari.TEMEL_UFUK_AY}
     # 6) Analiz özeti: her etken 10 üzerinden (geçmişte gerçekleşen yükselme oranından)
     veri["analiz"] = analiz_ozeti(veri)
-    return _temizle(veri)
+    veri = _temizle(veri)
+    # 7) Hatalardan öğrenme (src/ogrenme.py) için geçmiş tahminler ve o günkü koşullar.
+    # Yayınlanan dosyaya girmez: main() ayrı bir CSV'ye yazar.
+    veri[OGRENME_ALANI] = pd.concat(ogrenme, ignore_index=True)
+    return veri
 
 
 def liste_ozeti(veri: dict) -> dict | None:
@@ -368,6 +377,7 @@ def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic, temelci=Non
     if semboller is None:
         return 2
     klasor = Path(args.klasor)
+    ogrenme_klasoru = gecmis_klasoru(klasor)
     # Uygulamadaki "Tüm mum formasyonları" listesi: açıklamalar + BIST geçmişindeki başarı
     _json_yaz(klasor / "mum_formasyonlari.json", _temizle(mi.katalog_json(mi.istatistik_oku())))
     isci = max(1, min(args.isci, len(semboller)))
@@ -407,6 +417,7 @@ def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic, temelci=Non
             # tahmin yayında kalmasın; hisse atlanır, hata sayılmaz.
             ad = _soneksiz(sembol)
             (klasor / "tahmin" / f"{ad}.json").unlink(missing_ok=True)
+            (ogrenme_klasoru / f"{ad}.csv").unlink(missing_ok=True)
             ozete_beklenen_yaz(klasor, ad, None)
             if sicramalar:
                 return (f"{ad} atlandı: {sicramalar[-1]['tarih']} sıçraması sonrası veri "
@@ -414,6 +425,10 @@ def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic, temelci=Non
             return f"{ad} atlandı: {hata}"
         if sicramalar:
             veri["veri_baslangici"] = sicramalar[-1]["tarih"]
+        gecmis = veri.pop(OGRENME_ALANI, None)
+        if gecmis is not None:
+            ogrenme_klasoru.mkdir(parents=True, exist_ok=True)
+            gecmis.to_csv(ogrenme_klasoru / f"{veri['sembol']}.csv", index=False, float_format="%.6g")
         yol = klasor / "tahmin" / f"{veri['sembol']}.json"
         _json_yaz(yol, veri)
         ozete_beklenen_yaz(klasor, veri["sembol"], liste_ozeti(veri))

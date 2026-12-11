@@ -31,7 +31,9 @@ def sahte_mum_istatistigi():
 
 @pytest.fixture(scope="module")
 def veri():
-    return ta.tahmin_verisi(ohlcv(), "thyao.is", mum_ist=sahte_mum_istatistigi())
+    v = ta.tahmin_verisi(ohlcv(), "thyao.is", mum_ist=sahte_mum_istatistigi())
+    v.pop(ta.OGRENME_ALANI)  # öğrenme geçmişi ayrı dosyaya gider (ayrı testte)
+    return v
 
 
 # --- Referans bant ----------------------------------------------------------------
@@ -458,3 +460,21 @@ def test_main_bilanco_klasorunden_okur(tmp_path):
             getirici=lambda s: ohlcv(600))
     v = json.loads((tmp_path / "tahmin" / "THYAO.json").read_text(encoding="utf-8"))
     assert v["temel"]["oranlar"]["fk"] == pytest.approx(10.0)
+
+
+def test_ogrenme_icin_gecmis_tahminler_ayri_csvye_yazilir(tmp_path):
+    """Hatalardan öğrenme (src/ogrenme.py): her ufkun sızıntısız geçmiş ihtimali + bugünkü
+    tahmin + koşullar. Yayınlanan tahmin dosyasına girmez."""
+    df = ohlcv(600)
+    ta.main(["THYAO", "--klasor", str(tmp_path)], getirici=lambda s: df)
+    v = json.loads((tmp_path / "tahmin" / "THYAO.json").read_text(encoding="utf-8"))
+    assert ta.OGRENME_ALANI not in v
+    g = pd.read_csv(tmp_path / "_ogrenme" / "THYAO.csv")
+    assert set(g["ufuk"]) == {1, 5}
+    for u, y in ((5, v["yon"]), (1, v["ertesi_gun"]["yon"])):
+        gu = g[g["ufuk"] == u]
+        bugun = gu.iloc[-1]
+        assert bugun["tarih"] == v["tarih"] and np.isnan(bugun["gercek"])
+        assert bugun["ihtimal"] == pytest.approx(y["gerceklesen"], abs=1e-3)
+        assert gu["gercek"].iloc[:-1].isin([0, 1]).all()
+        assert gu["ihtimal"].notna().sum() > 100

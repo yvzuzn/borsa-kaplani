@@ -210,8 +210,11 @@ export async function tahminEkraniKur(kok, {
     $("sonuc").hidden = sutunlar.length === 0;
     $("sonuc-ufuklar").innerHTML = sutunlar.join("");
     const ornek = veri.yon?.gerceklesen_ornek ?? veri.ertesi_gun?.yon?.gerceklesen_ornek ?? 40;
+    const notlar = [["Yarın", veri.ertesi_gun?.yon?.ogrenme_notu], ["5 iş günü", veri.yon?.ogrenme_notu]]
+      .filter(([, n]) => n).map(([ad, n]) => `${ad}: ${n}`);
     $("sonuc-not").textContent = `Yüzde: model geçmiş 2 yılda bugünküne en yakın olasılığı verdiği ${ornek} ` +
-      `günde fiyatın gerçekten yükseldiği oran. Altındaki aralık %80 olasılıklı fiyat aralığı.`;
+      `günde fiyatın gerçekten yükseldiği oran. Altındaki aralık %80 olasılıklı fiyat aralığı.` +
+      (notlar.length ? ` ${notlar.join(" ")}` : "");
   }
 
   function bandiCiz() {

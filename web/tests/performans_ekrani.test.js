@@ -89,3 +89,43 @@ describe("Performans ekranı", () => {
     expect(kok.querySelector('[data-alan="temel-karne-kap"]').hidden).toBe(true);
   });
 });
+
+describe("Performans ekranı: hatalardan öğrenme", () => {
+  const OG = {
+    zaman: "2026-12-12T19:10:00+03:00", not: "",
+    ufuklar: {
+      1: { devrede: false, neden: "Fark şans olabilir.", agirlik: 0.1, test: {}, egitim: {}, onemler: [],
+        hatalar: { n: 0, boyutlar: [] } },
+      5: { devrede: true, neden: "Görmediği 200 günde iyileşti.", agirlik: 0.5, duzeltilen: 10, test: {}, egitim: {}, onemler: [],
+        hatalar: { n: 10, isabet: 50, boyutlar: [{ ad: "Sektör", gruplar: [{ ad: "Finans", n: 10, gun: 30, isabet: 40, fark: -10, anlamli: true }] }] } },
+    },
+    gunluk: [{ tarih: "2026-12-12", ufuk: 5, olay: "devreye girdi", devrede: true, neden: "Geçti.", agirlik: 0.5 }],
+  };
+  const KARNE_CANLI = { ...KARNE, ufuklar: { ...KARNE.ufuklar,
+    5: { ...KARNE.ufuklar[5], hatalar: { n: 3, isabet: 33, boyutlar: [{ ad: "Piyasa", gruplar: [{ ad: "Piyasa son 20 günde düşüşteyken", n: 3, gun: 3, isabet: 33, fark: 0, anlamli: false }] }] } } } };
+
+  async function kurO() {
+    document.body.innerHTML = '<section id="p"></section>';
+    const kok = document.getElementById("p");
+    await performansEkraniKur(kok, { karneGetir: async () => KARNE_CANLI, ogrenmeGetir: async () => OG });
+    return kok;
+  }
+
+  it("seçili ufkun durumunu, hata analizini ve günlüğünü gösterir; ufukla değişir", async () => {
+    const kok = await kurO();
+    expect(kok.querySelector('[data-alan="ogrenme-kap"]').hidden).toBe(false);
+    expect(kok.querySelector('[data-alan="neden"]').textContent).toContain("şans");
+    kok.querySelector('[data-ufuk="5"]').click();
+    expect(kok.querySelector('[data-alan="neden"]').textContent).toContain("iyileşti");
+    expect(kok.querySelector('[data-alan="hatalar"]').textContent).toContain("Finans");
+    expect(kok.querySelector('[data-alan="gunluk"]').textContent).toContain("Devreye girdi");
+    kok.querySelector('[data-hata="canli"]').click();
+    expect(kok.querySelector('[data-alan="hatalar"]').textContent).toContain("düşüşteyken");
+  });
+
+  it("öğrenme verisi yoksa bölüm gizli, karne yine çalışır", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector('[data-alan="ogrenme-kap"]').hidden).toBe(true);
+    expect(kok.querySelector('[data-alan="toplam"]').textContent).toContain("%57");
+  });
+});

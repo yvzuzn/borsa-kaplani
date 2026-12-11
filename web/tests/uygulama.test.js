@@ -54,7 +54,7 @@ describe("uygulama iskeleti (denetim #23)", () => {
   it("her alt sekmede okunaklı ad ve büyük, ekran okuyucudan gizli bir simge vardır", () => {
     const { kok } = kur("");
     const sekmeler = [...kok.querySelectorAll(".sekmeler a")];
-    expect(sekmeler.length).toBe(8);
+    expect(sekmeler.length).toBe(9);
     for (const a of sekmeler) {
       const simge = a.querySelector("svg.sekme-simge");
       expect(simge).not.toBeNull();
@@ -83,7 +83,7 @@ describe("uygulama iskeleti (denetim #23)", () => {
     expect(gorunen(kok)).toEqual(["haberler-ekrani"]);
     expect(kurucular.haberler.mock.calls[0][1].radarGetir).toBe(v.radarGetir);
     const sekmeler = [...kok.querySelectorAll("[data-sekme]")].map((a) => a.dataset.sekme);
-    expect(sekmeler.slice(-3)).toEqual(["tahmin", "haberler", "asistan"]);
+    expect(sekmeler.slice(-4)).toEqual(["tahmin", "haberler", "performans", "asistan"]);
     expect(kok.querySelector('[data-sekme="haberler"]').textContent).toBe("Haberler");
   });
 
