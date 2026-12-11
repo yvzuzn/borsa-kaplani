@@ -1,0 +1,19 @@
+name: teshis
+on: push
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for q in "range=1d&interval=5m" "range=5d&interval=15m" "range=1mo&interval=1h"; do
+            curl -s -A "Mozilla/5.0" "https://query1.finance.yahoo.com/v8/finance/chart/THYAO.IS?$q&includePrePost=false" -o c.json
+            python3 - "$q" <<'PY'
+          import json,sys
+          d=json.load(open("c.json"));r=d["chart"]["result"][0];m=r["meta"]
+          print(sys.argv[1], {k:m.get(k) for k in ["exchangeTimezoneName","gmtoffset","regularMarketTime","regularMarketPrice","dataGranularity","range","currentTradingPeriod"]})
+          ts=r.get("timestamp",[]);q=r["indicators"]["quote"][0]
+          print("n",len(ts),"nulls",sum(1 for x in q["close"] if x is None))
+          for i in list(range(3))+list(range(len(ts)-3,len(ts))):
+            print(ts[i],q["open"][i],q["high"][i],q["low"][i],q["close"][i],q["volume"][i])
+          PY
+          done
