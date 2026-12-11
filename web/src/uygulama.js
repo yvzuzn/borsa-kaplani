@@ -20,6 +20,7 @@ import * as veri from "./veri.js";
 import { hisseAdresi, rotaCoz } from "./yonlendirme.js";
 import { tazelikMetni } from "./tazelik.js";
 import { canliKaynagi, canliVeri } from "./canli.js";
+import { gunIciKaynagi } from "./gunici.js";
 
 export const EKRANLAR = ["piyasa", "portfoy", "deneme", "model", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan", "performans"];
 // Alt sekmeler: [rota, görünen ad, simge çizgileri (24×24, çizgi stili)].
@@ -62,6 +63,9 @@ export function uygulamaKur(kok, {
   },
   v = veri,
   grafikOlustur = null,
+  gunIciGrafikOlustur = null,
+  // Gün içi mumlar (/api/gunici); gerçek veri katmanında varsayılan açık.
+  gunIciGetir = v === veri ? gunIciKaynagi().getir : null,
   portfoyDeposuOlustur = portfoyDeposu,
   konum = globalThis.location,
   pencere = globalThis,
@@ -135,7 +139,7 @@ export function uygulamaKur(kok, {
     alarmlar: () => ({ alarmlar, ozetGetir: v.ozetGetir, kontrolEt: bildirim.kontrolEt, bildirimler }),
     hisse: (rota) => ({
       listeGetir: v.listeGetir, hisseGetir: v.hisseGetir, haberGetir: v.haberGetir,
-      grafikOlustur, depo, sembol: rota.sembol,
+      grafikOlustur, depo, sembol: rota.sembol, gunIciGetir, gunIciGrafikOlustur,
     }),
     tahmin: (rota) => ({
       listeGetir: v.listeGetir, tahminGetir: v.tahminGetir, gelismeGetir: v.gelismeGetir,

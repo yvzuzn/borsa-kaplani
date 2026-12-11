@@ -929,3 +929,21 @@ tr[data-zarar-kes="tetiklendi"] td.sembol { box-shadow: inset 3px 0 0 var(--dusu
 .temel-kurallar li { border-left: 3px solid var(--cizgi, rgba(127, 127, 127, 0.35)); padding: 0.3rem 0 0.3rem 0.6rem; margin-bottom: 0.45rem; }
 .temel-kurallar li[data-ton="yukselis"] { border-left-color: var(--yukselis, #1a9e5a); }
 .temel-kurallar li p { margin: 0.1rem 0; }
+
+/* Gün içi grafik: mum süresi seçimi, kaynak notu ve çizim araçları. */
+.mum-secimi { display: flex; gap: 6px; margin: 10px 0 2px; }
+.mum-secimi[hidden] { display: none; }
+.mum-secimi button, .cizim-araclari button {
+  padding: 6px 11px;
+  border: 1px solid var(--izgara); border-radius: 999px;
+  background: none; color: var(--soluk);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.mum-secimi button[aria-pressed="true"], .cizim-araclari button[aria-pressed="true"] {
+  color: var(--murekkep); border-color: var(--vurgu); background: var(--izgara);
+}
+.grafik[hidden] { display: none; }
+.gunici-not { margin: 8px 2px 0; font-size: 12px; color: var(--soluk); }
+.cizim-araclari { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.cizim-ipucu { margin: 8px 2px 0; font-size: 13px; color: var(--vurgu); }
+.lejant[hidden] { display: none; }

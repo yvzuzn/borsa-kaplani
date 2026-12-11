@@ -1,5 +1,6 @@
 import "./stil.css";
 import { grafikOlustur } from "./grafik.js";
+import { gunIciGrafikOlustur } from "./gunici_grafik.js";
 import { oturumBittiDinleyicisi } from "./giris.js";
 import { uygulamaKur } from "./uygulama.js";
 import { acilisRotasi } from "./yonlendirme.js";
@@ -12,7 +13,7 @@ if (acilis !== location.hash) history.replaceState(null, "", acilis);
 // Açılış efekti üstte oynarken uygulama altta kurulur (veri beklenmez).
 acilisKur(document);
 
-const uygulama = uygulamaKur(document.getElementById("uygulama"), { grafikOlustur });
+const uygulama = uygulamaKur(document.getElementById("uygulama"), { grafikOlustur, gunIciGrafikOlustur });
 uygulama.goster();
 uygulama.bildirim.baslat();
 uygulama.bildirimEsitle();

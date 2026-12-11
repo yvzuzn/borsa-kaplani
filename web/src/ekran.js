@@ -6,8 +6,23 @@ import { araligaKes, aramaOnerileri, rsiTonu, sembolTemizle } from "./hesap.js";
 import { VeriYokHatasi } from "./veri.js";
 import { RSI_YAZI } from "./metinler.js";
 import { haberKartiHtml } from "./haber.js";
+import { GUN_ICI_ARALIKLARI, gunIciMi, mumAdi, IST_FARK_SN } from "./gunici.js";
+import { cizimDeposu } from "./cizim.js";
 
-const SABLON = `
+const AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+/** Mumun başlangıç zamanı (UTC saniye) → "10 Ara 18:00" (İstanbul). */
+function mumZamani(t) {
+  const d = new Date((t + IST_FARK_SN) * 1000);
+  const iki = (x) => String(x).padStart(2, "0");
+  return `${d.getUTCDate()} ${AYLAR[d.getUTCMonth()]} ${iki(d.getUTCHours())}:${iki(d.getUTCMinutes())}`;
+}
+const CIZIM_IPUCU = {
+  yatay: "Çizginin geçeceği fiyata dokun.",
+  trend: "Trend çizgisinin ilk noktasına dokun.",
+  trend2: "İkinci noktaya dokun.",
+};
+
+const sablon = (araliklar) => `
   <header class="ust">
     <p class="marka">Borsa Kaplanı</p>
     <form class="arama" role="search" autocomplete="off">
@@ -29,14 +44,24 @@ const SABLON = `
       <div class="hucre"><dt>RSI (14)</dt>
         <dd><span data-alan="rsi">–</span><span class="rozet" data-alan="rsi-sinyal"></span></dd></div>
     </dl>
-    <div class="araliklar" role="group" aria-label="Tarih aralığı">
-      ${ARALIKLAR.map(
+    <div class="araliklar" style="grid-template-columns: repeat(${araliklar.length}, 1fr)" role="group" aria-label="Tarih aralığı">
+      ${araliklar.map(
         (a) => `<button type="button" data-aralik="${a.kod}" aria-label="${a.ad}" aria-pressed="false">${a.kod}</button>`
       ).join("")}
     </div>
+    <div class="mum-secimi" data-alan="mum-secimi" role="group" aria-label="Mum süresi" hidden></div>
     <p class="mesaj" data-alan="mesaj" role="status" hidden></p>
     <div class="grafik" data-alan="grafik"></div>
-    <ul class="lejant" aria-label="Grafikteki çizgiler">
+    <div class="grafik" data-alan="gunici-grafik" hidden></div>
+    <p class="gunici-not" data-alan="gunici-not" hidden></p>
+    <div class="cizim-araclari" role="group" aria-label="Çizim araçları">
+      <button type="button" data-arac="yatay" aria-pressed="false">Yatay çizgi</button>
+      <button type="button" data-arac="trend" aria-pressed="false">Trend çizgisi</button>
+      <button type="button" data-islem="geri">Geri al</button>
+      <button type="button" data-islem="temizle">Temizle</button>
+    </div>
+    <p class="cizim-ipucu" data-alan="cizim-ipucu" role="status" hidden></p>
+    <ul class="lejant" data-alan="lejant" aria-label="Grafikteki çizgiler">
       <li><i class="renk renk-sma20"></i>SMA 20</li>
       <li><i class="renk renk-sma50"></i>SMA 50</li>
       <li><i class="renk renk-bant"></i>Bollinger (20, 2)</li>
@@ -49,8 +74,13 @@ const SABLON = `
 `;
 
 
-export async function hisseEkraniKur(kok, { listeGetir, hisseGetir, haberGetir = null, grafikOlustur, depo, sembol: istenen = null }) {
-  kok.innerHTML = SABLON;
+export async function hisseEkraniKur(kok, {
+  listeGetir, hisseGetir, haberGetir = null, grafikOlustur, depo, sembol: istenen = null,
+  gunIciGetir = null, gunIciGrafikOlustur = null, yenilemeMs = 60_000,
+}) {
+  const gunIciVar = Boolean(gunIciGetir && gunIciGrafikOlustur);
+  const tumAraliklar = [...(gunIciVar ? GUN_ICI_ARALIKLARI : []), ...ARALIKLAR];
+  kok.innerHTML = sablon(tumAraliklar);
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
   const kutu = kok.querySelector("#ara");
   const form = kok.querySelector("form");
@@ -58,9 +88,57 @@ export async function hisseEkraniKur(kok, { listeGetir, hisseGetir, haberGetir =
 
   let liste = [];
   let hisse = null;
-  let aralik = ARALIKLAR.some((a) => a.kod === depo.oku("aralik")) ? depo.oku("aralik") : VARSAYILAN_ARALIK;
+  let aralik = tumAraliklar.some((a) => a.kod === depo.oku("aralik")) ? depo.oku("aralik") : VARSAYILAN_ARALIK;
   let grafik = null;
+  let gunIciGrafik = null;
   let istekNo = 0;
+  let gunIciNo = 0;
+  const cizimler = cizimDeposu(depo);
+  let arac = null; // null | "yatay" | "trend"
+  let ilkNokta = null;
+
+  const vurguRengi = () => getComputedStyle(document.documentElement).getPropertyValue("--vurgu").trim() || "#f5a524";
+  const kip = () => (gunIciMi(aralik) ? "gunici" : "gunluk");
+  const aktifGrafik = () => (gunIciMi(aralik) ? gunIciGrafik : grafik);
+
+  function mumSecili(kod = aralik) {
+    const a = GUN_ICI_ARALIKLARI.find((x) => x.kod === kod);
+    const kayitli = Number(depo.oku(`mum.${kod}`));
+    return a.mumlar.includes(kayitli) ? kayitli : a.mumlar[0];
+  }
+
+  function cizimleriCiz() {
+    const g = aktifGrafik();
+    if (!g?.cizim || !hisse) return;
+    const c = cizimler.oku(hisse.sembol);
+    g.cizim.goster({ yataylar: c.yataylar, trendler: c.trendler[kip()] }, vurguRengi());
+  }
+
+  function aracSec(yeni) {
+    arac = yeni;
+    ilkNokta = null;
+    kok.querySelectorAll("[data-arac]").forEach((d) => d.setAttribute("aria-pressed", String(d.dataset.arac === arac)));
+    const ipucu = $("cizim-ipucu");
+    ipucu.textContent = arac ? CIZIM_IPUCU[arac] : "";
+    ipucu.hidden = !arac;
+  }
+
+  function dokunuldu({ zaman, fiyat }) {
+    if (!arac || !hisse) return;
+    const f = Math.round(fiyat * 100) / 100;
+    if (arac === "yatay") {
+      cizimler.yatayEkle(hisse.sembol, f);
+    } else if (!ilkNokta) {
+      ilkNokta = { zaman, fiyat: f };
+      $("cizim-ipucu").textContent = CIZIM_IPUCU.trend2;
+      return;
+    } else if (!cizimler.trendEkle(hisse.sembol, kip(), { t1: ilkNokta.zaman, f1: ilkNokta.fiyat, t2: zaman, f2: f })) {
+      $("cizim-ipucu").textContent = "İkinci nokta başka bir mumda olmalı. " + CIZIM_IPUCU.trend2;
+      return;
+    }
+    aracSec(null);
+    cizimleriCiz();
+  }
 
   function mesajGoster(metin) {
     $("mesaj").textContent = metin ?? "";
@@ -73,10 +151,64 @@ export async function hisseEkraniKur(kok, { listeGetir, hisseGetir, haberGetir =
     );
   }
 
+  function mumSeciminiYaz() {
+    const kutu = $("mum-secimi");
+    const a = GUN_ICI_ARALIKLARI.find((x) => x.kod === aralik);
+    kutu.hidden = !a;
+    if (!a) return;
+    const secili = mumSecili();
+    kutu.innerHTML = a.mumlar
+      .map((dk) => `<button type="button" data-mum="${dk}" aria-pressed="${dk === secili}">${mumAdi(dk)}</button>`)
+      .join("");
+  }
+
+  async function gunIciYukle() {
+    if (!hisse || !gunIciMi(aralik)) return;
+    const no = ++gunIciNo;
+    const sembol = hisse.sembol;
+    const mum = mumSecili();
+    const not = $("gunici-not");
+    try {
+      const veri = await gunIciGetir(sembol, aralik, mum);
+      if (no !== gunIciNo || !gunIciMi(aralik)) return;
+      const mumlar = veri?.mumlar ?? [];
+      gunIciGrafik.guncelle(mumlar);
+      cizimleriCiz();
+      mesajGoster(mumlar.length ? null : `${sembol} için gün içi mum yok (Yahoo bu aralıkta veri vermedi).`);
+      not.textContent = mumlar.length
+        ? `${veri.kaynak} · ${mumAdi(veri.mum_dk ?? mum)} mum · son mum ${mumZamani(mumlar.at(-1).t)} · saatler İstanbul`
+        : "";
+      not.hidden = !mumlar.length;
+    } catch (hata) {
+      if (no !== gunIciNo) return;
+      gunIciGrafik.guncelle([]);
+      not.hidden = true;
+      mesajGoster(hata.message);
+    }
+  }
+
   function grafigiCiz() {
     if (!hisse) return;
-    grafik ??= grafikOlustur($("grafik"));
+    const gunIci = gunIciMi(aralik);
+    $("grafik").hidden = gunIci;
+    $("gunici-grafik").hidden = !gunIci;
+    $("lejant").hidden = gunIci;
+    $("gunici-not").hidden = true;
+    mumSeciminiYaz();
+    if (gunIci) {
+      if (!gunIciGrafik) {
+        gunIciGrafik = gunIciGrafikOlustur($("gunici-grafik"));
+        gunIciGrafik.cizim?.tiklandiginda(dokunuldu);
+      }
+      gunIciYukle();
+      return;
+    }
+    if (!grafik) {
+      grafik = grafikOlustur($("grafik"));
+      grafik.cizim?.tiklandiginda(dokunuldu);
+    }
     grafik.guncelle(araligaKes(hisse.gunler, aralik));
+    cizimleriCiz();
   }
 
   function ozetiYaz() {
@@ -122,6 +254,7 @@ export async function hisseEkraniKur(kok, { listeGetir, hisseGetir, haberGetir =
       const yeni = await hisseGetir(sembol);
       if (no !== istekNo) return;
       hisse = yeni;
+      aracSec(null);
       depo.yaz("sembol", hisse.sembol);
       mesajGoster(null);
       ozetiYaz();
@@ -182,13 +315,48 @@ export async function hisseEkraniKur(kok, { listeGetir, hisseGetir, haberGetir =
       aralik = d.dataset.aralik;
       depo.yaz("aralik", aralik);
       araliklariIsaretle();
+      aracSec(null);
+      mesajGoster(null);
       grafigiCiz();
     })
   );
   araliklariIsaretle();
 
+  $("mum-secimi").addEventListener("click", (e) => {
+    const d = e.target.closest("[data-mum]");
+    if (!d) return;
+    depo.yaz(`mum.${aralik}`, d.dataset.mum);
+    mumSeciminiYaz();
+    gunIciYukle();
+  });
+  kok.querySelectorAll("[data-arac]").forEach((d) =>
+    d.addEventListener("click", () => aracSec(arac === d.dataset.arac ? null : d.dataset.arac)));
+  kok.querySelector('[data-islem="geri"]').addEventListener("click", () => {
+    if (!hisse) return;
+    aracSec(null);
+    cizimler.geriAl(hisse.sembol);
+    cizimleriCiz();
+  });
+  kok.querySelector('[data-islem="temizle"]').addEventListener("click", () => {
+    if (!hisse) return;
+    aracSec(null);
+    cizimler.temizle(hisse.sembol);
+    cizimleriCiz();
+  });
+
+  // Uygulama açıkken gün içi grafik dakikada bir yenilenir (sunucu da 60 sn önbellekler).
+  if (gunIciVar && yenilemeMs > 0) {
+    setInterval(() => {
+      if (gunIciMi(aralik) && kok.isConnected && document.visibilityState !== "hidden" && !kok.closest("[hidden]")) gunIciYukle();
+    }, yenilemeMs);
+  }
+
   const disari = {
-    temaDegisti: () => grafik?.temaUygula(),
+    temaDegisti: () => {
+      grafik?.temaUygula();
+      gunIciGrafik?.temaUygula();
+      cizimleriCiz();
+    },
     ac: (sembol) => (sembol && sembol !== hisse?.sembol ? hisseYukle(sembol) : Promise.resolve()),
   };
 

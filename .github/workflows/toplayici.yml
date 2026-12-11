@@ -1,4 +1,4 @@
-# Günde 4 kez veri toplar, web uygulamasını derler ve Cloudflare Pages'e yayınlar.
+# Günde 4 kez veri toplar, web uygulamasını derler ve Cloudflare Pages'e yayınlar. 
 # Gerekli depo gizli anahtarları (Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
 # Telefona bildirim servisi (web/bildirim) de aynı anahtarla kurulur; ek gizli anahtar gerekmez.
