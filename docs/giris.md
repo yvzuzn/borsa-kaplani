@@ -2,7 +2,22 @@
 
 Site (`borsa-kaplani.pages.dev`) açılınca önce giriş ekranı gelir: e-posta yazılır, o adrese
 8 haneli kod gider, kod yazılınca uygulama açılır. Telefon/tarayıcı oturumu **1 yıl** hatırlar.
-Yalnız `web/wrangler.toml` içindeki `GIRIS_EPOSTA` adresi girebilir.
+Yalnız `web/wrangler.toml` içindeki `GIRIS_EPOSTA` listesindeki adresler girebilir (virgülle).
+Listenin **ilk** adresi uygulama sahibidir (Yavuz, Resend hesabı).
+
+## Diğer kullanıcılar ve Pro (2026-12-11)
+
+- Listedeki diğer kişinin kodu da sahibin mailine gider ("X için giriş kodu"); sahip kodu ona
+  iletir. Resend'in deneme göndericisi yalnız hesap sahibine mail atabildiği için böyle; aynı
+  zamanda her yeni giriş sahibin onayından geçer.
+- Giren kişi önce **misafir**dir: yalnız Piyasa sekmesi açılır. Sunucu da yalnız
+  `piyasa.json`, `ozet.json`, `karne.json`, `meta.json` ve `/api/canli` verir, gerisi 403.
+- Sahip, Piyasa ekranının altındaki "Kullanıcılar ve Pro anahtarları" bölümünde her kişinin
+  anahtarını (XXXX-XXXX-XXXX) görür. Anahtar o kişinin e-postasına bağlıdır, saklanmaz; gizli
+  anahtardan türetilir. Kişi anahtarı girince 1 yıl tam erişim alır.
+- İptal: `PRO_IPTAL` (wrangler.toml) listesine adres eklenir → Pro hemen düşer, Piyasa kalır.
+  Kişiyi tamamen çıkarmak için `GIRIS_EPOSTA`'dan silinir → oturumu düşer.
+- Portföy, izleme ve alarmlar her kişinin kendi telefonunda durur; kimse başkasınınkini görmez.
 
 Tamamen ücretsiz, kart yok:
 - Kodlu giriş Cloudflare Pages Function'ı: `web/functions/_middleware.js` (ücretsiz kota içinde).
