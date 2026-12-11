@@ -103,3 +103,16 @@ def test_bilanco_dali_okunur_ve_gece_toplanir():
     gece = Path(".github/workflows/bilanco.yml").read_text(encoding="utf-8")
     assert "python -m src.bilanco" in gece and "git push origin HEAD:bilanco" in gece
     assert "contents: write" in gece and "push:" not in gece
+
+
+def test_yedek_zamanlayici_worker_ve_kurulumu():
+    # 2026-12-10/11: GitHub'ın kendi zamanlaması hiç tetiklenmedi; Cloudflare Cron yedeği.
+    toml = Path("web/zamanlayici/wrangler.toml").read_text(encoding="utf-8")
+    assert '"15 7,9,12 * * 1-5"' in toml and '"45 15 * * 1-5"' in toml
+    assert "workers_dev = false" in toml
+    kur = adim("Yedek zamanlayıcıyı kur")
+    assert "continue-on-error: true" in kur
+    assert "secrets.GH_TETIK_TOKEN" in kur and "wrangler@4 secret put GH_TETIK_TOKEN" in kur
+    assert "wrangler@4 deploy" in kur
+    # Anahtar eklenmediyse adım sessizce geçer (iş kırmızı olmaz).
+    assert 'if [ -z "$GH_TETIK_TOKEN" ]' in kur

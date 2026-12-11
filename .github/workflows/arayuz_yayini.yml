@@ -9,6 +9,7 @@ on:
     paths:
       - "web/**"
       - "!web/bildirim/**"
+      - "!web/zamanlayici/**"
       - ".github/workflows/arayuz_yayini.yml"
   workflow_dispatch:
 

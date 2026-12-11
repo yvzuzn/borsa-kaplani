@@ -160,6 +160,28 @@ jobs:
           echo "Anahtarın görebildiği hesaplar:"; api /accounts | jq -c '[.result[]? | .id]'
           echo "Pages erişimi:"; api "/accounts/$CF_HESAP/pages/projects" | jq -c '{success, errors, projeler: [.result[]?.name]}'
 
+      # Yedek zamanlayıcı (web/zamanlayici, ayrı Worker, ücretsiz): GitHub'ın kendi zamanlaması
+      # tetiklenmediği için Cloudflare Cron toplayıcıyı aynı saatlerde başlatır. Repo sırrı
+      # GH_TETIK_TOKEN (yalnız bu repoda Actions: Read and write) eklenmediyse adım geçilir.
+      - name: Yedek zamanlayıcıyı kur
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TETIK_TOKEN: ${{ secrets.GH_TETIK_TOKEN }}
+        run: |
+          if [ -z "$GH_TETIK_TOKEN" ]; then
+            echo "::notice::GH_TETIK_TOKEN sırrı yok; yedek zamanlayıcı kurulmadı."
+            exit 0
+          fi
+          cd web/zamanlayici
+          for deneme in 1 2 3; do
+            if npx --yes wrangler@4 deploy; then break; fi
+            if [ "$deneme" = 3 ]; then exit 1; fi
+            sleep $((deneme * 10))
+          done
+          printf '%s' "$GH_TETIK_TOKEN" | npx --yes wrangler@4 secret put GH_TETIK_TOKEN
+
       # Telefona anlık bildirim: ayrı Worker (web/bildirim, "borsa-kaplani-bildirim") + Workers KV,
       # ikisi de ücretsiz plan. KV ad alanı yoksa oluşturulur, kimliği wrangler.toml'a yazılır,
       # Worker kurulur ve RSI / akşam özeti verisi KV'ye yüklenir. Hata siteyi durdurmaz;
