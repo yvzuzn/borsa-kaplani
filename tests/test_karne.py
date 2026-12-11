@@ -213,3 +213,45 @@ def test_karne_temel_analiz_kurallarini_arsivler_ve_puanlar(tmp_path):
     assert g["kohortlar"][0]["tarih"] == "2026-12-03"
     assert g["kohortlar"][0]["hisse"] == 1            # yalnız AAA (F/K 10) Graham'ı sağlıyor
     assert g["kohortlar"][0]["fark"] == pytest.approx(10 - 5)
+
+
+# --- Hatalardan öğrenme: ham ihtimal ve koşullar arşivlenir, canlıda kıyaslanır ------------------
+
+def test_arsive_duzeltilmis_ve_ham_ihtimal_ile_kosullar_girer(tmp_path):
+    b = {**tahmin("2026-12-10", 52, 48.3, 0.1, 0.4), "ihtimal_5_ham": 60.0,
+         "baglam": {"sektor": "Sanayi", "rsi14": 55.0, "sma50_uzaklik": 0.02, "piyasa_getiri20": -0.01}}
+    k.arsive_ekle(ozet(THYAO=b), tmp_path)
+    kayit = k.arsiv_oku(tmp_path)["2026-12-10"]["THYAO"]
+    assert kayit["ihtimal_5"] == 48.3 and kayit["ihtimal_5_ham"] == 60.0
+    assert "ihtimal_1_ham" not in kayit
+    assert kayit["baglam"]["sektor"] == "Sanayi"
+
+
+def _gunler(n, bas="2026-11-02"):
+    return [d.date().isoformat() for d in pd.bdate_range(bas, periods=n)]
+
+
+def test_canli_kiyas_duzeltilmis_ham_tahminden_iyi_mi():
+    # Her gün iki hisse: A yükselir, B düşer. Ham hep 60 der; düzeltilmiş B'yi 40'a çeker.
+    gunler = _gunler(30)
+    kayitlar = {g: {"A": {"ihtimal_1": 60, "ihtimal_1_ham": 60},
+                    "B": {"ihtimal_1": 40, "ihtimal_1_ham": 60,
+                          "baglam": {"sektor": "Finans", "rsi14": 75.0, "sma50_uzaklik": 0.1, "piyasa_getiri20": 0.02}}}
+                for g in gunler[:-1]}
+    a = tablo([100 + i for i in range(30)], bas=gunler[0])
+    b = tablo([100 - i for i in range(30)], bas=gunler[0])
+    v = k.karne_verisi(kayitlar, {"A": a, "B": b}, datetime(2026, 12, 11, 19, tzinfo=IST))
+    og = v["ufuklar"]["1"]["ogrenme"]
+    assert og["gun"] == 29 and og["n"] == 58
+    assert og["brier_yeni"] < og["brier_ham"]
+    assert og["isabet_yeni"] == 100 and og["isabet_ham"] == 50
+    assert og["p_kotu"] > 0.5     # düzeltme kötü değil
+    hat = v["ufuklar"]["1"]["hatalar"]
+    assert hat["n"] == 58
+    assert any(bd["ad"] == "Sektör" for bd in hat["boyutlar"])
+
+
+def test_canli_kiyas_duzeltme_yokken_bos():
+    kayitlar = {"2026-12-01": {"A": {"ihtimal_1": 60}}}
+    v = k.karne_verisi(kayitlar, {"A": tablo([100, 101, 102])}, datetime(2026, 12, 11, 19, tzinfo=IST))
+    assert v["ufuklar"]["1"]["ogrenme"]["gun"] == 0
