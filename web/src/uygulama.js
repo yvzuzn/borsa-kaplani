@@ -31,6 +31,7 @@ const SEKMELER = [
   ["hisse", "Grafik", '<path d="M8 4v16"/><rect x="5.5" y="8" width="5" height="7" rx="1"/><path d="M16 3v18"/><rect x="13.5" y="6" width="5" height="10" rx="1"/>'],
   ["tahmin", "Tahmin", '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'],
   ["haberler", "Haberler", '<path d="M4 4h13v15a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v11a2 2 0 0 1-2 2"/><path d="M8 8h5M8 12h5M8 16h3"/>'],
+  ["performans", "Performans", '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 12l7-7"/><path d="M16 5h3v3"/>'],
   ["asistan", "Canavar", '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/>'],
 ];
 // Uygulama açıkken anlık fiyatlı ekranlar bu aralıkla kendiliğinden yenilenir.
@@ -141,7 +142,7 @@ export function uygulamaKur(kok, {
       mumKataloguGetir: v.mumKataloguGetir, ozetGetir: v.ozetGetir, adresGit: (a) => { konum.hash = a; }, depo, sembol: rota.sembol,
     }),
     haberler: () => ({ radarGetir: v.radarGetir }),
-    performans: () => ({ karneGetir: v.karneGetir }),
+    performans: () => ({ karneGetir: v.karneGetir, ogrenmeGetir: v.ogrenmeGetir }),
     asistan: () => {
       const portfoy = portfoyDeposuOlustur();
       return {

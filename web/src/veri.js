@@ -121,6 +121,12 @@ export async function karneGetir() {
   return veri && veri.arsiv ? veri : null;
 }
 
+/** Hatalardan öğrenme: ogrenme.json (python -m src.ogrenme; düzeltme modeli, hata analizi, günlük). Yoksa null. */
+export async function ogrenmeGetir() {
+  const veri = await jsonGetir("ogrenme.json");
+  return veri && veri.ufuklar ? veri : null;
+}
+
 /** Portföy karnesinin kıyas verisi: kiyas.json (python -m src.kiyas_aktar; BIST 100, dolar,
  *  gram altın günlük, TÜFE aylık). Yoksa null. */
 export async function kiyasGetir() {

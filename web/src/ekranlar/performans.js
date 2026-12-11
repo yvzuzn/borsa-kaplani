@@ -3,6 +3,7 @@
 // Günlük / haftalık / aylık gelişim; yazı-tura ve "hep yükselecek" referanslarıyla.
 import { htmlKac as kac, sayiBicimle, tarihBicimle, tonu, yuzdeBicimle } from "../bicim.js";
 import { donemAdi, karneDurumu, karneGrafigiSvg, temelKarnesiHtml, ufukAdi } from "../karne.js";
+import { gunlukHtml, hatalarHtml, ogrenmeKartiHtml } from "../ogrenme.js";
 import { UYARI_METNI } from "../ayarlar.js";
 
 const UFUKLAR = [1, 5];
@@ -18,7 +19,6 @@ const SABLON = `
     <p class="piyasa-zaman" data-alan="zaman"></p>
   </header>
   <main class="icerik performans">
-    <a class="geri" href="#/piyasa">‹ Piyasa</a>
     <div class="araliklar ufuk-sec" role="group" aria-label="Hangi tahminler">
       ${UFUKLAR.map((u) => `<button type="button" data-ufuk="${u}" aria-pressed="false">${ufukAdi(u)} tahminleri</button>`).join("")}
     </div>
@@ -46,6 +46,18 @@ const SABLON = `
         <tbody data-alan="etiketler"></tbody>
       </table></div>
     </div>
+    <section data-alan="ogrenme-kap" hidden>
+      <h2 class="bolum-adi">Hatalardan öğrenme</h2>
+      <div class="kart ogrenme-kart" data-alan="ogrenme"></div>
+      <h2 class="bolum-adi">Nerede yanıldı?</h2>
+      <div class="araliklar hata-sec" role="group" aria-label="Hangi sonuçlar">
+        <button type="button" data-hata="gecmis" aria-pressed="false">Geçmiş test</button>
+        <button type="button" data-hata="canli" aria-pressed="false">Canlı karne</button>
+      </div>
+      <div data-alan="hatalar"></div>
+      <h2 class="bolum-adi">Ayar günlüğü</h2>
+      <ol class="ogrenme-gunluk" data-alan="gunluk"></ol>
+    </section>
     <section data-alan="temel-karne-kap" hidden>
       <h2 class="bolum-adi">Temel analiz kuralları (canlı)</h2>
       <div data-alan="temel-karne"></div>
@@ -80,10 +92,12 @@ const donemSatiri = (d, tur) => `<tr>
 const etiketSatiri = (e) => `<tr><td>${kac(e.etiket)}</td><td class="sayi">${sayiBicimle(e.n, 0)}</td>
   <td class="sayi">${oran1(e.yukselen)}</td><td class="sayi">${e.n ? getiri(e.ort_getiri) : "–"}</td></tr>`;
 
-export async function performansEkraniKur(kok, { karneGetir }) {
+export async function performansEkraniKur(kok, { karneGetir, ogrenmeGetir = async () => null }) {
   kok.innerHTML = SABLON;
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
   let karne = null;
+  let ogrenme = null;
+  let hataKaynak = "gecmis";
   let ufuk = 1;
   let donem = "gunluk";
   let hata = null;
@@ -92,9 +106,21 @@ export async function performansEkraniKur(kok, { karneGetir }) {
     kok.querySelectorAll(`${sec} button`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[ad] === String(deger))));
   }
 
+  function ogrenmeCiz() {
+    basili(".hata-sec", hataKaynak, "hata");
+    const u = ogrenme?.ufuklar?.[ufuk];
+    $("ogrenme-kap").hidden = !u;
+    if (!u) return;
+    const canli = karne?.ufuklar?.[ufuk];
+    $("ogrenme").innerHTML = ogrenmeKartiHtml(u, canli?.ogrenme, ufuk);
+    $("hatalar").innerHTML = hatalarHtml(hataKaynak === "canli" ? canli?.hatalar : u.hatalar, hataKaynak);
+    $("gunluk").innerHTML = gunlukHtml(ogrenme.gunluk, ufuk);
+  }
+
   function ciz() {
     basili(".ufuk-sec", ufuk, "ufuk");
     basili(".donem-sec", donem, "donem");
+    ogrenmeCiz();
     $("zaman").textContent = karne?.zaman
       ? `${tarihBicimle(karne.zaman.slice(0, 10))} ${karne.zaman.slice(11, 16)} güncellemesi` : "";
     $("not").textContent = karne?.not ?? "";
@@ -116,16 +142,19 @@ export async function performansEkraniKur(kok, { karneGetir }) {
   }
 
   kok.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-ufuk], button[data-donem]");
+    const b = e.target.closest("button[data-ufuk], button[data-donem], button[data-hata]");
     if (!b) return;
     if (b.dataset.ufuk) ufuk = Number(b.dataset.ufuk);
     if (b.dataset.donem) donem = b.dataset.donem;
+    if (b.dataset.hata) hataKaynak = b.dataset.hata;
     ciz();
   });
 
   async function yenile() {
     hata = null;
-    try { karne = await karneGetir(); } catch (e) { hata = e; karne = null; }
+    const [k, o] = await Promise.allSettled([karneGetir(), ogrenmeGetir()]);
+    if (k.status === "fulfilled") karne = k.value; else { hata = k.reason; karne = null; }
+    ogrenme = o.status === "fulfilled" ? o.value : null;
     ciz();
   }
 
