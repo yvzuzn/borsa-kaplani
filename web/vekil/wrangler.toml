@@ -1,0 +1,7 @@
+# İkinci adres: pages.dev Türkiye'de bazı ağlarda engelli olduğu için aynı siteyi
+# kaplan.<hesap>.workers.dev adresinden de açar (ücretsiz). Yayın: arayuz_yayini.yml.
+name = "kaplan"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+preview_urls = false
