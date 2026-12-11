@@ -238,6 +238,8 @@ export async function girisIsle(context, {
     }
 
     if (!pro && !misafireAcik(yol)) return json({ hata: "Bu bölüm için Pro anahtarı gerekli.", pro: false }, 403);
+    // Bildirim servisi kayıtları kullanıcı başına tutar (functions/api/bildirim/[[yol]].js).
+    if (context.data) context.data.kullanici = { eposta: kim, sahip: kim === sahip };
     return next();
   }
   if (ACIK.has(yol)) return next();

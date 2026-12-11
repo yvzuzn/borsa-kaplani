@@ -12,6 +12,7 @@ function kur({ ortam = env, simdi = 1_800_000_000 } = {}) {
   const gonder = vi.fn(async () => ({ ok: true }));
   const next = vi.fn(async () => SAYFA.clone());
   let saat = simdi;
+  const data = {};
   const yardim = { gonder, simdi: () => saat, bekle: async () => {} };
   const iste = (yol, { method = "GET", govde, cerez = "", accept = "text/html" } = {}) =>
     girisIsle({
@@ -20,9 +21,9 @@ function kur({ ortam = env, simdi = 1_800_000_000 } = {}) {
         headers: { cookie: cerez, accept, ...(govde ? { "content-type": "application/json" } : {}) },
         body: govde ? JSON.stringify(govde) : undefined,
       }),
-      env: ortam, next,
+      env: ortam, next, data,
     }, yardim);
-  return { iste, gonder, next, ileri: (sn) => { saat += sn; } };
+  return { iste, gonder, next, data, ileri: (sn) => { saat += sn; } };
 }
 
 const cerezAl = (yanit, ad) => {
@@ -300,5 +301,15 @@ describe("e-posta koduyla giriş", () => {
       expect((await brevoGonder({ eposta: IKINCI, kod: "1", icin: IKINCI, gonderen: EPOSTA }, ortam)).ok).toBe(false);
       sahte.mockRestore();
     });
+  });
+});
+
+describe("bildirim servisi için kimlik", () => {
+  it("girişli isteğe kim olduğu ve sahip olup olmadığı eklenir (bildirimler kullanıcı başına)", async () => {
+    const k = kur();
+    const { oturum } = await girisYap(k);
+    await k.iste("/api/bildirim/alarmlar", { cerez: oturum, accept: "application/json" });
+    expect(k.next).toHaveBeenCalled();
+    expect(k.data.kullanici).toEqual({ eposta: EPOSTA, sahip: true });
   });
 });
