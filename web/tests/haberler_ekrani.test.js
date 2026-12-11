@@ -105,3 +105,31 @@ describe("Haberler ekranı", () => {
     expect(getir).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("Haberler: KAP duyuruları", () => {
+  it("kapGetir verilirse izlenen hisselerin KAP duyuruları en üstte listelenir", async () => {
+    document.body.innerHTML = '<section id="h"></section>';
+    const kok = document.getElementById("h");
+    const kapGetir = vi.fn(async () => ({
+      semboller: ["THYAO"], durum: { ok: true, zaman: "2026-12-11T08:05:00.000Z" },
+      liste: [{ no: 1, semboller: ["THYAO"], konu: "Yeni İş İlişkisi", ozet: "Sözleşme", kategori: "Yeni iş / ihale",
+        onemli: true, zaman: "2026-12-11T10:15:00+03:00", adres: "https://www.kap.org.tr/tr/Bildirim/1" }],
+    }));
+    await haberlerEkraniKur(kok, { radarGetir: async () => VERI, kapGetir });
+    await vi.waitFor(() => expect(kok.querySelector('[data-alan="kap"]').textContent).toMatch(/Sözleşme/));
+    expect(kok.querySelector('[data-alan="kap-bolum"]').hidden).toBe(false);
+  });
+
+  it("bildirim servisi yoksa bölüm sade bir notla kalır, ekran çalışır", async () => {
+    document.body.innerHTML = '<section id="h"></section>';
+    const kok = document.getElementById("h");
+    await haberlerEkraniKur(kok, { radarGetir: async () => VERI, kapGetir: async () => { throw new Error("Bildirim servisi henüz kurulmadı."); } });
+    await vi.waitFor(() => expect(kok.querySelector('[data-alan="kap"]').textContent).toMatch(/henüz kurulmadı/));
+    expect(kok.querySelector('[data-alan="govde"]').hidden).toBe(false);
+  });
+
+  it("kapGetir yoksa KAP bölümü gizli", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector('[data-alan="kap-bolum"]').hidden).toBe(true);
+  });
+});

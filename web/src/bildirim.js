@@ -87,6 +87,9 @@ export function bildirimIstemcisi({
     esitle,
     dene: () => api("dene", "POST"),
     ayarlarGetir: () => api("ayarlar"),
+    // KAP duyuruları: izlenen hisseler servise gider (bildirim açık olmasa da liste tutulur).
+    kapSembolleriGonder: (semboller) => api("kap/semboller", "PUT", semboller),
+    kapGetir: () => api("kap"),
     ayarKaydet: (ayar) => api("ayarlar", "PUT", ayar),
   };
 }

@@ -11,6 +11,8 @@ import { alarmEkraniKur } from "./ekranlar/alarmlar.js";
 import { alarmDeposu } from "./alarm.js";
 import { alarmBildirimiKur } from "./alarm_bildirimi.js";
 import { bildirimIstemcisi } from "./bildirim.js";
+import { kapEsitleyici } from "./kap.js";
+import { izlemeListesi } from "./izleme.js";
 import { tahminEkraniKur } from "./ekranlar/tahmin.js";
 import { asistanEkraniKur } from "./ekranlar/asistan.js";
 import { haberlerEkraniKur } from "./ekranlar/haberler.js";
@@ -190,6 +192,18 @@ export function uygulamaKur(kok, {
   }
   belge?.addEventListener?.("visibilitychange", () => { if (belge.visibilityState === "visible") bildirimEsitle(); });
 
+  // KAP duyuruları: portföyde elde kalan + izlenen hisseler bildirim servisine gönderilir (değişince).
+  const kapEsitle = pro && bildirimler?.kapSembolleriGonder
+    ? kapEsitleyici({
+      gonder: (l) => bildirimler.kapSembolleriGonder(l),
+      izlemeOku: () => izlemeListesi(depo).oku(),
+      islemleriOku: async () => {
+        const p = portfoyDeposuOlustur();
+        return p?.listele ? p.listele() : [];
+      },
+    })
+    : async () => false;
+
   const ayarlar = {
     piyasa: () => ({ piyasaGetir: v.piyasaGetir, ozetGetir: v.ozetGetir, karneGetir: v.karneGetir, hisseAc }),
     portfoy: () => ({
@@ -211,7 +225,10 @@ export function uygulamaKur(kok, {
       listeGetir: v.listeGetir, tahminGetir: v.tahminGetir, gelismeGetir: v.gelismeGetir,
       mumKataloguGetir: v.mumKataloguGetir, ozetGetir: v.ozetGetir, adresGit: (a) => { konum.hash = a; }, depo, sembol: rota.sembol,
     }),
-    haberler: () => ({ radarGetir: v.radarGetir }),
+    haberler: () => ({
+      radarGetir: v.radarGetir,
+      kapGetir: bildirimler?.kapGetir ? async () => { await kapEsitle(); return bildirimler.kapGetir(); } : null,
+    }),
     performans: () => ({ karneGetir: v.karneGetir, ogrenmeGetir: v.ogrenmeGetir }),
     asistan: () => {
       const portfoy = portfoyDeposuOlustur();
@@ -275,6 +292,7 @@ export function uygulamaKur(kok, {
       hataAlani.hidden = false;
     }
     await tazelik;
+    kapEsitle().catch?.(() => {});
   }
 
   const cevrimdisiAlani = kok.querySelector('[data-alan="cevrimdisi"]');

@@ -6,6 +6,7 @@ import { haberHtml } from "../gelisme.js";
 import { HISSE_ADLARI } from "../hisse_adlari.js";
 import { tahminAdresi } from "../yonlendirme.js";
 import { UYARI_METNI } from "../ayarlar.js";
+import { kapListesiHtml } from "../kap.js";
 
 const VERI_YOK = "Haber taraması henüz yok. Toplayıcı bir sonraki çalışmasında getirecek.";
 const yuzde = (n) => (n === null || n === undefined ? "–" : `%${sayiBicimle(n, 1)}`);
@@ -23,6 +24,10 @@ const SABLON = `
     <p class="piyasa-zaman" data-alan="zaman"></p>
   </header>
   <main class="icerik radar">
+    <section class="radar-bolum" data-alan="kap-bolum" hidden>
+      <h2 class="bolum-adi">Hisselerinin KAP duyuruları</h2>
+      <div data-alan="kap"><p class="not">Yükleniyor…</p></div>
+    </section>
     <p class="mesaj" data-alan="mesaj" role="status" hidden></p>
     <div data-alan="govde" hidden>
       ${Object.entries(YON).map(([yon, y]) => `
@@ -88,7 +93,7 @@ function olcumSatiri(ad, s, gecerli) {
     <td>${gecerli === "taban" ? "–" : gecerli ? "Evet" : "Hayır"}</td></tr>`;
 }
 
-export async function haberlerEkraniKur(kok, { radarGetir }) {
+export async function haberlerEkraniKur(kok, { radarGetir, kapGetir = null }) {
   kok.innerHTML = SABLON;
   const $ = (alan) => kok.querySelector(`[data-alan="${alan}"]`);
 
@@ -124,7 +129,19 @@ export async function haberlerEkraniKur(kok, { radarGetir }) {
     $("not").textContent = `${donem}${sayiBicimle(olcum.hisse, 0)} hisse. ${v.not ?? ""}`;
   }
 
+  // KAP listesi bildirim servisinden gelir; radar verisini beklemez, hatası ekranı durdurmaz.
+  async function kapYenile() {
+    if (!kapGetir) return;
+    $("kap-bolum").hidden = false;
+    try {
+      $("kap").innerHTML = kapListesiHtml(await kapGetir());
+    } catch (h) {
+      $("kap").innerHTML = `<p class="not">${kac(h?.message ?? "KAP duyuruları alınamadı.")}</p>`;
+    }
+  }
+
   async function yenile() {
+    const kap = kapYenile();
     let v = null;
     let hata = null;
     try { v = await radarGetir(); } catch (e) { hata = e; }
@@ -133,11 +150,13 @@ export async function haberlerEkraniKur(kok, { radarGetir }) {
       mesaj.textContent = hata?.message ?? VERI_YOK;
       mesaj.hidden = false;
       $("govde").hidden = true;
+      await kap;
       return;
     }
     mesaj.hidden = true;
     ciz(v);
     $("govde").hidden = false;
+    await kap;
   }
 
   await yenile();

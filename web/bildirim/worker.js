@@ -7,15 +7,20 @@
 //   * Borsa açıkken (10:00–18:30 İstanbul) fiyat alarmları Yahoo'dan (~15 dk gecikmeli) kontrol edilir.
 //   * RSI alarmları toplayıcının her çalışmada yüklediği günlük RSI ile kontrol edilir.
 //   * Kapanış çalışmasının yüklediği akşam özeti bir kez gönderilir (ayarlardan kapatılabilir).
-// KV anahtarları: vapid, abonelikler, alarmlar, ayarlar, piyasa_verisi (toplayıcı yazar), aksam_gonderilen.
-import { pushGonder, vapidAnahtariUret } from "./webpush.js";
+//   * Telefonun gönderdiği hisselerin (portföy + izleme) yeni KAP duyuruları bildirilir (kap.js).
+// KV anahtarları: vapid, abonelikler, alarmlar, ayarlar, piyasa_verisi (toplayıcı yazar), aksam_gonderilen,
+// kap_semboller, kap_son, kap_liste, kap_durum.
+import { pushGonder } from "./webpush.js";
+import { aboneliklerOku, ayarlarOku, herkeseGonder, vapidGetir } from "./ortak.js";
 import { PARCA, satirAyikla } from "../functions/api/canli.js";
 import { sayiBicimle, tlBicimle } from "../src/bicim.js";
+import { KAP_AYARLARI, kapKontrolEt } from "./kap.js";
 
 const IST_FARK_MS = 3 * 3600 * 1000; // Türkiye yaz saati uygulamıyor
 const YAHOO = "https://query1.finance.yahoo.com/v8/finance/spark";
 const EN_COK_ABONE = 5;
 const EN_COK_ALARM = 200;
+const EN_COK_KAP_SEMBOL = 300;
 const SEMBOL = /^[A-Z0-9]{1,10}$/;
 
 const istanbul = (t) => new Date(t.getTime() + IST_FARK_MS);
@@ -52,29 +57,6 @@ export function alarmlariBirlestir(sunucu, telefon) {
     const s = alarmSadelestir(a);
     return { ...s, tetiklenme: s.tetiklenme ?? eski.get(a.id)?.tetiklenme ?? null };
   });
-}
-
-async function vapidGetir(KV) {
-  let v = await KV.get("vapid", "json");
-  if (!v?.ozel?.d) {
-    v = await vapidAnahtariUret();
-    await KV.put("vapid", JSON.stringify(v));
-  }
-  return v;
-}
-
-const aboneliklerOku = async (KV) => (await KV.get("abonelikler", "json")) ?? [];
-const ayarlarOku = async (KV) => ({ aksam: true, ...((await KV.get("ayarlar", "json")) ?? {}) });
-
-/** Tüm abonelere yollar; kalıcı olarak geçersizleşenleri (404/410) siler. */
-async function herkeseGonder(KV, yuk, gonder) {
-  const abonelikler = await aboneliklerOku(KV);
-  if (!abonelikler.length) return { gonderilen: 0, abone: 0 };
-  const vapid = await vapidGetir(KV);
-  const sonuclar = await Promise.all(abonelikler.map((a) => gonder(a, yuk, vapid)));
-  const kalan = abonelikler.filter((_, i) => !sonuclar[i].gecersiz);
-  if (kalan.length !== abonelikler.length) await KV.put("abonelikler", JSON.stringify(kalan));
-  return { gonderilen: sonuclar.filter((s) => s.ok).length, abone: abonelikler.length };
 }
 
 async function govde(istek) {
@@ -124,9 +106,30 @@ export async function istekIsle(istek, env, { gonder = pushGonder } = {}) {
 
   if (yol === "ayarlar" && m === "PUT") {
     const g = await govde(istek);
-    const ayar = { ...(await ayarlarOku(KV)), ...(typeof g?.aksam === "boolean" ? { aksam: g.aksam } : {}) };
+    const ayar = {
+      ...(await ayarlarOku(KV)),
+      ...(typeof g?.aksam === "boolean" ? { aksam: g.aksam } : {}),
+      ...(KAP_AYARLARI.includes(g?.kap) ? { kap: g.kap } : {}),
+    };
     await KV.put("ayarlar", JSON.stringify(ayar));
     return json(ayar);
+  }
+
+  // KAP duyuruları: telefon izlediği hisseleri (portföy + izleme listesi) bildirir.
+  if (yol === "semboller" && m === "PUT" && /\/kap\/semboller$/.test(new URL(istek.url).pathname)) {
+    const g = await govde(istek);
+    if (!Array.isArray(g)) return json({ hata: "Liste bekleniyor." }, 400);
+    const semboller = [...new Set(g.filter((s) => typeof s === "string" && SEMBOL.test(s)))].slice(0, EN_COK_KAP_SEMBOL);
+    const eski = (await KV.get("kap_semboller", "json")) ?? [];
+    if (JSON.stringify(eski) !== JSON.stringify(semboller)) await KV.put("kap_semboller", JSON.stringify(semboller));
+    return json({ semboller });
+  }
+
+  if (yol === "kap" && m === "GET") {
+    const semboller = (await KV.get("kap_semboller", "json")) ?? [];
+    const izlenen = new Set(semboller);
+    const liste = ((await KV.get("kap_liste", "json")) ?? []).filter((k) => k.semboller?.some((s) => izlenen.has(s)));
+    return json({ semboller, liste, durum: await KV.get("kap_durum", "json"), ayar: (await ayarlarOku(KV)).kap });
   }
 
   if (yol === "dene" && m === "POST") {
@@ -213,7 +216,13 @@ export async function zamanlanmisIsle(env, { simdi = new Date(), getir = fetch, 
   const veri = await KV.get("piyasa_verisi", "json");
   const tetiklenen = await alarmlariKontrolEt(KV, { simdi, getir, gonder, veri });
   const aksam = await aksamOzetiGonder(KV, { simdi, gonder, veri });
-  return { tetiklenen, aksam };
+  let kap;
+  try {
+    kap = await kapKontrolEt(KV, { simdi, getir, gonder, veri, ayar: (await ayarlarOku(KV)).kap });
+  } catch (h) {
+    kap = { bildirilen: 0, hata: String(h?.message ?? h) };
+  }
+  return { tetiklenen, aksam, kap };
 }
 
 export default {

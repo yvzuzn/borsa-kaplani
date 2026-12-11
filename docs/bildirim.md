@@ -18,6 +18,15 @@ Alarm tutunca (ör. "THYAO fiyatı 300 TL üstüne çıkarsa") uygulama kapalıy
   **Yeniden kur**.
 - Akşam özeti: kapanış çalışmasından sonra (≈19:00–19:30) Haberler ekranındaki patlama ve sert düşüş adayları
   ile BIST 100'ün günlük değişimi.
+- KAP duyuruları: uygulama portföyde elde kalan ve izleme listesindeki hisseleri servise gönderir. Servis hafta
+  içi 10:00–24:00 arası 5 dakikada bir KAP'a (kap.org.tr, ücretsiz) bütün bu hisseler için TEK istek atar
+  (hisse başına sorgu 429 alıyordu). Yeni duyuru önemliyse (temettü, sermaye artırımı/bedelsiz, yeni iş/ihale,
+  pay geri alım, finansal rapor, satın alma/birleşme, dava/yaptırım, ortak alım-satımı, özel durum, genel kurul,
+  kredi notu, haber ve söylenti) bildirim gelir. Önem KAP'ın kendi "konu" alanından; dil modeli yok. Rutin formlar
+  (genel bilgi formu, tahvil işlemleri, devre kesici) yalnız Haberler ekranında listelenir. Alarmlar ekranından
+  "Önemliler / Hepsi / Bildirme" seçilir. Son 6 saatten eski duyuru bildirilmez (yeni eklenen hissenin geçmişi
+  yağmasın); bir turda en çok 5 bildirim, fazlası tek özet. KAP'ın şirket kimlikleri toplayıcının
+  `src/kap_sirketler.py` adımıyla (açılış + kapanış, tek istek) gelir.
 - Servisin internete açık adresi yok; uygulama ona yalnız e-posta koduyla giriş yapılmış oturumla ulaşır.
 
 ## Kurulum (otomatik)
@@ -27,4 +36,4 @@ olmalı ("Edit Cloudflare Workers" şablonunda ikisi de var). Kurulamazsa site b
 
 ## Ücretsiz plan sınırları
 Workers: hesapta en çok 5 zamanlayıcı (bu servis 1 tane kullanır), çalışma başı 10 ms işlemci.
-KV: günde 100.000 okuma, 1.000 yazma; servis yalnız değişiklikte yazar.
+KV: günde 100.000 okuma, 1.000 yazma; servis yalnız değişiklikte yazar (KAP durumu saatte en çok bir kez).

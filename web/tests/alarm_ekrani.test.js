@@ -174,6 +174,19 @@ describe("Alarmlar ekranı: telefona bildirim kartı", () => {
     expect(b.ayarKaydet).toHaveBeenCalledWith({ aksam: false });
   });
 
+  it("KAP duyuru bildirimi ayarı: önemliler / hepsi / kapalı", async () => {
+    const b = sahteBildirim({ destek: "var", izin: "granted", acik: true });
+    b.ayarlarGetir.mockResolvedValue({ aksam: true, kap: "hepsi" });
+    const kok = await kurB(b);
+    await bekle();
+    expect(dugme(kok, "kap").value).toBe("hepsi");
+    dugme(kok, "kap").value = "kapali";
+    dugme(kok, "kap").dispatchEvent(new Event("change"));
+    await bekle();
+    expect(b.ayarKaydet).toHaveBeenCalledWith({ kap: "kapali" });
+    expect(kok.querySelector('[data-alan="bildirim-mesaj"]').textContent).toMatch(/KAP duyuruları bildirilmeyecek/);
+  });
+
   it("hata mesajı gösterilir", async () => {
     const b = sahteBildirim();
     b.ac.mockRejectedValue(new Error("Bildirim izni verilmedi."));
