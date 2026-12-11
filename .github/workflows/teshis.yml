@@ -1,0 +1,17 @@
+name: teshis
+on:
+  push:
+    branches: [claude/zamanlayici-teshis]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Zamanlayici anahtari GitHub API'de calisiyor mu
+        env:
+          T: ${{ secrets.GH_TETIK_TOKEN }}
+        run: |
+          H=(-H "Authorization: Bearer $T" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" -H "User-Agent: borsa-kaplani-zamanlayici")
+          echo "GET workflow: $(curl -s -o /dev/null -w '%{http_code}' "${H[@]}" https://api.github.com/repos/yvzuzn/borsa-kaplani/actions/workflows/toplayici.yml)"
+          curl -s -o cevap.txt -D bas.txt -w '%{http_code}\n' -X POST "${H[@]}" -H "content-type: application/json" -d '{"ref":"main","inputs":{"tur":"kapanis"}}' https://api.github.com/repos/yvzuzn/borsa-kaplani/actions/workflows/toplayici.yml/dispatches
+          grep -i "x-accepted-github-permissions" bas.txt || true
+          cat cevap.txt
