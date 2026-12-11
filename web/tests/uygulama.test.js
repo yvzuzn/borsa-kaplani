@@ -51,6 +51,32 @@ describe("uygulama iskeleti (denetim #23)", () => {
     expect(sekmeler[0]).toBe("piyasa");
   });
 
+  it("her alt sekmede okunaklı ad ve büyük, ekran okuyucudan gizli bir simge vardır", () => {
+    const { kok } = kur("");
+    const sekmeler = [...kok.querySelectorAll(".sekmeler a")];
+    expect(sekmeler.length).toBe(8);
+    for (const a of sekmeler) {
+      const simge = a.querySelector("svg.sekme-simge");
+      expect(simge).not.toBeNull();
+      expect(simge.getAttribute("aria-hidden")).toBe("true");
+      expect(a.querySelector(".sekme-adi").textContent).toBe(a.textContent);
+      expect(a.textContent.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("sekme çubuğu yana kaydırılır: açılan ekranın sekmesi görünür alana getirilir", async () => {
+    const kaydir = vi.fn();
+    const eski = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = function (s) { kaydir(this.dataset.sekme, s); };
+    try {
+      const { u } = kur("#/haberler");
+      await u.goster();
+      expect(kaydir).toHaveBeenCalledWith("haberler", expect.objectContaining({ inline: "center" }));
+    } finally {
+      HTMLElement.prototype.scrollIntoView = eski;
+    }
+  });
+
   it("Haberler sekmesi radar verisini okur ve Tahmin ile Canavar arasındadır", async () => {
     const { kok, kurucular, u, v } = kur("#/haberler");
     await u.goster();
