@@ -1,0 +1,80 @@
+# Arayüz değişikliği main'e girince siteyi hemen yayınlar; toplayıcının bir sonraki
+# çalışmasını (günde 4 kez) beklemez. Veri toplamaz: son toplanan veri (web/public/veri)
+# toplayıcının önbelleğinden alınır, önbelleğe bir şey yazılmaz.
+name: Arayüz yayını
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "!web/bildirim/**"
+  workflow_dispatch:
+
+# Toplayıcının kuyruğuna girmesin (aynı grupta bekleyen toplayıcı çalışması iptal olurdu).
+concurrency:
+  group: arayuz-yayini
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # Yol listesi toplayıcınınkiyle birebir aynı olmalı: önbellek sürümü yollardan hesaplanır.
+      - name: Son veriyi önbellekten al
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/
+            web/public/veri/
+            ~/.cache/huggingface
+          key: veri-arayuz-${{ github.run_id }}
+          restore-keys: veri-
+
+      # Önbellekte veri yoksa boş site yayınlanmaz (iyi site boşla değişmez).
+      - name: Veri kontrolü
+        run: |
+          jq -e '.zaman' web/public/veri/meta.json
+          jq -e 'type == "object" and length > 0' web/public/veri/ozet.json > /dev/null
+          echo "Veri hazır: $(jq length web/public/veri/ozet.json) hisse, $(jq -r .zaman web/public/veri/meta.json)"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Web testleri ve derleme
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Bildirim servisi yoksa Pages bağlamasını çıkar
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_HESAP: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          kod=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_HESAP/workers/scripts/borsa-kaplani-bildirim/settings")
+          echo "Bildirim Worker'ı durumu: $kod"
+          if [ "$kod" != "200" ]; then
+            sed -i '/^\[\[services\]\]/,$d' web/wrangler.toml
+            echo "::warning::Bildirim servisi yok; site bildirimsiz yayınlanıyor."
+          fi
+
+      - name: Cloudflare Pages'e yayınla
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          workingDirectory: web
+          command: pages deploy dist --project-name=borsa-kaplani --branch=main
