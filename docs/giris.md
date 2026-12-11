@@ -56,3 +56,11 @@ ayrıca açarsan orada da bir kez kod girersin.
 ## Geri almak
 
 Cloudflare panelinde `RESEND_API_KEY` gizli değişkenini sil: site hemen herkese açılır.
+
+## İkinci adres (pages.dev engeli)
+
+pages.dev, Kasım 2025'te Türkiye'de erişime kapatıldı (TFF kararı, kaçak maç yayınları); bazı
+ağlarda hâlâ açılmıyor (ERR_CONNECTION_TIMED_OUT). Aynı site `kaplan.<hesap>.workers.dev`
+adresinden de açılır: `web/vekil/worker.js` her isteği pages.dev'e iletir. Giriş, Pro, API ve
+bildirimler aynen çalışır; çerezler adrese özel olduğu için bu adreste bir kez daha giriş yapılır.
+Tam adres "Arayüz yayını" iş akışının özetinde yazar.
