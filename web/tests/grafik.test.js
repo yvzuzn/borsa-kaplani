@@ -18,12 +18,14 @@ const sahteGrafik = {
   applyOptions: vi.fn(),
   timeScale: () => ({ fitContent: vi.fn() }),
   remove: vi.fn(),
+  subscribeClick: vi.fn(),
+  removeSeries: vi.fn(),
 };
 
 vi.mock("lightweight-charts", () => ({
   createChart: vi.fn(() => sahteGrafik),
   CandlestickSeries: "mum", LineSeries: "cizgi", HistogramSeries: "histogram",
-  LineStyle: { Dashed: 2 }, CrosshairMode: { Magnet: 1 },
+  LineStyle: { Solid: 0, Dashed: 2 }, CrosshairMode: { Magnet: 1 },
 }));
 
 beforeEach(() => {
