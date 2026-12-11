@@ -1,0 +1,26 @@
+[
+{
+"tarih": "2026-12-11",
+"ufuk": 1,
+"olay": "ilk",
+"devrede": false,
+"neden": "Düzeltme, görmediği aylarda ana modelden isabetli çıkmadı.",
+"agirlik": 0.2,
+"brier_ham": 0.2536,
+"brier_karma": 0.2537,
+"p": 0.468,
+"egitim_ornek": 183916
+},
+{
+"tarih": "2026-12-11",
+"ufuk": 5,
+"olay": "ilk",
+"devrede": false,
+"neden": "Düzeltme, görmediği aylarda ana modelden isabetli çıkmadı.",
+"agirlik": 0.1,
+"brier_ham": 0.2613,
+"brier_karma": 0.2664,
+"p": 0.9379,
+"egitim_ornek": 181702
+}
+]
