@@ -54,6 +54,8 @@ def test_bildirim_servisi_siteyi_durdurmaz_ama_is_kirmizi_biter():
     kur = adim("Bildirim servisini kur")
     assert "continue-on-error: true" in kur and "__KV_ID__" in kur and "wrangler@4 deploy" in kur
     assert "values/piyasa_verisi" in kur
+    # Yeni Worker'ın ilk kurulumunda Cloudflare gecikmesi (10007) için yeniden deneme.
+    assert "for deneme in" in kur and "sleep" in kur
     assert "continue-on-error: true" in adim("Bildirim verisini hazırla")
     assert "steps.bildirim.outcome == 'failure'" in adim("Bildirim servisi hatasını bildir")
     # Worker yoksa servis bağlaması Pages yayınını bozmasın; bağlama yayından önce çıkarılır.
