@@ -22,6 +22,17 @@ import { tazelikMetni } from "./tazelik.js";
 import { canliKaynagi, canliVeri } from "./canli.js";
 
 export const EKRANLAR = ["piyasa", "portfoy", "deneme", "model", "izleme", "alarmlar", "hisse", "tahmin", "haberler", "asistan", "performans"];
+// Alt sekmeler: [rota, görünen ad, simge çizgileri (24×24, çizgi stili)].
+const SEKMELER = [
+  ["piyasa", "Piyasa", '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/>'],
+  ["portfoy", "Portföy", '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>'],
+  ["izleme", "İzleme", '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],
+  ["alarmlar", "Alarmlar", '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'],
+  ["hisse", "Grafik", '<path d="M8 4v16"/><rect x="5.5" y="8" width="5" height="7" rx="1"/><path d="M16 3v18"/><rect x="13.5" y="6" width="5" height="10" rx="1"/>'],
+  ["tahmin", "Tahmin", '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'],
+  ["haberler", "Haberler", '<path d="M4 4h13v15a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v11a2 2 0 0 1-2 2"/><path d="M8 8h5M8 12h5M8 16h3"/>'],
+  ["asistan", "Canavar", '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/>'],
+];
 // Uygulama açıkken anlık fiyatlı ekranlar bu aralıkla kendiliğinden yenilenir.
 export const CANLI_YENILEME_MS = 60_000;
 const CANLI_EKRANLAR = ["piyasa", "portfoy", "deneme", "izleme"];
@@ -70,14 +81,7 @@ export function uygulamaKur(kok, {
     ${EKRANLAR.map((e) => `<section id="${e}-ekrani" hidden></section>`).join("")}
     <p class="mesaj uygulama-hatasi" data-alan="uygulama-hatasi" role="alert" hidden></p>
     <nav class="sekmeler" aria-label="Ekranlar">
-      <a href="#/piyasa" data-sekme="piyasa">Piyasa</a>
-      <a href="#/portfoy" data-sekme="portfoy">Portföy</a>
-      <a href="#/izleme" data-sekme="izleme">İzleme</a>
-      <a href="#/alarmlar" data-sekme="alarmlar">Alarmlar</a>
-      <a href="#/hisse" data-sekme="hisse">Grafik</a>
-      <a href="#/tahmin" data-sekme="tahmin">Tahmin</a>
-      <a href="#/haberler" data-sekme="haberler">Haberler</a>
-      <a href="#/asistan" data-sekme="asistan">Canavar</a>
+      ${SEKMELER.map(([ad, yazi, yol]) => `<a href="#/${ad}" data-sekme="${ad}"><svg class="sekme-simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${yol}</svg><span class="sekme-adi">${yazi}</span></a>`).join("")}
     </nav>`;
   const bolum = (e) => kok.querySelector(`#${e}-ekrani`);
   const hataAlani = kok.querySelector('[data-alan="uygulama-hatasi"]');
@@ -181,6 +185,9 @@ export function uygulamaKur(kok, {
       if (a.dataset.sekme === sekme) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
+    // Sekme çubuğu yana kayar; açılan ekranın sekmesi görünür alana gelsin.
+    kok.querySelector(`.sekmeler [data-sekme="${sekme}"]`)
+      ?.scrollIntoView?.({ inline: "center", block: "nearest", behavior: "smooth" });
     pencere.scrollTo?.(0, 0);
     hataAlani.hidden = true;
     try {
