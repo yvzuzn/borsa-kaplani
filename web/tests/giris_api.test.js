@@ -10,10 +10,11 @@ const SAYFA = new Response("uygulama", { status: 200 });
 
 function kur({ ortam = env, simdi = 1_800_000_000 } = {}) {
   const gonder = vi.fn(async () => ({ ok: true }));
+  const brevo = vi.fn(async () => ({ ok: true }));
   const next = vi.fn(async () => SAYFA.clone());
   let saat = simdi;
   const data = {};
-  const yardim = { gonder, simdi: () => saat, bekle: async () => {} };
+  const yardim = { gonder, brevo, simdi: () => saat, bekle: async () => {} };
   const iste = (yol, { method = "GET", govde, cerez = "", accept = "text/html" } = {}) =>
     girisIsle({
       request: new Request(`https://bk.test${yol}`, {
@@ -23,7 +24,7 @@ function kur({ ortam = env, simdi = 1_800_000_000 } = {}) {
       }),
       env: ortam, next, data,
     }, yardim);
-  return { iste, gonder, next, data, ileri: (sn) => { saat += sn; } };
+  return { iste, gonder, brevo, next, data, ileri: (sn) => { saat += sn; } };
 }
 
 const cerezAl = (yanit, ad) => {
@@ -279,7 +280,30 @@ describe("e-posta koduyla giriş", () => {
       const k = kur({ ortam });
       const y = await k.iste("/api/giris/kod", { method: "POST", govde: { eposta: IKINCI } });
       expect((await y.json()).yoneticiye).toBe(false);
-      expect(k.gonder.mock.calls[0][0]).toMatchObject({ eposta: IKINCI, icin: IKINCI, gonderen: EPOSTA });
+      expect(k.brevo.mock.calls[0][0]).toMatchObject({ eposta: IKINCI, icin: IKINCI, gonderen: EPOSTA });
+      expect(k.gonder).not.toHaveBeenCalled();
+    });
+
+    it("Brevo hata verirse kod sahibe gider (o iletir) ve Brevo'nun hatası bildirilir", async () => {
+      const k = kur({ ortam });
+      k.brevo.mockResolvedValueOnce({ ok: false, hata: "Sender not valid" });
+      const y = await k.iste("/api/giris/kod", { method: "POST", govde: { eposta: IKINCI } });
+      expect(y.status).toBe(200);
+      const j = await y.json();
+      expect(j.yoneticiye).toBe(true);
+      expect(j.brevo_hata).toBe("Sender not valid");
+      expect(k.gonder.mock.calls[0][0]).toMatchObject({ eposta: EPOSTA, icin: IKINCI });
+      // Yedek yolla gelen kod da geçerli.
+      const kod = k.gonder.mock.calls[0][0].kod;
+      const r = await k.iste("/api/giris/dogrula", { method: "POST", govde: { kod }, cerez: cerezAl(y, "bk_kod") });
+      expect(r.status).toBe(200);
+    });
+
+    it("sahibin kodu Brevo varken de Resend ile gider", async () => {
+      const k = kur({ ortam });
+      await k.iste("/api/giris/kod", { method: "POST", govde: { eposta: EPOSTA } });
+      expect(k.brevo).not.toHaveBeenCalled();
+      expect(k.gonder.mock.calls[0][0]).toMatchObject({ eposta: EPOSTA });
     });
 
     it("Brevo isteği: gönderen sahip, alıcı kişi, anahtar başlıkta", async () => {
@@ -296,9 +320,12 @@ describe("e-posta koduyla giriş", () => {
       sahte.mockRestore();
     });
 
-    it("Brevo hata verirse anlaşılır hata", async () => {
-      const sahte = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 401 }));
-      expect((await brevoGonder({ eposta: IKINCI, kod: "1", icin: IKINCI, gonderen: EPOSTA }, ortam)).ok).toBe(false);
+    it("Brevo hata verirse mesajını döndürür", async () => {
+      const sahte = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        new Response(JSON.stringify({ code: "unauthorized", message: "Key not found" }), { status: 401 }));
+      const r = await brevoGonder({ eposta: IKINCI, kod: "1", icin: IKINCI, gonderen: EPOSTA }, ortam);
+      expect(r.ok).toBe(false);
+      expect(r.hata).toBe("401 unauthorized: Key not found");
       sahte.mockRestore();
     });
   });

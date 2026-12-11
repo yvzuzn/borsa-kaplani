@@ -125,14 +125,13 @@ export async function brevoGonder({ eposta, kod, icin = eposta, gonderen }, env)
         textContent: govdeMetni(kod, icin, eposta),
       }),
     });
-    return { ok: c.ok };
-  } catch {
-    return { ok: false };
+    if (c.ok) return { ok: true };
+    const j = await c.json().catch(() => ({}));
+    return { ok: false, hata: `${c.status} ${j.code ?? ""}: ${j.message ?? ""}`.slice(0, 200) };
+  } catch (h) {
+    return { ok: false, hata: `bağlantı: ${h?.message ?? h}`.slice(0, 200) };
   }
 }
-
-/** BREVO_API_KEY varsa Brevo, yoksa Resend (yalnız sahibe gönderebilir). */
-export const mailGonder = (ileti, env) => (env.BREVO_API_KEY ? brevoGonder(ileti, env) : resendGonder(ileti, env));
 
 export async function resendGonder({ eposta, kod, icin = eposta }, env) {
   try {
@@ -164,7 +163,8 @@ const sayfaIstegi = (istek) => (istek.headers.get("accept") ?? "").includes("tex
 
 /** Test edilebilir çekirdek: gönderici, saat ve bekleme dışarıdan verilebilir. */
 export async function girisIsle(context, {
-  gonder = mailGonder,
+  gonder = resendGonder,
+  brevo = brevoGonder,
   simdi = () => Math.floor(Date.now() / 1000),
   bekle = (ms) => new Promise((r) => setTimeout(r, ms)),
 } = {}) {
@@ -181,12 +181,21 @@ export async function girisIsle(context, {
     const eposta = epostaDuzelt((await govdeOku(istek)).eposta);
     if (!liste.includes(eposta)) return json({ hata: "Bu e-posta adresiyle giriş izni yok." }, 403);
     const kod = kodUret();
-    // Brevo varsa kod kişinin kendisine; yoksa (Resend kısıtı) sahibe gider, o iletir.
-    const kendine = Boolean(env.BREVO_API_KEY) || eposta === sahip;
-    const sonuc = await gonder({ eposta: kendine ? eposta : sahip, kod, icin: eposta, gonderen: sahip }, env);
-    if (!sonuc?.ok) return json({ hata: "Kod gönderilemedi. Biraz sonra tekrar dene." }, 502);
+    // Sahibin kodu Resend ile kendisine. Diğerleri: Brevo varsa kendi mailine; Brevo yoksa ya da
+    // hata verirse (Resend kısıtı) kod sahibe gider, o iletir. Brevo'nun hatası cevaba eklenir.
+    let kendine = eposta === sahip;
+    let brevoHata;
+    if (!kendine && env.BREVO_API_KEY) {
+      const r = await brevo({ eposta, kod, icin: eposta, gonderen: sahip }, env);
+      if (r?.ok) kendine = true;
+      else brevoHata = r?.hata ?? "bilinmiyor";
+    }
+    if (!kendine || eposta === sahip) {
+      const sonuc = await gonder({ eposta: sahip, kod, icin: eposta, gonderen: sahip }, env);
+      if (!sonuc?.ok) return json({ hata: "Kod gönderilemedi. Biraz sonra tekrar dene.", brevo_hata: brevoHata }, 502);
+    }
     const b = await belirtec(env, "kod", `${eposta}|${kod}`, t + KOD_SN);
-    return json({ tamam: true, yoneticiye: !kendine }, 200, [cerez(KOD, b, KOD_SN)]);
+    return json({ tamam: true, yoneticiye: !kendine, brevo_hata: brevoHata }, 200, [cerez(KOD, b, KOD_SN)]);
   }
 
   if (yol === "/api/giris/dogrula" && istek.method === "POST") {
@@ -333,6 +342,7 @@ export const GIRIS_SAYFASI = `<!doctype html>
     $("#bilgi").textContent = j.yoneticiye
       ? "Kod uygulama sahibine gönderildi. Onaylayınca kodu sana iletecek; gelince buraya yaz."
       : eposta + " adresine kod gönderildi. Spam klasörüne de bak.";
+    if (j.brevo_hata) $("#bilgi").textContent += " (Kendi mailine gönderilemedi: " + j.brevo_hata + ")";
     $("#kod").focus();
   }); });
   $("#adim2").addEventListener("submit", (e) => { e.preventDefault(); isle(e.target, async () => {
