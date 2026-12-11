@@ -7,7 +7,10 @@ Listenin **ilk** adresi uygulama sahibidir (Yavuz, Resend hesabı).
 
 ## Diğer kullanıcılar ve Pro (2026-12-11)
 
-- Listedeki diğer kişinin kodu da sahibin mailine gider ("X için giriş kodu"); sahip kodu ona
+- **Brevo** (`BREVO_API_KEY` gizli değişkeni varsa): kod herkesin kendi mailine gider. Brevo
+  ücretsiz (günde 300 mail, kartsız); gönderen sahibin Brevo'da doğrulanmış Gmail adresidir,
+  Brevo bunu kendi alan adıyla yeniden yazar, ilk mail Spam'e düşebilir.
+- Brevo yoksa: listedeki diğer kişinin kodu da sahibin mailine gider ("X için giriş kodu"); sahip kodu ona
   iletir. Resend'in deneme göndericisi yalnız hesap sahibine mail atabildiği için böyle; aynı
   zamanda her yeni giriş sahibin onayından geçer.
 - Giren kişi önce **misafir**dir: yalnız Piyasa sekmesi açılır. Sunucu da yalnız
