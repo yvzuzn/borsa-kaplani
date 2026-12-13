@@ -128,4 +128,21 @@ describe("Performans ekranı: hatalardan öğrenme", () => {
     expect(kok.querySelector('[data-alan="ogrenme-kap"]').hidden).toBe(true);
     expect(kok.querySelector('[data-alan="toplam"]').textContent).toContain("%57");
   });
+
+  it("güven eşiği tablosu: canlı karne ile geçmiş test ayrı gösterilir", async () => {
+    const D = (n, isabet) => ({ n, gun: 20, yeterli: isabet !== null, isabet, alt: isabet && isabet - 5, ust: isabet && isabet + 5 });
+    const T = (y55) => ({ n: 500, gun: 20, taban_yukari: 50, min_n: 30, min_gun: 10,
+      esikler: [{ esik: 55, alt_sinir: 45, yukari: D(300, y55), asagi: D(100, 52), ikisi: D(400, 55) }],
+      hedefler: { yukari: { 65: null, 70: null }, asagi: { 65: null, 70: null }, ikisi: { 65: null, 70: null } } });
+    const karne = structuredClone(KARNE);
+    karne.ufuklar[1].guven = T(57);
+    karne.guven_gecmis = { bas: "2025-12-01", son: "2026-12-10", hisse: 480, ufuklar: { 1: T(61), 5: T(62) } };
+    const { kok } = await kur(async () => karne);
+    const alan = () => kok.querySelector('[data-alan="guven"]').textContent;
+    expect(alan()).toContain("%57");
+    kok.querySelector('button[data-guven="gecmis"]').click();
+    expect(alan()).toContain("%61");
+    expect(alan()).toContain("480 hisse");
+    expect(alan()).not.toContain("%57");
+  });
 });

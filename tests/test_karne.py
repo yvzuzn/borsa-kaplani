@@ -255,3 +255,95 @@ def test_canli_kiyas_duzeltme_yokken_bos():
     kayitlar = {"2026-12-01": {"A": {"ihtimal_1": 60}}}
     v = k.karne_verisi(kayitlar, {"A": tablo([100, 101, 102])}, datetime(2026, 12, 11, 19, tzinfo=IST))
     assert v["ufuklar"]["1"]["ogrenme"]["gun"] == 0
+
+
+# --- Güven eşiğine göre isabet ------------------------------------------------------
+
+def _seri(kayitlar):
+    """kayitlar: (tarih, ihtimal, yukseldi) → (ihtimal, yukseldi, tarih) serileri."""
+    t, i, y = zip(*kayitlar)
+    return pd.Series(i, dtype=float), pd.Series(y, dtype=bool), pd.Series(t)
+
+
+def _esik(tablo, esik):
+    return next(e for e in tablo["esikler"] if e["esik"] == esik)
+
+
+def test_guven_tablosu_her_esikte_sayi_ve_isabet_ayri_yonlerde():
+    kayit = [("2026-12-01", 72, True), ("2026-12-01", 66, False), ("2026-12-02", 61, True),
+             ("2026-12-02", 56, False), ("2026-12-03", 50, True), ("2026-12-03", 44, False),
+             ("2026-12-04", 38, False), ("2026-12-04", 28, True)]
+    t = k.guven_tablosu(*_seri(kayit), min_n=1, min_gun=1)
+    assert [e["esik"] for e in t["esikler"]] == list(k.GUVEN_ESIKLERI)
+    e55 = _esik(t, 55)
+    assert (e55["yukari"]["n"], e55["yukari"]["isabet"]) == (4, 50)      # 72✓ 66✗ 61✓ 56✗
+    assert e55["alt_sinir"] == 45
+    assert (e55["asagi"]["n"], e55["asagi"]["isabet"]) == (3, pytest.approx(200 / 3))  # 44✓ 38✓ 28✗
+    assert (e55["ikisi"]["n"], e55["ikisi"]["isabet"]) == (7, pytest.approx(400 / 7))
+    e70 = _esik(t, 70)
+    assert (e70["yukari"]["n"], e70["yukari"]["isabet"]) == (1, 100)
+    assert (e70["asagi"]["n"], e70["asagi"]["isabet"]) == (1, 0)          # 28 dedik ama yükseldi
+    assert e70["yukari"]["gun"] == 1
+    # referans: aynı dönemde tüm tahminlerin kaçta kaçı yükseldi (hep "yükselecek" deseydik)
+    assert t["taban_yukari"] == 50 and t["n"] == 8 and t["gun"] == 4
+
+
+def test_guven_tablosu_az_ornekte_isabet_gosterilmez_ama_sayi_gorunur():
+    kayit = [("2026-12-01", 80, True), ("2026-12-02", 80, True)]
+    t = k.guven_tablosu(*_seri(kayit), min_n=30, min_gun=10)
+    e = _esik(t, 70)["yukari"]
+    assert e["n"] == 2 and e["gun"] == 2
+    assert e["yeterli"] is False and e["isabet"] is None
+    assert t["min_n"] == 30 and t["min_gun"] == 10
+
+
+def test_guven_araligi_gunler_birlikte_hareket_ettigi_icin_gun_bazinda_genisler():
+    # 20 gün; her gün 10 hisse aynı yöne: gün gün kümelenince aralık bağımsız sayılmasından geniş
+    kayit = [(f"2026-11-{g + 1:02d}", 70, g % 2 == 0) for g in range(20) for _ in range(10)]
+    e = _esik(k.guven_tablosu(*_seri(kayit), min_n=1, min_gun=1), 70)["yukari"]
+    assert e["isabet"] == 50
+    assert e["alt"] < 30 and e["ust"] > 70       # bağımsız sayılsa ~%43–57 olurdu
+
+
+def test_hedef_isabete_ulasilan_en_dusuk_esik():
+    kayit = ([("2026-12-01", 57, g < 2) for g in range(10)]      # ≥55: 15/30 = %50
+             + [("2026-12-02", 62, g < 4) for g in range(10)]    # ≥60: 13/20 = %65
+             + [("2026-12-03", 67, g < 9) for g in range(10)]    # ≥65: %90
+             + [("2026-12-04", 30, g < 5) for g in range(10)])
+    t = k.guven_tablosu(*_seri(kayit), min_n=1, min_gun=1)
+    assert t["hedefler"]["yukari"] == {"65": 60, "70": 65}
+    # ≤40 tarafı %50'de kalır: hiçbir eşikte hedefe ulaşmaz
+    assert t["hedefler"]["asagi"] == {"65": None, "70": None}
+
+
+def test_karne_verisi_canli_guven_tablosu_icerir():
+    kayitlar = {"2026-12-01": {"A": {"ihtimal_1": 70}, "B": {"ihtimal_1": 30}}}
+    tablolar = {"A": tablo([100, 101]), "B": tablo([100, 99])}
+    v = k.karne_verisi(kayitlar, tablolar, datetime(2026, 12, 3, 19, tzinfo=IST))
+    g = v["ufuklar"]["1"]["guven"]
+    assert _esik(g, 70)["ikisi"]["n"] == 2
+
+
+def test_gecmis_test_guven_tablosu_ayri_yazilir(tmp_path):
+    klasor = tmp_path / "veri"
+    gecmis = tmp_path / "gecmis"
+    gecmis.mkdir(parents=True)
+    satir = []
+    for g, t in enumerate(pd.bdate_range("2025-01-01", periods=40)):
+        satir.append({"tarih": t.date().isoformat(), "ufuk": 1, "olasilik": 0.6,
+                      "ihtimal": 72.0, "gercek": float(g % 4 != 0),
+                      "getiri_20": 1.0, "sma50_uzaklik": 1.0})
+    satir.append({"tarih": "2025-03-01", "ufuk": 1, "olasilik": 0.6, "ihtimal": 72.0, "gercek": None,
+                  "getiri_20": 1.0, "sma50_uzaklik": 1.0})
+    pd.DataFrame(satir).to_csv(gecmis / "THYAO.csv", index=False)
+    klasor.mkdir()
+    kod = k.main(["--klasor", str(klasor), "--arsiv", str(tmp_path / "arsiv"), "--gecmis", str(gecmis)],
+                 db_yolu=tmp_path / "yok.db", simdi=datetime(2026, 12, 3, 19, tzinfo=IST))
+    assert kod == 0
+    v = json.loads((klasor / "karne.json").read_text(encoding="utf-8"))
+    g = v["guven_gecmis"]
+    assert g["hisse"] == 1 and g["bas"] == "2025-01-01"
+    e = _esik(g["ufuklar"]["1"], 70)["yukari"]
+    assert e["n"] == 40 and e["isabet"] == 75          # sonucu belli olmayan bugünkü satır sayılmaz
+    assert "guven" in v["ufuklar"]["1"]                 # canlı tablo ayrı yerde
+    assert g["ufuklar"]["5"]["n"] == 0
