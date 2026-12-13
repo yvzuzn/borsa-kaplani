@@ -1547,6 +1547,18 @@
 "piyasa_getiri20": -0.1183
 }
 },
+"DUNYH": {
+"ihtimal_1": 0.0,
+"ihtimal_5": 0.0,
+"beklenen_1": null,
+"beklenen_5": null,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 100.0,
+"sma50_uzaklik": 0.0,
+"piyasa_getiri20": -0.118
+}
+},
 "DURKN": {
 "ihtimal_1": 50.0,
 "ihtimal_5": 35.0,
