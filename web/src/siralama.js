@@ -32,6 +32,7 @@ export function tahminSiralamasi(ozetler, ufuk = VARSAYILAN_SIRA_UFKU, adlar = H
       sembol, ad: adlar[sembol] ?? "", fiyat: o.fiyat ?? null, degisim_yuzde: o.degisim_yuzde ?? null,
       ihtimal, ornek: b[`ihtimal_${ufuk}_ornek`] ?? 0, beklenen: sayiMi(beklenen) ? beklenen : null,
       tarih: typeof b.tarih === "string" ? b.tarih : null,
+      seans_ici: typeof b.seans_ici === "string" ? b.seans_ici : null,
     });
   }
   // Tahmin adımının süre sınırı var: o akşam yenilenemeyen hisse eski tahminiyle kalır.

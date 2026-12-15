@@ -52,6 +52,7 @@ const SABLON = `
         ${SIRA_UFUKLARI.map((g) => `<button type="button" data-sira-ufuk="${g}" aria-pressed="false">${
           g === 1 ? "Yarın" : `${g} iş günü`}</button>`).join("")}
       </div>
+      <p class="seans-ici-notu" data-alan="sira-seans-ici" hidden></p>
       <p class="mesaj" data-alan="sira-mesaj" role="status" hidden></p>
       <ol class="sira-liste" data-alan="sira-liste"></ol>
       <p class="not" data-alan="sira-not"></p>
@@ -61,6 +62,7 @@ const SABLON = `
       <section class="baslik">
         <h2 data-alan="sembol">–</h2>
         <p class="tarih" data-alan="tarih"></p>
+        <p class="seans-ici-notu" data-alan="seans-ici-notu" hidden></p>
       </section>
 
       <!-- 1) Tek bakışta sonuç: ölçülmüş yükselme ihtimali + beklenen % (Yarın / 5 iş günü) -->
@@ -156,6 +158,13 @@ const SABLON = `
     <p class="uyari tahmin-uyari" data-alan="uyari">${TAHMIN_UYARISI}</p>
   </main>
 `;
+
+// Seans içi tahmin (Yavuz 2026-12-15: ertesi gün tahmini 16.30'da hazır olsun). Zaman İstanbul
+// saatiyle ISO yazılır ("2026-12-15T15:30:12+03:00") → "15.30".
+const saatYaz = (iso) => iso.slice(11, 16).replace(":", ".");
+const seansIciNotu = (iso) => `Bu tahmin seans bitmeden, saat ${saatYaz(iso)} fiyatıyla yapıldı (bugünkü ` +
+  `mum henüz kapanmadı). Akşam kapanıştan sonra kesin kapanış fiyatıyla yeniden hesaplanır; ` +
+  `ihtimaller biraz değişebilir.`;
 
 export async function tahminEkraniKur(kok, {
   listeGetir, tahminGetir, gelismeGetir = null, ozetGetir = null, mumKataloguGetir = null, adresGit = null, depo,
@@ -287,7 +296,12 @@ export async function tahminEkraniKur(kok, {
   function ciz() {
     $("govde").hidden = false;
     $("sembol").textContent = veri.sembol;
-    $("tarih").textContent = `${tarihBicimle(veri.tarih)} kapanışı: ${tlBicimle(veri.son_kapanis)}`;
+    const seans = veri.seans_ici?.zaman;
+    $("tarih").textContent = seans
+      ? `${tarihBicimle(veri.tarih)} saat ${saatYaz(seans)} fiyatı: ${tlBicimle(veri.son_kapanis)}`
+      : `${tarihBicimle(veri.tarih)} kapanışı: ${tlBicimle(veri.son_kapanis)}`;
+    $("seans-ici-notu").hidden = !seans;
+    $("seans-ici-notu").textContent = seans ? seansIciNotu(seans) : "";
     $("model").textContent = veri.model.ad;
     $("model-not").textContent = veri.model.not;
     sonucCiz();
@@ -395,6 +409,9 @@ export async function tahminEkraniKur(kok, {
       d.setAttribute("aria-pressed", String(Number(d.dataset.siraUfuk) === siraUfku)));
     const satirlar = tahminSiralamasi(ozetler, siraUfku);
     $("sira-liste").innerHTML = satirlar.map(siraKartiHtml).join("");
+    const seans = satirlar.filter((r) => !r.eski && r.seans_ici).map((r) => r.seans_ici).sort().at(-1);
+    $("sira-seans-ici").hidden = !seans;
+    $("sira-seans-ici").textContent = seans ? seansIciNotu(seans) : "";
     const ihtimalli = satirlar.filter((r) => r.ihtimal !== null);
     const mesaj = ozetler === null ? "Fiyat özeti alınamadı; liste gösterilemiyor."
       : ihtimalli.length === 0 ? "Yükselme ihtimali henüz hesaplanmadı. Bir sonraki kapanış çalışmasında üretilir."

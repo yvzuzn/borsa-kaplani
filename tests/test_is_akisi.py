@@ -108,7 +108,9 @@ def test_bilanco_dali_okunur_ve_gece_toplanir():
 def test_yedek_zamanlayici_worker_ve_kurulumu():
     # 2026-12-10/11: GitHub'ın kendi zamanlaması hiç tetiklenmedi; Cloudflare Cron yedeği.
     toml = Path("web/zamanlayici/wrangler.toml").read_text(encoding="utf-8")
-    assert '"15 7,9,12 * * 1-5"' in toml and '"45 15 * * 1-5"' in toml
+    # Gün adla: Cloudflare'de 1 = pazar ("1-5" cumayı atlıyordu). 15:30 seans içi tahmin.
+    assert '"15 7,9 * * MON-FRI"' in toml and '"30 12 * * MON-FRI"' in toml and '"45 15 * * MON-FRI"' in toml
+    assert '"30 12 * * 1-5"' in AKIS and "tur=seans_ici" in AKIS
     assert "workers_dev = false" in toml
     kur = adim("Yedek zamanlayıcıyı kur")
     assert "continue-on-error: true" in kur

@@ -14,7 +14,7 @@ def test_veritabani_yolu_data_altinda():
 
 
 def test_guncelleme_turleri():
-    assert ayarlar.GUNCELLEME_TURLERI == ("acilis", "ogle", "ogleden_sonra", "kapanis")
+    assert ayarlar.GUNCELLEME_TURLERI == ("acilis", "ogle", "seans_ici", "kapanis")
 
 
 def test_requirements_streamlit_icermez():

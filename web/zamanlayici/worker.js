@@ -16,7 +16,7 @@ export function turBul(zaman) {
   const dk = d.getUTCMinutes();
   if (s === 7 && dk < 45) return "acilis";
   if (s === 9 && dk < 45) return "ogle";
-  if (s === 12 && dk < 45) return "ogleden_sonra";
+  if (s === 12 && dk >= 15) return "seans_ici";
   if (s === 15 && dk >= 30) return "kapanis";
   return null;
 }
@@ -35,9 +35,12 @@ export async function tetikle(zaman, env, f = fetch) {
   const tur = turBul(zaman);
   if (!tur) return "atlandi:saat-disi";
 
+  // Seans içi tahmin 16.30'a yetişmeli (Yavuz 2026-12-15): saatlerce gecikmiş başka bir "schedule"
+  // çalışması yüzünden atlanmasın; GitHub'ın kendi seans içi çalışması zaten gelmiyor/gecikiyor.
   const once = new Date(zaman - 30 * 60 * 1000).toISOString();
-  const r = await f(`${API}/runs?event=schedule&created=>=${once}&per_page=5`, { headers: basliklar(env) });
-  if (r.ok) {
+  const r = tur === "seans_ici" ? null
+    : await f(`${API}/runs?event=schedule&created=>=${once}&per_page=5`, { headers: basliklar(env) });
+  if (r?.ok) {
     const { workflow_runs: calismalar = [] } = await r.json();
     if (calismalar.some((c) => c.event === "schedule")) return "atlandi:github-zamanlamasi-calisti";
   }

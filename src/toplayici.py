@@ -7,6 +7,8 @@ BIST 100, dolar, gram altın, TÜFE) her çalışmada; fiyat (izlenecekler + bis
 tahmin (izlenecekler + bist500.txt, tüm çekirdeklerde paralel) yalnız kapanışta; KAP haberi yalnız izlenecekler.txt;
 şirket gelişmeleri (izlenecekler + bist500.txt, src.gelismeler) ve Haberler ekranı
 (src.radar: patlama / sert düşüş adayları) açılış ve kapanışta.
+"seans_ici" (15.30): tahmin + düzeltme modeli o günün seans içi son fiyatıyla (src.seans_ici),
+ertesi gün tahmini 16.30'a hazır; akşam kapanış çalışması kesin kapanışla üstüne yazar.
 
 Sırayla: fiyatlar ve hisse ekranı JSON'u (src.disa_aktar); yalnız kapanış
 çalıştırmasında KAP bildirim duygusu (src.haber_aktar; Yavuz'un kararı: KAP'tan
@@ -41,6 +43,11 @@ YALNIZ_KAPANISTA = {"fiyat", "haber", "tahmin", "ogrenme", "karne", "sanal"}
 # Şirket gelişmeleri (haber başlıkları, src.gelismeler): sabah seans öncesi ve akşam; bütün
 # hisseler (izlenenler + BIST 500). Google Haberler akışı ücretsiz; günde 2 × ~500 istek.
 YALNIZ_ACILIS_VE_KAPANISTA = {"gelisme", "radar", "kap"}
+# Seans içi tahmin (Yavuz 2026-12-15: ertesi gün tahmini her iş günü 16.30'da hazır olsun, alım
+# seans bitmeden yapılır): 15.30'daki "seans_ici" çalışması tahmini o günün seans içi son fiyatıyla
+# üretir (src.seans_ici; geçici mum veritabanına yazılmaz) ve düzeltme modelini uygular. Karne,
+# model portföy ve arşiv yalnız akşam, kesin kapanışla; akşam tahminleri bunların üstüne yazar.
+SEANS_ICINDE_DE = {"tahmin", "ogrenme"}
 # KAP şirket kodları (src.kap_sirketler): telefona KAP duyuru bildirimi için; tek istek.
 # Haberler ekranı (src.radar): patlama / sert düşüş adayları veritabanındaki kesin kapanışlardan,
 # haberler gelişme dosyalarından; internete çıkmaz, saniyeler sürer. Gelişmelerden sonra çalışır.
@@ -126,6 +133,16 @@ def main(argv=None, adimlar=None, simdi=None) -> int:
         print(f"✗ Sembol listesi {args.dosya} bulunamadı.", file=sys.stderr)
         return 2
 
+    zaman = (simdi or datetime.now(IST)).astimezone(IST)
+    seans_ici = args.tur == "seans_ici"
+    if seans_ici:
+        from src.seans_ici import seans_acik_mi
+        seans_ici = seans_acik_mi(zaman)
+        if not seans_ici:
+            # Gecikmiş çalışma (GitHub zamanlaması saatlerce gecikebiliyor) akşamın kesin
+            # tahminlerini ezmesin; hafta sonu ve tatilde de seans yok.
+            print(f"  seans kapalı ({zaman:%d.%m %H:%M}): seans içi tahmin yapılmadı", flush=True)
+
     sonuclar = {}
     with tempfile.TemporaryDirectory() as gecici:
         birlesik = Path(gecici) / "semboller.txt"
@@ -135,7 +152,7 @@ def main(argv=None, adimlar=None, simdi=None) -> int:
                                                     args.tahmin_evren, args.klasor)) + "\n",
                              encoding="utf-8")
         for ad, adim in (adimlar if adimlar is not None else varsayilan_adimlar()):
-            if ad in YALNIZ_KAPANISTA and args.tur != "kapanis":
+            if ad in YALNIZ_KAPANISTA and args.tur != "kapanis" and not (seans_ici and ad in SEANS_ICINDE_DE):
                 continue
             if ad in YALNIZ_ACILIS_VE_KAPANISTA and args.tur not in ("acilis", "kapanis"):
                 continue
@@ -148,13 +165,13 @@ def main(argv=None, adimlar=None, simdi=None) -> int:
             else:
                 dosya = str(birlesik)
             print(f"— {ad}", flush=True)
+            ek = ["--seans-ici"] if seans_ici and ad == "tahmin" else []
             try:
-                sonuclar[ad] = int(adim(["--klasor", args.klasor, "--dosya", dosya]) or 0)
+                sonuclar[ad] = int(adim(["--klasor", args.klasor, "--dosya", dosya, *ek]) or 0)
             except Exception as hata:  # bir adım çökse de diğerleri çalışsın
                 print(f"✗ {ad} adımı çöktü: {hata}", file=sys.stderr)
                 sonuclar[ad] = 1
 
-    zaman = (simdi or datetime.now(IST)).astimezone(IST)
     _json_yaz(Path(args.klasor) / "meta.json",
               {"zaman": zaman.isoformat(timespec="seconds"), "tur": args.tur, "adimlar": sonuclar})
     return 1 if any(sonuclar.values()) else 0

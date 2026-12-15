@@ -478,3 +478,38 @@ def test_ogrenme_icin_gecmis_tahminler_ayri_csvye_yazilir(tmp_path):
         assert bugun["ihtimal"] == pytest.approx(y["gerceklesen"], abs=1e-3)
         assert gu["gercek"].iloc[:-1].isin([0, 1]).all()
         assert gu["ihtimal"].notna().sum() > 100
+
+
+# --- Seans içi tahmin (Yavuz 2026-12-15: ertesi gün tahmini her iş günü 16.30'da hazır) ---
+
+def test_seans_ici_tahmin_bugunun_seans_ici_fiyatiyla_yapilir_ve_isaretlenir(tmp_path):
+    from datetime import datetime, time as saat_
+    from src.ayarlar import IST
+    from src.takvim import sonraki_is_gunu
+    df = ohlcv(400)
+    bugun = sonraki_is_gunu(df.index[-1])
+    simdi = datetime.combine(bugun, saat_(15, 30), IST)
+    son = float(df["kapanis"].iloc[-1])
+    ozet = {"regularMarketPrice": son * 1.01, "regularMarketTime": int(simdi.timestamp()),
+            "regularMarketOpen": son, "regularMarketDayHigh": son * 1.02, "regularMarketDayLow": son * 0.99,
+            "regularMarketVolume": 5000}
+    (tmp_path / "ozet.json").write_text('{"THYAO": {"fiyat": 1}}', encoding="utf-8")
+    kod = ta.main(["THYAO", "--klasor", str(tmp_path), "--isci", "1", "--seans-ici"],
+                  getirici=lambda s: df, seans_ici_ozetci=lambda s: {"THYAO.IS": ozet}, simdi=simdi)
+    assert kod == 0
+    veri = json.loads((tmp_path / "tahmin" / "THYAO.json").read_text(encoding="utf-8"))
+    assert veri["tarih"] == bugun.isoformat()
+    assert veri["son_kapanis"] == pytest.approx(son * 1.01)
+    assert veri["seans_ici"]["zaman"] == simdi.isoformat()
+    assert veri["ertesi_gun"]["tarih"] == sonraki_is_gunu(bugun).isoformat()
+    ozet_json = json.loads((tmp_path / "ozet.json").read_text(encoding="utf-8"))
+    assert ozet_json["THYAO"]["beklenen"]["seans_ici"] == simdi.isoformat()
+
+
+def test_aksam_tahmini_seans_ici_isareti_tasimaz(tmp_path):
+    (tmp_path / "ozet.json").write_text('{"THYAO": {"fiyat": 1}}', encoding="utf-8")
+    ta.main(["THYAO", "--klasor", str(tmp_path), "--isci", "1"], getirici=lambda s: ohlcv(400))
+    veri = json.loads((tmp_path / "tahmin" / "THYAO.json").read_text(encoding="utf-8"))
+    assert "seans_ici" not in veri
+    ozet_json = json.loads((tmp_path / "ozet.json").read_text(encoding="utf-8"))
+    assert "seans_ici" not in ozet_json["THYAO"]["beklenen"]
