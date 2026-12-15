@@ -2,7 +2,7 @@
 // Her akşam yayınlanan tahminler arşivlenir, vadesi gelince gerçek kapanışla puanlanır.
 // Günlük / haftalık / aylık gelişim; yazı-tura ve "hep yükselecek" referanslarıyla.
 import { htmlKac as kac, sayiBicimle, tarihBicimle, tonu, yuzdeBicimle } from "../bicim.js";
-import { donemAdi, karneDurumu, karneGrafigiSvg, temelKarnesiHtml, ufukAdi } from "../karne.js";
+import { donemAdi, guvenTablosuHtml, karneDurumu, karneGrafigiSvg, temelKarnesiHtml, ufukAdi } from "../karne.js";
 import { gunlukHtml, hatalarHtml, ogrenmeKartiHtml } from "../ogrenme.js";
 import { UYARI_METNI } from "../ayarlar.js";
 
@@ -46,6 +46,14 @@ const SABLON = `
         <tbody data-alan="etiketler"></tbody>
       </table></div>
     </div>
+    <section data-alan="guven-kap">
+      <h2 class="bolum-adi">Ne kadar emin olunca ne kadar tuttu?</h2>
+      <div class="araliklar guven-sec" role="group" aria-label="Hangi sonuçlar">
+        <button type="button" data-guven="canli" aria-pressed="false">Canlı karne</button>
+        <button type="button" data-guven="gecmis" aria-pressed="false">Geçmiş test</button>
+      </div>
+      <div data-alan="guven"></div>
+    </section>
     <section data-alan="ogrenme-kap" hidden>
       <h2 class="bolum-adi">Hatalardan öğrenme</h2>
       <div class="kart ogrenme-kart" data-alan="ogrenme"></div>
@@ -98,6 +106,7 @@ export async function performansEkraniKur(kok, { karneGetir, ogrenmeGetir = asyn
   let karne = null;
   let ogrenme = null;
   let hataKaynak = "gecmis";
+  let guvenKaynak = "canli";
   let ufuk = 1;
   let donem = "gunluk";
   let hata = null;
@@ -117,8 +126,21 @@ export async function performansEkraniKur(kok, { karneGetir, ogrenmeGetir = asyn
     $("gunluk").innerHTML = gunlukHtml(ogrenme.gunluk, ufuk);
   }
 
+  function guvenCiz() {
+    basili(".guven-sec", guvenKaynak, "guven");
+    const g = karne?.guven_gecmis;
+    if (guvenKaynak === "gecmis") {
+      const bas = g ? `<p class="dipnot">Geçmiş test: ${g.hisse.toLocaleString("tr-TR")} hisse, ${tarihBicimle(g.bas)} – ${tarihBicimle(g.son)}.
+        Her günün ihtimali yalnız o gün sonucu belli olan önceki tahminlerden hesaplandı (walk-forward); canlı karneye karışmaz.</p>` : "";
+      $("guven").innerHTML = bas + guvenTablosuHtml(g?.ufuklar?.[ufuk], "gecmis");
+    } else {
+      $("guven").innerHTML = guvenTablosuHtml(karne?.ufuklar?.[ufuk]?.guven, "canli");
+    }
+  }
+
   function ciz() {
     basili(".ufuk-sec", ufuk, "ufuk");
+    guvenCiz();
     basili(".donem-sec", donem, "donem");
     ogrenmeCiz();
     $("zaman").textContent = karne?.zaman
@@ -142,11 +164,12 @@ export async function performansEkraniKur(kok, { karneGetir, ogrenmeGetir = asyn
   }
 
   kok.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-ufuk], button[data-donem], button[data-hata]");
+    const b = e.target.closest("button[data-ufuk], button[data-donem], button[data-hata], button[data-guven]");
     if (!b) return;
     if (b.dataset.ufuk) ufuk = Number(b.dataset.ufuk);
     if (b.dataset.donem) donem = b.dataset.donem;
     if (b.dataset.hata) hataKaynak = b.dataset.hata;
+    if (b.dataset.guven) guvenKaynak = b.dataset.guven;
     ciz();
   });
 

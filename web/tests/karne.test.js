@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { donemAdi, karneDurumu, karneGrafigiSvg } from "../src/karne.js";
+import { donemAdi, guvenTablosuHtml, karneDurumu, karneGrafigiSvg } from "../src/karne.js";
 
 const BOS_OZET = { n: 0, yon_n: 0, yon_isabet: null, hep_yukari: null };
 const DONEM = (donem, yon, hep, n = 100) => ({ donem, bas: donem, son: donem, gun: 1, n, yon_n: n, yon_isabet: yon, hep_yukari: hep });
@@ -48,5 +48,38 @@ describe("karne yardımcıları", () => {
 
   it("grafikte veri yoksa boş metin", () => {
     expect(karneGrafigiSvg([])).toBe("");
+  });
+
+  it("güven eşiği tablosu: eşik başına isabet, aralık, sayı; az örnekte isabet yok", () => {
+    const D = (n, gun, isabet, alt = null, ust = null) => ({ n, gun, yeterli: isabet !== null, isabet, alt, ust });
+    const t = {
+      n: 9000, gun: 240, taban_yukari: 51.2, min_n: 30, min_gun: 10,
+      esikler: [
+        { esik: 55, alt_sinir: 45, yukari: D(2400, 240, 56.4, 52, 60.8), asagi: D(1800, 238, 54.1, 50, 58), ikisi: D(4200, 240, 55.4) },
+        { esik: 65, alt_sinir: 35, yukari: D(600, 180, 66.2, 60.1, 72.3), asagi: D(25, 9, null), ikisi: D(625, 180, 65.9) },
+      ],
+      hedefler: { yukari: { 65: 65, 70: null }, asagi: { 65: null, 70: null }, ikisi: { 65: 65, 70: null } },
+    };
+    const html = guvenTablosuHtml(t, "gecmis");
+    document.body.innerHTML = html;
+    const satirlar = document.querySelectorAll("tbody tr");
+    expect(satirlar).toHaveLength(2);
+    expect(satirlar[1].textContent).toContain("%65 ve üstü");
+    expect(satirlar[1].textContent).toContain("%35 ve altı");
+    expect(satirlar[1].textContent).toContain("%66");
+    expect(satirlar[1].textContent).toContain("%60–72");
+    expect(satirlar[1].textContent).toContain("600 tahmin");
+    expect(satirlar[1].textContent).toContain("25 tahmin"); // az örnek: sayı görünür, isabet yok
+    expect(satirlar[1].querySelectorAll("td")[1].querySelector("strong").textContent).toBe("–");
+    const metin = document.body.textContent;
+    expect(metin).toContain("%65 isabete");    // hedef özeti
+    expect(metin).toContain("%70");
+    expect(metin).toContain("%51");           // hep yükselecek referansı
+    expect(metin).toContain("30 tahmin");      // en az örnek kuralı açık
+  });
+
+  it("güven tablosu boşsa dürüst mesaj", () => {
+    expect(guvenTablosuHtml(null, "canli")).toContain("henüz");
+    expect(guvenTablosuHtml({ n: 0, esikler: [] }, "gecmis")).toContain("henüz");
   });
 });
