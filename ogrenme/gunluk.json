@@ -94,5 +94,29 @@
 "brier_karma": 0.2682,
 "p": 0.9505,
 "egitim_ornek": 181467
+},
+{
+"tarih": "2026-12-15",
+"ufuk": 1,
+"olay": "aynı",
+"devrede": false,
+"neden": "Düzeltme, görmediği aylarda ana modelden isabetli çıkmadı.",
+"agirlik": 0.2,
+"brier_ham": 0.2537,
+"brier_karma": 0.2538,
+"p": 0.4928,
+"egitim_ornek": 184033
+},
+{
+"tarih": "2026-12-15",
+"ufuk": 5,
+"olay": "aynı",
+"devrede": false,
+"neden": "Düzeltme, görmediği aylarda ana modelden isabetli çıkmadı.",
+"agirlik": 0.1,
+"brier_ham": 0.2614,
+"brier_karma": 0.2682,
+"p": 0.9495,
+"egitim_ornek": 181470
 }
 ]
