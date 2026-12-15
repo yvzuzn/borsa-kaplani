@@ -8,7 +8,9 @@ import { hisseAra } from "../hisse_adlari.js";
 import { VeriYokHatasi } from "../veri.js";
 import { gelismeKartiHtml } from "../gelisme.js";
 import { analizKartiHtml, mumKartiHtml, mumKataloguHtml } from "../mum.js";
-import { ihtimalEtiketi, SIRA_UFUKLARI, tahminSiralamasi, VARSAYILAN_SIRA_UFKU } from "../siralama.js";
+import {
+  goreliEtiketi, ihtimalEtiketi, SIRA_OLCUTLERI, SIRA_UFUKLARI, tahminSiralamasi, VARSAYILAN_SIRA_UFKU,
+} from "../siralama.js";
 import { tahminAdresi } from "../yonlendirme.js";
 import { temelKartiHtml, temelOzeti } from "../temel.js";
 
@@ -47,7 +49,11 @@ const SABLON = `
   <main class="icerik tahmin" data-alan="icerik">
     <p class="mesaj" data-alan="mesaj" role="status" hidden></p>
     <section class="siralama" data-alan="siralama" hidden>
-      <h2 class="sira-baslik">Yükselme ihtimaline göre</h2>
+      <h2 class="sira-baslik" data-alan="sira-baslik">Yükselme ihtimaline göre</h2>
+      <div class="araliklar sira-olcut" data-alan="sira-olcut" role="group" aria-label="Neye göre sırala" hidden>
+        <button type="button" data-sira-olcut="yukselme" aria-pressed="true">Yükselme ihtimali</button>
+        <button type="button" data-sira-olcut="goreli" aria-pressed="false">Piyasadan iyi gidecekler</button>
+      </div>
       <div class="araliklar sira-ufuk" role="group" aria-label="Ne zamana göre sırala">
         ${SIRA_UFUKLARI.map((g) => `<button type="button" data-sira-ufuk="${g}" aria-pressed="false">${
           g === 1 ? "Yarın" : `${g} iş günü`}</button>`).join("")}
@@ -171,6 +177,8 @@ export async function tahminEkraniKur(kok, {
   let istekNo = 0;
   let siraUfku = Number(depo.oku("tahmin-sira-ufku")) || VARSAYILAN_SIRA_UFKU;
   if (!SIRA_UFUKLARI.includes(siraUfku)) siraUfku = VARSAYILAN_SIRA_UFKU;
+  let siraOlcut = depo.oku("tahmin-sira-olcut");
+  if (!SIRA_OLCUTLERI.includes(siraOlcut)) siraOlcut = "yukselme";
   let ozetler = null;
 
   function mesajGoster(metin) {
@@ -190,12 +198,17 @@ export async function tahminEkraniKur(kok, {
     const etiket = ihtimalEtiketi(ihtimal);
     const ad = ufuk === 1 ? "Yarın" : `${ufuk} iş günü`;
     const beklenenTon = b ? tonu(Math.round(b.yuzde * 10)) : "notr";
+    const oz = ozetler?.[veri?.sembol]?.beklenen;
+    const gor = typeof oz?.[`goreli_${ufuk}`] === "number" ? oz[`goreli_${ufuk}`] : null;
+    const gorSira = oz?.[`goreli_sira_${ufuk}`];
     return `<div class="sonuc-ufuk">
       <p class="sonuc-adi">${ad}</p>
       <p class="sonuc-ihtimal" data-ton="${etiket?.ton ?? "notr"}">${ihtimal === null ? "–" : `%${Math.round(ihtimal)}`}</p>
       <p class="sonuc-etiket" data-ton="${etiket?.ton ?? "notr"}">${kac(etiket?.metin ?? "İhtimal yok")}</p>
       ${b ? `<p class="sonuc-beklenen">Beklenen <strong data-ton="${beklenenTon}">${yuzdeBicimle(b.yuzde)}</strong></p>
       <p class="sonuc-aralik">${tlBicimle(b.alt)} – ${tlBicimle(b.ust)}</p>` : ""}
+      ${gor === null ? "" : `<p class="sonuc-goreli" data-ton="${goreliEtiketi(gor) ? "yukselis" : "notr"}">Piyasadan iyi gitme %${
+        Math.round(gor)}${typeof gorSira === "number" ? ` · ${gorSira}. sırada` : ""}</p>`}
     </div>`;
   }
 
@@ -205,7 +218,8 @@ export async function tahminEkraniKur(kok, {
     const sutunlar = SIRA_UFUKLARI.map((u) => {
       const y = yonler[u];
       const b = gunler.find((g) => g.ufuk === u) ?? null;
-      return typeof y?.gerceklesen === "number" || b ? sonucSutunu(u, y, b) : "";
+      const gor = typeof ozetler?.[veri.sembol]?.beklenen?.[`goreli_${u}`] === "number";
+      return typeof y?.gerceklesen === "number" || b || gor ? sonucSutunu(u, y, b) : "";
     }).filter(Boolean);
     $("sonuc").hidden = sutunlar.length === 0;
     $("sonuc-ufuklar").innerHTML = sutunlar.join("");
@@ -377,8 +391,11 @@ export async function tahminEkraniKur(kok, {
 
   // --- Sıralı liste: her hisse küçük bir kart, ölçülmüş yükselme ihtimaline göre ---
   function siraKartiHtml(r, i) {
-    const e = ihtimalEtiketi(r.ihtimal);
-    const ihtimal = r.ihtimal === null ? "–" : `%${Math.round(r.ihtimal)}`;
+    const goreli = siraOlcut === "goreli";
+    const deger = goreli ? r.goreli : r.ihtimal;
+    const e = goreli ? (goreliEtiketi(deger) ?? (deger === null ? null : { metin: "Piyasa kadar", ton: "notr" }))
+      : ihtimalEtiketi(deger);
+    const ihtimal = deger === null ? "–" : `%${Math.round(deger)}`;
     return `<li><a class="sira-kart" href="${tahminAdresi(r.sembol)}" data-sembol="${kac(r.sembol)}">
       <span class="sira-no">${i + 1}</span>
       <span class="sira-hisse"><strong>${kac(r.sembol)}</strong><small>${kac(r.ad)}</small></span>
@@ -393,7 +410,14 @@ export async function tahminEkraniKur(kok, {
   function siralamaCiz() {
     kok.querySelectorAll("[data-sira-ufuk]").forEach((d) =>
       d.setAttribute("aria-pressed", String(Number(d.dataset.siraUfuk) === siraUfku)));
-    const satirlar = tahminSiralamasi(ozetler, siraUfku);
+    const goreliVar = SIRA_UFUKLARI.some((u) => Object.values(ozetler ?? {})
+      .some((o) => typeof o?.beklenen?.[`goreli_${u}`] === "number"));
+    $("sira-olcut").hidden = !goreliVar;
+    if (!goreliVar && siraOlcut === "goreli") siraOlcut = "yukselme";
+    kok.querySelectorAll("[data-sira-olcut]").forEach((d) =>
+      d.setAttribute("aria-pressed", String(d.dataset.siraOlcut === siraOlcut)));
+    $("sira-baslik").textContent = siraOlcut === "goreli" ? "Piyasadan iyi gidecekler" : "Yükselme ihtimaline göre";
+    const satirlar = tahminSiralamasi(ozetler, siraUfku, undefined, siraOlcut);
     $("sira-liste").innerHTML = satirlar.map(siraKartiHtml).join("");
     const ihtimalli = satirlar.filter((r) => r.ihtimal !== null);
     const mesaj = ozetler === null ? "Fiyat özeti alınamadı; liste gösterilemiyor."
@@ -406,9 +430,18 @@ export async function tahminEkraniKur(kok, {
     const eskiSayisi = satirlar.filter((r) => r.eski).length;
     const eskiNotu = eskiSayisi === 0 ? "" : ` ${eskiSayisi} hissenin tahmini bu akşam yenilenemedi ` +
       `(ücretsiz süre sınırı); onlar listenin sonunda, tahmin tarihiyle. Sonraki akşamlarda önce onlar yenilenir.`;
-    $("sira-not").textContent = ihtimalli.length === 0 ? "" :
-      `Yükselme ihtimali: model geçmiş 2 yılda bugünküne en yakın olasılığı verdiği ${ornek} günde ` +
-      `fiyatın ${sure} gerçekten yükseldiği oran. %65 ve üstü "Yükselecek", %55–65 "Büyük ihtimalle ` +
+    const duzeltildi = satirlar.some((r) => r.duzeltildi);
+    const tanim = duzeltildi
+      ? `Yükselme ihtimali: ana modelin söylediği yüzde, hatalarından öğrenerek geçmişte ${sure} ` +
+        `gerçekten yükselme oranına çevrildi (Performans > Hatalardan öğrenme).`
+      : `Yükselme ihtimali: model geçmiş 2 yılda bugünküne en yakın olasılığı verdiği ${ornek} günde ` +
+        `fiyatın ${sure} gerçekten yükseldiği oran.`;
+    const goreliNot = `Piyasadan iyi gidecekler: hisse ertesi gün açılışta alınıp ${siraUfku === 1 ? "o gün" :
+      `${siraUfku}. iş günü`} kapanışta satılsaydı, o günün hisselerinin yarısından iyi getirme ihtimali. ` +
+      `Yükseleceği anlamına gelmez; piyasa düşerse listedekiler de düşebilir. Geçmişte görmediği aylarda ` +
+      `bu listenin ilk 10'u piyasadan iyi gitti (Performans > Hatalardan öğrenme). Ayrıntı için karta bas.`;
+    $("sira-not").textContent = ihtimalli.length === 0 ? "" : siraOlcut === "goreli" ? goreliNot + eskiNotu :
+      `${tanim} %65 ve üstü "Yükselecek", %55–65 "Büyük ihtimalle ` +
       `yükselecek", %45–55 "Sabit kalacak" (yön belirsiz), altı "Düşecek". Beklenen: ${sure} için ` +
       `beklenen % değişim. Ayrıntı için karta bas.` + eskiNotu;
   }
@@ -422,6 +455,14 @@ export async function tahminEkraniKur(kok, {
     try { ozetler = ozetGetir ? await ozetGetir() : null; } catch { ozetler = null; }
     siralamaCiz();
   }
+
+  kok.querySelector(".sira-olcut").addEventListener("click", (e) => {
+    const d = e.target.closest("[data-sira-olcut]");
+    if (!d) return;
+    siraOlcut = d.dataset.siraOlcut;
+    depo.yaz("tahmin-sira-olcut", siraOlcut);
+    siralamaCiz();
+  });
 
   kok.querySelector(".sira-ufuk").addEventListener("click", (e) => {
     const d = e.target.closest("[data-sira-ufuk]");

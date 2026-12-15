@@ -58,9 +58,10 @@ def test_hisse_gecmisine_bugunun_tahmini_sonucsuz_eklenir():
 
 # --- Havuz ve walk-forward ------------------------------------------------------------------
 
-def sahte_havuz(hisse=40, gun=320, ufuk=5, yanlis_sektor=True, tohum=0):
+def sahte_havuz(hisse=40, gun=320, ufuk=5, yanlis_sektor=True, tohum=0, abartili=False):
     """Ana modelin ihtimali A sektöründe sistematik olarak yanlış (65 der, %30 yükselir);
-    B sektöründe doğru. yanlis_sektor=False: her yerde iyi kalibre."""
+    B sektöründe doğru. yanlis_sektor=False: her yerde iyi kalibre. abartili=True: her yerde
+    aynı biçimde abartılı (%70 der, gerçekte %54; gerçek veride görülen durum)."""
     r = np.random.default_rng(tohum)
     gunler = [d.date().isoformat() for d in pd.bdate_range("2024-01-01", periods=gun)]
     satirlar = []
@@ -69,6 +70,8 @@ def sahte_havuz(hisse=40, gun=320, ufuk=5, yanlis_sektor=True, tohum=0):
         for t in gunler:
             ih = float(r.uniform(35, 70))
             gercek_oran = (0.3 if ih >= 55 else 0.6) if (yanlis_sektor and sektor == "A") else ih / 100
+            if abartili:
+                gercek_oran = 0.5 + (ih - 50) / 500
             satirlar.append({"sembol": f"H{i}", "tarih": t, "ufuk": ufuk, "olasilik": ih / 100,
                              "ihtimal": ih, "gercek": float(r.random() < gercek_oran),
                              "rsi14": float(r.uniform(20, 80)), "sma50_uzaklik": float(r.normal(0, .05)),
@@ -108,6 +111,43 @@ def test_karisim_agirligi_yalniz_gecmis_test_aylarindan():
     assert np.allclose(s["karma"], s["agirlik"] * s["yeni"] + (1 - s["agirlik"]) * s["ham"])
 
 
+def test_izotonik_tekduze_ve_gercek_orana_oturur():
+    r = np.random.default_rng(0)
+    x = r.uniform(0, 100, 20000)
+    y = (r.random(20000) < 0.4 + x / 500).astype(float)   # gerçek oran %40..%60
+    f = o.izotonik(x, y)
+    p = f(np.array([0, 25, 50, 75, 100]))
+    assert np.all(np.diff(p) >= 0)
+    assert abs(p[2] - 0.5) < 0.03 and p[0] < 0.45 and p[-1] > 0.55
+    assert o.izotonik([], [])(np.array([0.3])).tolist() == [0.5]
+
+
+def test_walk_forward_kalibrasyon_yalniz_gecmisten():
+    h = sahte_havuz(hisse=10, gun=150, abartili=True)
+    s = o.walk_forward(h, 5, min_egitim=500)
+    once = s.copy()
+    h2 = h.copy()
+    son_ay = s["tarih"].max()[:7]
+    h2.loc[h2["tarih"].str[:7] == son_ay, "gercek"] = 1.0   # son ayın sonuçları değişse
+    s2 = o.walk_forward(h2, 5, min_egitim=500)
+    # son ayın kalibrasyonu son ayın sonuçlarını görmez
+    a = once[once["tarih"].str[:7] == son_ay]["kalib"].to_numpy()
+    b = s2[s2["tarih"].str[:7] == son_ay]["kalib"].to_numpy()
+    assert np.allclose(a, b)
+
+
+def test_abartili_ihtimal_kalibre_edilir_ve_devreye_girer():
+    h = sahte_havuz(yanlis_sektor=False, abartili=True)
+    h.loc[h["tarih"] == h["tarih"].max(), "gercek"] = np.nan   # bugünün tahmini
+    s = o.ogren(h, 5, min_egitim=2000)
+    assert s["devrede"], s["neden"]
+    assert s["yontem"] == "kalibrasyon"
+    assert s["adaylar"]["kalibrasyon"]["gecti"]
+    assert s["test"]["brier_karma"] < s["test"]["brier_ham"]
+    d = list(s["duzeltmeler"].values())
+    assert d and all(abs(x["yeni"] - 50) < abs(x["ham"] - 50) + 1e-9 for x in d)   # %50'ye çekilir
+
+
 def test_en_iyi_agirlik():
     y = np.array([1, 0, 1, 0])
     assert o.en_iyi_agirlik([.5] * 4, y, y) == 1.0       # yeni mükemmel
@@ -118,6 +158,7 @@ def test_sistematik_hata_ogrenilir_ve_devreye_girer():
     h = sahte_havuz()
     s = o.ogren(h, 5, min_egitim=2000)
     assert s["test"]["gecti"] and s["devrede"]
+    assert s["yontem"] == "duzeltme"   # koşula bağlı hatayı yalnız kalibrasyon düzeltemez
     assert s["test"]["brier_karma"] < s["test"]["brier_ham"]
     assert s["agirlik"] > 0
     sektor = next(b for b in s["hatalar"]["boyutlar"] if b["ad"] == "Sektör")
@@ -187,6 +228,21 @@ def test_uygula_eski_tarihli_tahmini_duzeltmez(tmp_path):
     assert ozet["THYAO"]["beklenen"]["ihtimal_5"] == 60.0
 
 
+def test_uygula_goreli_ihtimal_ve_sira_yazar_kapaninca_siler(tmp_path):
+    ozet = {"THYAO": {"beklenen": {"tarih": "2026-12-10", "ihtimal_1": 52.0}},
+            "ASELS": {"beklenen": {"tarih": "2026-12-09", "ihtimal_1": 50.0}}}
+    gor = {1: {"devrede": True, "bugun": {"THYAO": {"tarih": "2026-12-10", "ihtimal": 61.23, "sira": 2},
+                                          "ASELS": {"tarih": "2026-12-10", "ihtimal": 58.0, "sira": 5}}},
+           5: {"devrede": False, "bugun": {}}}
+    o.uygula(ozet, tmp_path, {}, {}, gor)
+    b = ozet["THYAO"]["beklenen"]
+    assert b["goreli_1"] == 61.2 and b["goreli_sira_1"] == 2 and "goreli_5" not in b
+    assert "goreli_1" not in ozet["ASELS"]["beklenen"]   # eski tarihli tahmine yazılmaz
+    gor[1]["devrede"] = False
+    o.uygula(ozet, tmp_path, {}, {}, gor)
+    assert "goreli_1" not in ozet["THYAO"]["beklenen"] and "goreli_sira_1" not in ozet["THYAO"]["beklenen"]
+
+
 def test_gunluk_olaylari():
     gunluk = []
     s = {"devrede": False, "neden": "x", "agirlik": None, "test": {}, "egitim": {"ornek": 10}}
@@ -234,6 +290,8 @@ def test_main_ogrenme_json_gunluk_ve_ozet(tmp_path):
     b = json.loads((klasor / "ozet.json").read_text())["H0"]["beklenen"]
     assert b["ihtimal_5_ham"] == 66.0 and b["ihtimal_5"] < 60   # A sektöründe "yükselir" yanıltıyordu
     assert b["baglam"]["sektor"] == "A"
+    assert v["ufuklar"]["5"]["goreli"]["devrede"] is False   # fiyat veritabanı yok
+    assert v["ufuklar"]["5"]["goreli"]["neden"]
     gunluk = json.loads((tmp_path / "arsiv" / "ogrenme" / "gunluk.json").read_text())
     assert {g["ufuk"] for g in gunluk} == {1, 5}
     assert v["gunluk"] == gunluk
