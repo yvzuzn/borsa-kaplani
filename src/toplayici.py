@@ -7,6 +7,8 @@ BIST 100, dolar, gram altın, TÜFE) her çalışmada; fiyat (izlenecekler + bis
 tahmin (izlenecekler + bist500.txt, tüm çekirdeklerde paralel) yalnız kapanışta; KAP haberi yalnız izlenecekler.txt;
 şirket gelişmeleri (izlenecekler + bist500.txt, src.gelismeler) ve Haberler ekranı
 (src.radar: patlama / sert düşüş adayları) açılış ve kapanışta.
+"seans_ici" (15.30): tahmin + düzeltme modeli o günün seans içi son fiyatıyla (src.seans_ici),
+ertesi gün tahmini 16.30'a hazır; akşam kapanış çalışması kesin kapanışla üstüne yazar.
 
 Sırayla: fiyatlar ve hisse ekranı JSON'u (src.disa_aktar); yalnız kapanış
 çalıştırmasında KAP bildirim duygusu (src.haber_aktar; Yavuz'un kararı: KAP'tan
@@ -19,6 +21,7 @@ Not: Gün içi çalıştırmalar fiyat olarak yalnız kesinleşmiş kapanışlar
 önbellekten geri yüklenir; gün içi çalıştırma onları korur, yalnız yenilerini yazar.
 """
 import argparse
+import json
 import sys
 import tempfile
 from datetime import datetime
@@ -41,6 +44,11 @@ YALNIZ_KAPANISTA = {"fiyat", "haber", "tahmin", "ogrenme", "karne", "sanal"}
 # Şirket gelişmeleri (haber başlıkları, src.gelismeler): sabah seans öncesi ve akşam; bütün
 # hisseler (izlenenler + BIST 500). Google Haberler akışı ücretsiz; günde 2 × ~500 istek.
 YALNIZ_ACILIS_VE_KAPANISTA = {"gelisme", "radar", "kap"}
+# Seans içi tahmin (Yavuz 2026-12-15: ertesi gün tahmini her iş günü 16.30'da hazır olsun, alım
+# seans bitmeden yapılır): 15.30'daki "seans_ici" çalışması tahmini o günün seans içi son fiyatıyla
+# üretir (src.seans_ici; geçici mum veritabanına yazılmaz) ve düzeltme modelini uygular. Karne,
+# model portföy ve arşiv yalnız akşam, kesin kapanışla; akşam tahminleri bunların üstüne yazar.
+SEANS_ICINDE_DE = {"tahmin", "ogrenme"}
 # KAP şirket kodları (src.kap_sirketler): telefona KAP duyuru bildirimi için; tek istek.
 # Haberler ekranı (src.radar): patlama / sert düşüş adayları veritabanındaki kesin kapanışlardan,
 # haberler gelişme dosyalarından; internete çıkmaz, saniyeler sürer. Gelişmelerden sonra çalışır.
@@ -84,9 +92,20 @@ def tahmin_sirasi(izlenen_dosya, oncelik_dosya, evren_dosya, klasor) -> list[str
     kalan = [s for s in tum if s not in on]
     tahmin = Path(klasor) / "tahmin"
 
+    # 15.30'da seans içi fiyatla yenilenen hisseler (dosyası en yeni) akşam önce: süre sınırında
+    # seans içi tahminiyle kalıp kesin sayılmasınlar.
+    try:
+        ozet = json.loads((Path(klasor) / "ozet.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        ozet = {}
+    seans_icinde = {s for s, o in ozet.items()
+                    if isinstance(o, dict) and ((o.get("beklenen") or {}).get("seans_ici"))}
+
     def yas(s):
         yol = tahmin / f"{s}.json"
-        return yol.stat().st_mtime if yol.exists() else float("-inf")
+        if s in seans_icinde or not yol.exists():
+            return float("-inf")
+        return yol.stat().st_mtime
     return on + sorted(kalan, key=yas)  # sorted kararlı: eşitlerde liste sırası
 
 
@@ -111,6 +130,17 @@ def varsayilan_adimlar():
     return adimlar
 
 
+def _bugun_seans_ici_yapildi(klasor: Path, simdi: datetime) -> bool:
+    """Önceki çalışmanın meta.json'u: bugün seans içi tahmin başarıyla yapıldı mı?"""
+    try:
+        meta = json.loads((klasor / "meta.json").read_text(encoding="utf-8"))
+        zaman = datetime.fromisoformat(meta["zaman"]).astimezone(IST)
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    return (meta.get("tur") == "seans_ici" and zaman.date() == simdi.date()
+            and (meta.get("adimlar") or {}).get("tahmin") == 0)
+
+
 def main(argv=None, adimlar=None, simdi=None) -> int:
     ayrac = argparse.ArgumentParser(description="Verileri toplar ve web için JSON üretir.")
     ayrac.add_argument("--tur", required=True, choices=GUNCELLEME_TURLERI)
@@ -126,6 +156,18 @@ def main(argv=None, adimlar=None, simdi=None) -> int:
         print(f"✗ Sembol listesi {args.dosya} bulunamadı.", file=sys.stderr)
         return 2
 
+    zaman = (simdi or datetime.now(IST)).astimezone(IST)
+    seans_ici = args.tur == "seans_ici"
+    if seans_ici:
+        from src.seans_ici import seans_acik_mi
+        seans_ici = seans_acik_mi(zaman) and not _bugun_seans_ici_yapildi(Path(args.klasor), zaman)
+        if not seans_ici:
+            # Gecikmiş çalışma (GitHub zamanlaması saatlerce gecikebiliyor) akşamın kesin
+            # tahminlerini ezmesin; hafta sonu ve tatilde de seans yok.
+            # İki tetikleyici (yedek zamanlayıcı + GitHub) başlatırsa ikincisi tekrar hesaplamaz.
+            print(f"  seans kapalı ya da bugünün seans içi tahmini zaten yapıldı ({zaman:%d.%m %H:%M}): "
+                  "seans içi tahmin yapılmadı", flush=True)
+
     sonuclar = {}
     with tempfile.TemporaryDirectory() as gecici:
         birlesik = Path(gecici) / "semboller.txt"
@@ -135,7 +177,7 @@ def main(argv=None, adimlar=None, simdi=None) -> int:
                                                     args.tahmin_evren, args.klasor)) + "\n",
                              encoding="utf-8")
         for ad, adim in (adimlar if adimlar is not None else varsayilan_adimlar()):
-            if ad in YALNIZ_KAPANISTA and args.tur != "kapanis":
+            if ad in YALNIZ_KAPANISTA and args.tur != "kapanis" and not (seans_ici and ad in SEANS_ICINDE_DE):
                 continue
             if ad in YALNIZ_ACILIS_VE_KAPANISTA and args.tur not in ("acilis", "kapanis"):
                 continue
@@ -148,13 +190,13 @@ def main(argv=None, adimlar=None, simdi=None) -> int:
             else:
                 dosya = str(birlesik)
             print(f"— {ad}", flush=True)
+            ek = ["--seans-ici"] if seans_ici and ad == "tahmin" else []
             try:
-                sonuclar[ad] = int(adim(["--klasor", args.klasor, "--dosya", dosya]) or 0)
+                sonuclar[ad] = int(adim(["--klasor", args.klasor, "--dosya", dosya, *ek]) or 0)
             except Exception as hata:  # bir adım çökse de diğerleri çalışsın
                 print(f"✗ {ad} adımı çöktü: {hata}", file=sys.stderr)
                 sonuclar[ad] = 1
 
-    zaman = (simdi or datetime.now(IST)).astimezone(IST)
     _json_yaz(Path(args.klasor) / "meta.json",
               {"zaman": zaman.isoformat(timespec="seconds"), "tur": args.tur, "adimlar": sonuclar})
     return 1 if any(sonuclar.values()) else 0

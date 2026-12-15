@@ -194,7 +194,7 @@ def test_varsayilan_evrenler():
 def test_gelisme_adimi_bist500_ve_izlenenlerle_acilis_ve_kapanista(tmp_path, dosya, evren, tahmin_evreni):
     kayit = []
     adimlar = [("gelisme", lambda argv: kayit.append(_okunan(argv)) or 0)]
-    for tur in ("acilis", "ogle", "ogleden_sonra", "kapanis"):
+    for tur in ("acilis", "ogle", "seans_ici", "kapanis"):
         _calistir(tur, tmp_path, dosya, evren, tahmin_evreni, adimlar)
     assert kayit == [["THYAO", "ASELS", "AKBNK", "GARAN", "KUYAS", "IZFAS"]] * 2
 
@@ -204,7 +204,7 @@ def test_gelisme_adimi_bist500_ve_izlenenlerle_acilis_ve_kapanista(tmp_path, dos
 def test_radar_adimi_bist500_ve_izlenenlerle_acilis_ve_kapanista(tmp_path, dosya, evren, tahmin_evreni):
     kayit = []
     adimlar = [("radar", lambda argv: kayit.append(_okunan(argv)) or 0)]
-    for tur in ("acilis", "ogle", "ogleden_sonra", "kapanis"):
+    for tur in ("acilis", "ogle", "seans_ici", "kapanis"):
         _calistir(tur, tmp_path, dosya, evren, tahmin_evreni, adimlar)
     assert kayit == [["THYAO", "ASELS", "AKBNK", "GARAN", "KUYAS", "IZFAS"]] * 2
 
@@ -236,3 +236,75 @@ def test_tahmin_adimi_oncelik_listesiyle_siralanir(tmp_path, dosya, evren, tahmi
                    adimlar=sahte_adimlar(kayit, okuyucu=_okunan))
     assert dict(kayit)["tahmin"][:3] == ["THYAO", "ASELS", "AKBNK"]
     assert set(dict(kayit)["tahmin"]) == {"THYAO", "ASELS", "AKBNK", "GARAN", "KUYAS", "IZFAS"}
+
+
+# --- Seans içi tahmin (Yavuz 2026-12-15): ertesi gün tahmini her iş günü 16.30'da hazır ---
+
+def _tum_adimlar(kayit):
+    adlar = [a for a, _ in toplayici.varsayilan_adimlar()]
+    return [(ad, (lambda ad: lambda argv: kayit.append((ad, argv)) or 0)(ad)) for ad in adlar]
+
+
+def test_seans_icinde_tahmin_ve_ogrenme_seans_ici_isaretiyle_calisir(tmp_path, dosya, evren, tahmin_evreni):
+    from datetime import datetime
+    from src.ayarlar import IST
+    kayit = []
+    toplayici.main(["--tur", "seans_ici", "--klasor", str(tmp_path / "v"), "--dosya", str(dosya),
+                    "--evren", str(evren), "--tahmin-evren", str(tahmin_evreni)],
+                   adimlar=_tum_adimlar(kayit), simdi=datetime(2026, 12, 15, 15, 31, tzinfo=IST))
+    assert [a for a, _ in kayit] == ["piyasa", "kiyas", "tahmin", "ogrenme"]
+    assert "--seans-ici" in dict(kayit)["tahmin"]
+    assert "--seans-ici" not in dict(kayit)["piyasa"]
+
+
+def test_seans_disinda_seans_ici_calismasi_tahmin_yapmaz(tmp_path, dosya, evren, tahmin_evreni, capsys):
+    # GitHub'ın zamanlaması saatlerce gecikebiliyor: kapanıştan sonra gelen seans içi çalışma
+    # akşamın kesin tahminlerini seans içi fiyatla ezmesin; hafta sonu / tatilde de yapılmaz.
+    from datetime import datetime
+    from src.ayarlar import IST
+    for simdi in (datetime(2026, 12, 15, 18, 40, tzinfo=IST), datetime(2026, 12, 19, 15, 30, tzinfo=IST)):
+        kayit = []
+        toplayici.main(["--tur", "seans_ici", "--klasor", str(tmp_path / "v"), "--dosya", str(dosya),
+                        "--evren", str(evren), "--tahmin-evren", str(tahmin_evreni)],
+                       adimlar=_tum_adimlar(kayit), simdi=simdi)
+        assert [a for a, _ in kayit] == ["piyasa", "kiyas"]
+    assert "seans" in capsys.readouterr().out
+
+
+def test_kapanista_tahmin_seans_ici_isareti_almaz(tmp_path, dosya, evren, tahmin_evreni):
+    kayit = []
+    _calistir("kapanis", tmp_path, dosya, evren, tahmin_evreni, _tum_adimlar(kayit))
+    assert "--seans-ici" not in dict(kayit)["tahmin"]
+
+
+def test_aksamda_seans_ici_tahminli_hisseler_eski_tahminlerden_once(tmp_path):
+    # 15.30'da yenilenen hisse dosyası en yeni olduğu için akşam sona kalıyordu; süre sınırında
+    # seans içi tahminiyle kalıp kesin sayılmasın diye önce yapılır.
+    import json, os
+    izlenen = tmp_path / "iz.txt"
+    izlenen.write_text("", encoding="utf-8")
+    evren = tmp_path / "b500.txt"
+    evren.write_text("AAA\nBBB\nCCC\n", encoding="utf-8")
+    v = tmp_path / "v"
+    (v / "tahmin").mkdir(parents=True)
+    for ad, zaman in (("AAA", 100), ("BBB", 200), ("CCC", 900)):
+        (v / "tahmin" / f"{ad}.json").write_text("{}", encoding="utf-8")
+        os.utime(v / "tahmin" / f"{ad}.json", (zaman, zaman))
+    (v / "ozet.json").write_text(json.dumps({"CCC": {"beklenen": {"seans_ici": "2026-12-15T15:15:00+03:00"}},
+                                             "AAA": {"beklenen": {}}}), encoding="utf-8")
+    assert toplayici.tahmin_sirasi(izlenen, tmp_path / "yok.txt", evren, v) == ["CCC", "AAA", "BBB"]
+
+
+def test_bugunun_seans_ici_tahmini_yapildiysa_ikinci_calisma_tahmin_yapmaz(tmp_path, dosya, evren, tahmin_evreni):
+    # Yedek zamanlayıcı ve GitHub zamanlaması ikisi de başlatırsa ikinci çalışma tekrar hesaplamaz.
+    import json
+    from datetime import datetime
+    from src.ayarlar import IST
+    (tmp_path / "v").mkdir()
+    (tmp_path / "v" / "meta.json").write_text(json.dumps(
+        {"zaman": "2026-12-15T16:05:00+03:00", "tur": "seans_ici", "adimlar": {"tahmin": 0}}), encoding="utf-8")
+    kayit = []
+    toplayici.main(["--tur", "seans_ici", "--klasor", str(tmp_path / "v"), "--dosya", str(dosya),
+                    "--evren", str(evren), "--tahmin-evren", str(tahmin_evreni)],
+                   adimlar=_tum_adimlar(kayit), simdi=datetime(2026, 12, 15, 16, 6, tzinfo=IST))
+    assert [a for a, _ in kayit] == ["piyasa", "kiyas"]

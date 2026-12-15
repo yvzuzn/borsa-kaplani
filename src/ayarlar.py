@@ -12,7 +12,7 @@ GECMIS_YIL = 5  # Hisse ekranındaki "5Y" aralığı için
 ESIK_OLUMLU = 30
 ESIK_OLUMSUZ = -30
 
-GUNCELLEME_TURLERI = ("acilis", "ogle", "ogleden_sonra", "kapanis")  # src/toplayici.py --tur
+GUNCELLEME_TURLERI = ("acilis", "ogle", "seans_ici", "kapanis")  # src/toplayici.py --tur
 
 # RSI sinyal eşikleri: RSI < 30 "aşırı satım", RSI > 70 "aşırı alım"
 RSI_ASIRI_SATIM = 30

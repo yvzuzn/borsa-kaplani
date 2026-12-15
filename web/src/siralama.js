@@ -44,6 +44,7 @@ export function tahminSiralamasi(ozetler, ufuk = VARSAYILAN_SIRA_UFKU, adlar = H
       sembol, ad: adlar[sembol] ?? "", fiyat: o.fiyat ?? null, degisim_yuzde: o.degisim_yuzde ?? null,
       ihtimal, ornek: b[`ihtimal_${ufuk}_ornek`] ?? 0, beklenen: sayiMi(beklenen) ? beklenen : null,
       tarih: typeof b.tarih === "string" ? b.tarih : null,
+      seans_ici: typeof b.seans_ici === "string" ? b.seans_ici : null,
       goreli: sayiMi(b[`goreli_${ufuk}`]) ? b[`goreli_${ufuk}`] : null,
       goreli_sira: sayiMi(b[`goreli_sira_${ufuk}`]) ? b[`goreli_sira_${ufuk}`] : null,
       duzeltildi: sayiMi(b[`ihtimal_${ufuk}_ham`]),

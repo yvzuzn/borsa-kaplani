@@ -7,8 +7,9 @@ compatibility_date = "2025-09-01"
 workers_dev = false
 preview_urls = false
 
-# UTC (İstanbul = UTC+3): 10:15, 12:15, 15:15 ve 18:45, hafta içi. toplayici.yml ile aynı saatler.
-# Ücretsiz plan hesapta en çok 5 zamanlayıcı: bildirim 1 + bu 2.
+# UTC (İstanbul = UTC+3): 10:15, 12:15, 15:30 (seans içi tahmin, 16.30'a hazır) ve 18:45, hafta içi.
+# toplayici.yml ile aynı saatler. Gün ADLA yazılır: Cloudflare'de haftanın günü 1 = PAZAR, eski
+# "1-5" pazar–perşembe demekti (11 Aralık cuma çalışmadı, 13 Aralık pazar çalıştı).
+# Ücretsiz plan hesapta en çok 5 zamanlayıcı: bildirim 1 + bu 3.
 [triggers]
-# DİKKAT: Cloudflare cron'da gün 1=Pazar; "1-5" Pazar–Perşembe demek, bu yüzden MON-FRI.
-crons = ["15 7,9,12 * * MON-FRI", "45 15 * * MON-FRI"]
+crons = ["15 7,9 * * MON-FRI", "30 12 * * MON-FRI", "45 15 * * MON-FRI"]

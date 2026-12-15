@@ -144,6 +144,13 @@ button, input { font: inherit; color: inherit; }
 }
 
 .tarih { margin: 0; font-size: 14px; color: var(--soluk); }
+/* Seans içi tahmin: fiyat seans bitmeden alındı (akşam kesin kapanışla yenilenir). */
+.seans-ici-notu {
+  margin: 8px 0 0; padding: 8px 12px; border-radius: 10px;
+  border-left: 3px solid var(--vurgu);
+  background: var(--dikkat-zemin); color: var(--dikkat-yazi);
+  font-size: 13px; line-height: 1.4;
+}
 
 /* Özet: tek şerit, ince ayraçlarla üç hücre. */
 .ozet {

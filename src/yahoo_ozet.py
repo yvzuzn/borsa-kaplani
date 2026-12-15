@@ -10,7 +10,7 @@ import sys
 PARCA = 100
 _ADRES = "https://query1.finance.yahoo.com/v7/finance/quote"
 ALANLAR = ("regularMarketPrice", "regularMarketTime", "regularMarketPreviousClose",
-           "regularMarketDayHigh", "regularMarketDayLow", "regularMarketVolume",
+           "regularMarketOpen", "regularMarketDayHigh", "regularMarketDayLow", "regularMarketVolume",
            "exchangeTimezoneName")
 
 

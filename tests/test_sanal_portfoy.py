@@ -225,3 +225,10 @@ def test_toplayici_sanal_adimi_kapanista_tahminden_sonra():
     adlar = [ad for ad, _ in toplayici.varsayilan_adimlar()]
     assert adlar.index("sanal") > adlar.index("tahmin")
     assert "sanal" in toplayici.YALNIZ_KAPANISTA
+
+
+def test_aksam_yenilenemeyen_seans_ici_tahmin_aday_olmaz():
+    ozet = {"AAA": aday(70, "2026-12-15"),
+            "BBB": {**aday(80, "2026-12-15"), "beklenen": {**aday(80, "2026-12-15")["beklenen"],
+                                                           "seans_ici": "2026-12-15T15:15:00+03:00"}}}
+    assert sp.adaylar(ozet, "2026-12-15") == ["AAA"]

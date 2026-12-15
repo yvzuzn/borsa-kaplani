@@ -61,6 +61,21 @@ async function kur(veri = ornek(), ekstra = {}) {
 const metin = (kok, alan) => kok.querySelector(`[data-alan="${alan}"]`)?.textContent ?? "";
 
 describe("Tahmin ekranı", () => {
+  it("seans içi tahminde fiyatın saatini ve seans bitmeden alınan veriye dayandığını söyler", async () => {
+    const { kok } = await kur({ ...ornek(), tarih: "2026-12-15", seans_ici: { zaman: "2026-12-15T15:30:12+03:00" } });
+    expect(kok.querySelector('[data-alan="tarih"]').textContent).toBe("15 Ara 2026 saat 15.30 fiyatı: 300,00 TL");
+    const not = kok.querySelector('[data-alan="seans-ici-notu"]');
+    expect(not.hidden).toBe(false);
+    expect(not.textContent).toContain("seans bitmeden");
+    expect(not.textContent).toContain("Akşam");
+  });
+
+  it("akşam (kesin kapanış) tahmininde seans içi notu gizli", async () => {
+    const { kok } = await kur();
+    expect(kok.querySelector('[data-alan="tarih"]').textContent).toContain("kapanışı");
+    expect(kok.querySelector('[data-alan="seans-ici-notu"]').hidden).toBe(true);
+  });
+
   it("yön olasılığını yazar", async () => {
     const { kok } = await kur();
     expect(metin(kok, "yon")).toContain("%58 yükseliş olasılığı");
@@ -449,6 +464,20 @@ describe("Tahmin ekranı sıralı liste", () => {
     expect(k[0].querySelector('[data-alan="sira-eski"]')).toBeNull();
     expect(k[1].querySelector('[data-alan="sira-eski"]').textContent).toContain("tahmini");
     expect(kok.querySelector('[data-alan="sira-not"]').textContent).toContain("1 hissenin tahmini");
+  });
+
+  it("seans içi tahminler listede seans bitmeden alınan veriyle diye belirtilir", async () => {
+    const kok = document.createElement("section");
+    const o = {
+      THYAO: { fiyat: 300, beklenen: { yuzde_5: 1, ihtimal_5: 60, ihtimal_5_ornek: 40, tarih: "2026-12-15",
+        seans_ici: "2026-12-15T15:30:05+03:00" } },
+    };
+    await tahminEkraniKur(kok, { listeGetir: async () => [], tahminGetir: vi.fn(), ozetGetir: async () => o,
+      depo: bellekDepo() });
+    const not = kok.querySelector('[data-alan="sira-seans-ici"]');
+    expect(not.hidden).toBe(false);
+    expect(not.textContent).toContain("15.30");
+    expect(not.textContent).toContain("seans bitmeden");
   });
 
   it("kartta yükselme ihtimali yüzdesi ve etiketi yazar", async () => {

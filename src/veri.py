@@ -342,3 +342,17 @@ def gunluk_veri_getir(
         return _oku(conn, sembol)
     finally:
         conn.close()
+
+
+def kayitli_veri(sembol, db_yolu=VERITABANI_YOLU, indirici=None, bugun=None) -> pd.DataFrame:
+    """Veritabanındaki kesin kapanışlar, internete çıkmadan (seans içi tahmin, src/seans_ici.py).
+    Hisse veritabanında hiç yoksa (önbellek silinmiş, yeni hisse) gunluk_veri_getir ile indirilir."""
+    sembol = sembol_normallestir(sembol)
+    conn = _baglan(db_yolu)
+    try:
+        df = _oku(conn, sembol)
+    finally:
+        conn.close()
+    if not df.empty:
+        return df
+    return gunluk_veri_getir(sembol, db_yolu=db_yolu, bugun=bugun, indirici=indirici)

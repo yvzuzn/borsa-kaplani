@@ -2,21 +2,23 @@
 # Gerekli depo gizli anahtarları (Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
 # Telefona bildirim servisi (web/bildirim) de aynı anahtarla kurulur; ek gizli anahtar gerekmez.
-# Saatler UTC'dir (İstanbul = UTC+3): 10:15, 12:15, 15:15, 18:45.
+# Saatler UTC'dir (İstanbul = UTC+3): 10:15, 12:15, 15:30, 18:45.
+# 15:30 "seans_ici": ertesi gün tahmini seans içi fiyatla, 16.30'a hazır (Yavuz günlük al-sat yapıyor).
+# Asıl tetikleyici Cloudflare yedek zamanlayıcısı (web/zamanlayici); GitHub schedule güvenilmez.
 name: Toplayıcı
 
 on:
   schedule:
     - cron: "15 7 * * 1-5"   # açılış
     - cron: "15 9 * * 1-5"   # öğle
-    - cron: "15 12 * * 1-5"  # öğleden sonra
+    - cron: "30 12 * * 1-5"  # seans içi tahmin (15:30; 16:30'a hazır)
     - cron: "45 15 * * 1-5"  # kapanış (18:45; yarım mum kaydedilmesin diye 18:30 sonrası)
   workflow_dispatch:
     inputs:
       tur:
         description: "Çalıştırma türü"
         type: choice
-        options: [kapanis, acilis, ogle, ogleden_sonra]
+        options: [kapanis, acilis, ogle, seans_ici]
         default: kapanis
 
 # Tahmin arşivi (performans karnesi) repodaki "karne" dalına yazılır.
@@ -46,7 +48,7 @@ jobs:
           case "${{ github.event.schedule }}" in
             "15 7 * * 1-5")  echo "tur=acilis" >> "$GITHUB_OUTPUT" ;;
             "15 9 * * 1-5")  echo "tur=ogle" >> "$GITHUB_OUTPUT" ;;
-            "15 12 * * 1-5") echo "tur=ogleden_sonra" >> "$GITHUB_OUTPUT" ;;
+            "30 12 * * 1-5") echo "tur=seans_ici" >> "$GITHUB_OUTPUT" ;;
             "45 15 * * 1-5") echo "tur=kapanis" >> "$GITHUB_OUTPUT" ;;
             *)               echo "tur=${{ inputs.tur || 'kapanis' }}" >> "$GITHUB_OUTPUT" ;;
           esac

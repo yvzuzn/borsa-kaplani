@@ -90,7 +90,8 @@ def arsive_ekle(ozet: dict, arsiv: Path) -> int:
     mevcut = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
     eklenen = 0
     for s, b in sorted(tahminler.items()):
-        if b["tarih"] != bugun or s in mevcut:
+        # Akşam süre sınırında yenilenemeyen 15.30 (seans içi fiyatlı) tahmin kesin sayılmaz.
+        if b["tarih"] != bugun or s in mevcut or b.get("seans_ici"):
             continue
         kayit = _kayit(b)
         if kayit:

@@ -22,13 +22,14 @@ import os
 import sys
 import time
 from collections import deque
+from datetime import datetime
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from src.ayarlar import CIKTI_KLASORU, HAYATTA_KALAN_UYARISI, UYARI
+from src.ayarlar import CIKTI_KLASORU, HAYATTA_KALAN_UYARISI, IST, UYARI
 from src.disa_aktar import IZLENECEKLER_DOSYASI, _json_yaz, _sayi, _soneksiz, sicrama_sonrasi
 from src.komut import semboller_al
 from src.puanlama import gorunum, hisse_sinyali, kisa_vade_puanla
@@ -46,8 +47,9 @@ from src.tahmin.yon import (
     yon_degerlendir, yon_hukmu,
 )
 from src.ogrenme import gecmis_klasoru, hisse_gecmisi
+from src import seans_ici
 from src.takvim import sonraki_is_gunleri
-from src.veri import gunluk_veri_getir, sembol_normallestir
+from src.veri import gunluk_veri_getir, kayitli_veri, sembol_normallestir
 from src import temel as temel_kurallari
 from src.temel_aktar import temel_verisi, tufe_oku
 
@@ -307,6 +309,8 @@ def liste_ozeti(veri: dict) -> dict | None:
     o = dict(kisa_ozet(veri.get("beklenen")) or {})
     if veri.get("tarih"):
         o["tarih"] = veri["tarih"]  # süre sınırında yenilenemeyen hisse listede eski görünür
+    if (veri.get("seans_ici") or {}).get("zaman"):
+        o["seans_ici"] = veri["seans_ici"]["zaman"]  # liste: "seans bitmeden alınan veriyle" notu
     yonler = {5: veri.get("yon"), 1: (veri.get("ertesi_gun") or {}).get("yon")}
     for ufuk, y in sorted(yonler.items(), reverse=True):
         if y and y.get("gerceklesen") is not None:
@@ -362,7 +366,8 @@ def _isci_baslat():
         os.environ[ad] = "1"
 
 
-def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic, temelci=None) -> int:
+def main(argv=None, getirici=None, saat=time.monotonic, temelci=None,
+         seans_ici_ozetci=None, simdi=None) -> int:
     ayrac = argparse.ArgumentParser(description="Tahmin sayfası için JSON dosyaları üretir.")
     ayrac.add_argument("semboller", nargs="*")
     ayrac.add_argument("--klasor", default=str(CIKTI_KLASORU))
@@ -372,6 +377,9 @@ def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic, temelci=Non
     ayrac.add_argument("--bilanco", default="bilanco", help="src/bilanco.py klasörü")
     ayrac.add_argument("--sure", type=float, default=TAHMIN_SURE_DK,
                        help="Dakika; dolunca yeni hisse başlatılmaz (0 = sınırsız)")
+    ayrac.add_argument("--seans-ici", action="store_true",
+                       help="Seans bitmeden: bugünün seans içi fiyatı geçici gün mumu olur (src/seans_ici.py); "
+                            "süre 16.10'da biter")
     args = ayrac.parse_args(argv)
     semboller = semboller_al(args.semboller, args.dosya, "python -m src.tahmin_aktar THYAO")
     if semboller is None:
@@ -381,6 +389,20 @@ def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic, temelci=Non
     # Uygulamadaki "Tüm mum formasyonları" listesi: açıklamalar + BIST geçmişindeki başarı
     _json_yaz(klasor / "mum_formasyonlari.json", _temizle(mi.katalog_json(mi.istatistik_oku())))
     isci = max(1, min(args.isci, len(semboller)))
+    seans_mumlari = {}
+    if getirici is None and not args.seans_ici:
+        getirici = gunluk_veri_getir
+    if args.seans_ici:
+        # Yavuz 2026-12-15: ertesi gün tahmini 16.30'da hazır olsun (alım seans bitmeden yapılır).
+        simdi = (simdi or datetime.now(IST)).astimezone(IST)
+        seans_mumlari = seans_ici.seans_ici_mumlari([sembol_normallestir(s) for s in semboller], simdi,
+                                                    ozetci=seans_ici_ozetci)
+        # Fiyat adımı yalnız akşam: 500 hisseyi Yahoo'dan tek tek indirmek yerine veritabanındaki
+        # kesin kapanışlar (src.veri.kayitli_veri) + fiyat özetinden geçici gün mumu.
+        getirici = seans_ici.seans_ici_getirici(seans_mumlari, getirici or kayitli_veri)
+        sure = seans_ici.tahmin_suresi_dk(simdi)
+        args.sure = min(args.sure, sure) if args.sure > 0 else sure
+        print(f"  seans içi: {len(seans_mumlari)} hissenin bugünkü fiyatı alındı", flush=True)
     bitis = saat() + args.sure * 60 if args.sure > 0 else None
     print(f"  {len(semboller)} hisse, {isci} paralel süreç, süre sınırı "
           f"{f'{args.sure:g} dk' if bitis else 'yok'}", flush=True)
@@ -425,6 +447,9 @@ def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic, temelci=Non
             return f"{ad} atlandı: {hata}"
         if sicramalar:
             veri["veri_baslangici"] = sicramalar[-1]["tarih"]
+        m = seans_mumlari.get(sembol)
+        if m is not None and veri.get("tarih") == m["tarih"].isoformat():
+            veri["seans_ici"] = {"zaman": m["zaman"]}
         gecmis = veri.pop(OGRENME_ALANI, None)
         if gecmis is not None:
             ogrenme_klasoru.mkdir(parents=True, exist_ok=True)
