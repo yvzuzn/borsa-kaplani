@@ -10,4 +10,5 @@ preview_urls = false
 # UTC (İstanbul = UTC+3): 10:15, 12:15, 15:15 ve 18:45, hafta içi. toplayici.yml ile aynı saatler.
 # Ücretsiz plan hesapta en çok 5 zamanlayıcı: bildirim 1 + bu 2.
 [triggers]
-crons = ["15 7,9,12 * * 1-5", "45 15 * * 1-5"]
+# DİKKAT: Cloudflare cron'da gün 1=Pazar; "1-5" Pazar–Perşembe demek, bu yüzden MON-FRI.
+crons = ["15 7,9,12 * * MON-FRI", "45 15 * * MON-FRI"]
