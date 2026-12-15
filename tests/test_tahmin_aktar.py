@@ -513,3 +513,14 @@ def test_aksam_tahmini_seans_ici_isareti_tasimaz(tmp_path):
     assert "seans_ici" not in veri
     ozet_json = json.loads((tmp_path / "ozet.json").read_text(encoding="utf-8"))
     assert "seans_ici" not in ozet_json["THYAO"]["beklenen"]
+
+
+def test_seans_icinde_varsayilan_veri_veritabanindan_okunur(tmp_path, monkeypatch):
+    # 15.30'da fiyat adımı yok: 500 hisseyi tek tek Yahoo'dan indirmek yerine veritabanı
+    # (önceki akşamın kesin kapanışları) + fiyat özetinden geçici mum.
+    okunan = []
+    monkeypatch.setattr(ta, "kayitli_veri", lambda s: okunan.append(s) or ohlcv(400))
+    monkeypatch.setattr(ta, "gunluk_veri_getir", lambda s: pytest.fail("seans içinde indirme olmamalı"))
+    ta.main(["THYAO", "--klasor", str(tmp_path), "--isci", "1", "--seans-ici"],
+            seans_ici_ozetci=lambda s: {})
+    assert okunan == ["THYAO.IS"]

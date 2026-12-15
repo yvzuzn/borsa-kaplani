@@ -49,7 +49,7 @@ from src.tahmin.yon import (
 from src.ogrenme import gecmis_klasoru, hisse_gecmisi
 from src import seans_ici
 from src.takvim import sonraki_is_gunleri
-from src.veri import gunluk_veri_getir, sembol_normallestir
+from src.veri import gunluk_veri_getir, kayitli_veri, sembol_normallestir
 from src import temel as temel_kurallari
 from src.temel_aktar import temel_verisi, tufe_oku
 
@@ -366,7 +366,7 @@ def _isci_baslat():
         os.environ[ad] = "1"
 
 
-def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic, temelci=None,
+def main(argv=None, getirici=None, saat=time.monotonic, temelci=None,
          seans_ici_ozetci=None, simdi=None) -> int:
     ayrac = argparse.ArgumentParser(description="Tahmin sayfası için JSON dosyaları üretir.")
     ayrac.add_argument("semboller", nargs="*")
@@ -390,12 +390,16 @@ def main(argv=None, getirici=gunluk_veri_getir, saat=time.monotonic, temelci=Non
     _json_yaz(klasor / "mum_formasyonlari.json", _temizle(mi.katalog_json(mi.istatistik_oku())))
     isci = max(1, min(args.isci, len(semboller)))
     seans_mumlari = {}
+    if getirici is None and not args.seans_ici:
+        getirici = gunluk_veri_getir
     if args.seans_ici:
         # Yavuz 2026-12-15: ertesi gün tahmini 16.30'da hazır olsun (alım seans bitmeden yapılır).
         simdi = (simdi or datetime.now(IST)).astimezone(IST)
         seans_mumlari = seans_ici.seans_ici_mumlari([sembol_normallestir(s) for s in semboller], simdi,
                                                     ozetci=seans_ici_ozetci)
-        getirici = seans_ici.seans_ici_getirici(seans_mumlari, getirici)
+        # Fiyat adımı yalnız akşam: 500 hisseyi Yahoo'dan tek tek indirmek yerine veritabanındaki
+        # kesin kapanışlar (src.veri.kayitli_veri) + fiyat özetinden geçici gün mumu.
+        getirici = seans_ici.seans_ici_getirici(seans_mumlari, getirici or kayitli_veri)
         sure = seans_ici.tahmin_suresi_dk(simdi)
         args.sure = min(args.sure, sure) if args.sure > 0 else sure
         print(f"  seans içi: {len(seans_mumlari)} hissenin bugünkü fiyatı alındı", flush=True)

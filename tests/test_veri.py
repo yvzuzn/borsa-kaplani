@@ -597,3 +597,20 @@ def test_kapanisi_bos_gun_eski_iyi_kaydin_ustune_yazmaz_ve_okunmaz(db):
                                 indirici=SahteIndirici())
     assert list(df.index) == [date(2026, 12, 7), date(2026, 12, 8)]
     assert df["kapanis"].notna().all()
+
+
+# --- Seans içi tahmin: veritabanından, internete çıkmadan (2026-12-15) ---
+
+def test_kayitli_veri_internete_cikmaz_yoksa_indirir(db):
+    gunler = pd.bdate_range("2026-12-01", periods=5).date
+    tablo = pd.DataFrame({"acilis": 1.0, "en_yuksek": 1.0, "en_dusuk": 1.0, "kapanis": 2.0, "hacim": 10},
+                         index=pd.Index(gunler, name="tarih"))
+    cagri = []
+
+    def indirici(sembol, baslangic):
+        cagri.append(sembol)
+        return tablo
+    ilk = veri.kayitli_veri("THYAO", db_yolu=db, indirici=indirici, bugun=date(2026, 12, 8))
+    assert len(ilk) == 5 and cagri == ["THYAO.IS"]  # veritabanında yoktu: bir kez indirilir
+    ikinci = veri.kayitli_veri("THYAO", db_yolu=db, indirici=indirici)
+    assert len(ikinci) == 5 and cagri == ["THYAO.IS"]  # artık yalnız veritabanından

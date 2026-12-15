@@ -69,7 +69,7 @@ def adaylar(ozetler: dict, gun: str) -> list[str]:
     for sembol, o in ozetler.items():
         b = (o or {}).get("beklenen") or {} if isinstance(o, dict) else {}
         ihtimal = b.get("ihtimal_5")
-        if b.get("tarih") != gun or not isinstance(ihtimal, (int, float)) or ihtimal < ESIK:
+        if b.get("tarih") != gun or b.get("seans_ici") or not isinstance(ihtimal, (int, float)) or ihtimal < ESIK:
             continue
         beklenen = b.get("yuzde_5") if isinstance(b.get("yuzde_5"), (int, float)) else float("-inf")
         satir.append((-ihtimal, -beklenen, sembol))

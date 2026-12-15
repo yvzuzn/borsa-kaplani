@@ -347,3 +347,12 @@ def test_gecmis_test_guven_tablosu_ayri_yazilir(tmp_path):
     assert e["n"] == 40 and e["isabet"] == 75          # sonucu belli olmayan bugünkü satır sayılmaz
     assert "guven" in v["ufuklar"]["1"]                 # canlı tablo ayrı yerde
     assert g["ufuklar"]["5"]["n"] == 0
+
+
+def test_aksam_yenilenemeyen_seans_ici_tahmin_arsive_girmez(tmp_path):
+    # 15.30 tahmini seans içi fiyatla; akşam süre sınırında yenilenemezse kesin tahmin sayılmaz.
+    o = ozet(THYAO=tahmin("2026-12-15", 60, 70, 0.5, 1.2),
+             KUYAS={**tahmin("2026-12-15", 60, 70, 0.5, 1.2), "seans_ici": "2026-12-15T15:15:00+03:00"})
+    assert k.arsive_ekle(o, tmp_path) == 1
+    dosya = json.loads((tmp_path / "tahminler" / "2026-12-15.json").read_text(encoding="utf-8"))
+    assert list(dosya) == ["THYAO"]
