@@ -356,3 +356,39 @@ def test_aksam_yenilenemeyen_seans_ici_tahmin_arsive_girmez(tmp_path):
     assert k.arsive_ekle(o, tmp_path) == 1
     dosya = json.loads((tmp_path / "tahminler" / "2026-12-15.json").read_text(encoding="utf-8"))
     assert list(dosya) == ["THYAO"]
+
+
+# --- Piyasadan iyi gidecekler (src/goreli.py) canlı karnesi ---------------------------------
+
+def test_arsive_goreli_ihtimal_ve_sira_girer(tmp_path):
+    b = {**tahmin("2026-12-10", 52, 48), "goreli_1": 61.2, "goreli_sira_1": 3}
+    k.arsive_ekle(ozet(THYAO=b), tmp_path)
+    kayit = k.arsiv_oku(tmp_path)["2026-12-10"]["THYAO"]
+    assert kayit["goreli_1"] == 61.2 and kayit["goreli_sira_1"] == 3
+    assert "goreli_5" not in kayit
+
+
+def test_canli_goreli_ilk_10_acilistan_alinca_piyasaya_karsi():
+    # 40 hisse; göreli ihtimali yüksek olan 10 hisse ertesi gün açılıştan kapanışa %2, kalanlar %0.
+    gunler = _gunler(25)
+    tablolar, kayitlar = {}, {g: {} for g in gunler[:-1]}
+    for i in range(40):
+        iyi = i < 10
+        kap = [100.0] * 25
+        df = tablo(kap, bas=gunler[0])
+        df["acilis"] = [100.0 / 1.02 if iyi else 100.0] * 25   # açılış düşük, kapanış 100 → %2
+        tablolar[f"H{i}"] = df
+        for g in gunler[:-1]:
+            kayitlar[g][f"H{i}"] = {"ihtimal_1": 50, "goreli_1": 70 - i * 0.5}
+    v = k.karne_verisi(kayitlar, tablolar, datetime(2026, 12, 11, 19, tzinfo=IST))
+    gr = v["ufuklar"]["1"]["goreli"]
+    assert gr["gun"] == 24
+    assert gr["ilk"] == pytest.approx(2.0, abs=0.01) and gr["hepsi"] == pytest.approx(0.5, abs=0.01)
+    assert gr["fazla"] == pytest.approx(1.5, abs=0.01)
+    assert gr["p_kotu"] >= 0.5   # kötü değil
+
+
+def test_canli_goreli_yokken_bos():
+    v = k.karne_verisi({"2026-12-01": {"A": {"ihtimal_1": 60}}}, {"A": tablo([100, 101, 102])},
+                       datetime(2026, 12, 11, 19, tzinfo=IST))
+    assert v["ufuklar"]["1"]["goreli"]["gun"] == 0

@@ -503,6 +503,26 @@ describe("Tahmin ekranı sıralı liste", () => {
     expect(ikinci.kok.querySelector('[data-sira-ufuk="1"]').getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("piyasadan iyi gidecekler seçilince ona göre sıralar; yoksa seçenek gizli", async () => {
+    const yok = await listeKur();
+    expect(yok.kok.querySelector('[data-alan="sira-olcut"]').hidden).toBe(true);
+    const o = {
+      THYAO: { fiyat: 300, beklenen: { ihtimal_1: 51, ihtimal_5: 57, goreli_5: 54.2, goreli_sira_5: 2 } },
+      ASELS: { fiyat: 150, beklenen: { ihtimal_1: 68, ihtimal_5: 66, goreli_5: 49.0, goreli_sira_5: 3 } },
+      GARAN: { fiyat: 120, beklenen: { ihtimal_1: 40, ihtimal_5: 38, goreli_5: 61.7, goreli_sira_5: 1 } },
+    };
+    const depo = bellekDepo();
+    const { kok } = await listeKur({ ozetGetir: async () => o, depo });
+    expect(kok.querySelector('[data-alan="sira-olcut"]').hidden).toBe(false);
+    kok.querySelector('[data-sira-olcut="goreli"]').click();
+    expect(kartlar(kok).map((k) => k.dataset.sembol)).toEqual(["GARAN", "THYAO", "ASELS"]);
+    expect(kartlar(kok)[0].textContent).toContain("%62");
+    expect(kartlar(kok)[0].textContent).toContain("Piyasadan iyi gidebilir");
+    expect(kok.querySelector('[data-alan="sira-not"]').textContent).toContain("açılışta");
+    expect(depo.oku("tahmin-sira-olcut")).toBe("goreli");
+    expect(kok.textContent).not.toMatch(/\bAL\b|\bSAT\b/);
+  });
+
   it("karta basınca (adres yönlendirmesi yoksa) detaylı tahmini açar", async () => {
     const { kok, tahminGetir } = await listeKur();
     kartlar(kok)[0].click();
@@ -510,6 +530,16 @@ describe("Tahmin ekranı sıralı liste", () => {
     await vi.waitFor(() => expect(kok.querySelector('[data-alan="govde"]').hidden).toBe(false));
     expect(kok.querySelector('[data-alan="siralama"]').hidden).toBe(true);
     expect(kok.querySelector('a.geri').getAttribute("href")).toBe("#/tahmin");
+  });
+
+  it("detayın sonuç kartında piyasadan iyi gitme ihtimali ve sırası", async () => {
+    const o = { THYAO: { fiyat: 300, beklenen: { ihtimal_5: 57, goreli_5: 61.4, goreli_sira_5: 3 } } };
+    const { kok } = await listeKur({ ozetGetir: async () => o });
+    kartlar(kok)[0].click();
+    await vi.waitFor(() => expect(kok.querySelector('[data-alan="govde"]').hidden).toBe(false));
+    const sonuc = kok.querySelector('[data-alan="sonuc-ufuklar"]').textContent;
+    expect(sonuc).toContain("Piyasadan iyi gitme %61");
+    expect(sonuc).toContain("3. sırada");
   });
 
   it("adres yönlendirmesi varsa aramadan seçilen hisse adrese gider", async () => {

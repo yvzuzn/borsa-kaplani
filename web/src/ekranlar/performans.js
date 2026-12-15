@@ -3,7 +3,7 @@
 // Günlük / haftalık / aylık gelişim; yazı-tura ve "hep yükselecek" referanslarıyla.
 import { htmlKac as kac, sayiBicimle, tarihBicimle, tonu, yuzdeBicimle } from "../bicim.js";
 import { donemAdi, guvenTablosuHtml, karneDurumu, karneGrafigiSvg, temelKarnesiHtml, ufukAdi } from "../karne.js";
-import { gunlukHtml, hatalarHtml, ogrenmeKartiHtml } from "../ogrenme.js";
+import { goreliKartiHtml, gunlukHtml, hatalarHtml, ogrenmeKartiHtml } from "../ogrenme.js";
 import { UYARI_METNI } from "../ayarlar.js";
 
 const UFUKLAR = [1, 5];
@@ -57,6 +57,10 @@ const SABLON = `
     <section data-alan="ogrenme-kap" hidden>
       <h2 class="bolum-adi">Hatalardan öğrenme</h2>
       <div class="kart ogrenme-kart" data-alan="ogrenme"></div>
+      <div data-alan="goreli-kap" hidden>
+        <h2 class="bolum-adi">Piyasadan iyi gidecekler</h2>
+        <div class="kart ogrenme-kart" data-alan="goreli"></div>
+      </div>
       <h2 class="bolum-adi">Nerede yanıldı?</h2>
       <div class="araliklar hata-sec" role="group" aria-label="Hangi sonuçlar">
         <button type="button" data-hata="gecmis" aria-pressed="false">Geçmiş test</button>
@@ -122,6 +126,9 @@ export async function performansEkraniKur(kok, { karneGetir, ogrenmeGetir = asyn
     if (!u) return;
     const canli = karne?.ufuklar?.[ufuk];
     $("ogrenme").innerHTML = ogrenmeKartiHtml(u, canli?.ogrenme, ufuk);
+    const gor = goreliKartiHtml(u.goreli, canli?.goreli, ufuk);
+    $("goreli-kap").hidden = !gor;
+    $("goreli").innerHTML = gor;
     $("hatalar").innerHTML = hatalarHtml(hataKaynak === "canli" ? canli?.hatalar : u.hatalar, hataKaynak);
     $("gunluk").innerHTML = gunlukHtml(ogrenme.gunluk, ufuk);
   }

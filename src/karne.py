@@ -71,6 +71,11 @@ def _kayit(b: dict) -> dict | None:
             k[f"ihtimal_{u}_ham"] = b[f"ihtimal_{u}_ham"]
     if isinstance(b.get("baglam"), dict):
         k["baglam"] = b["baglam"]
+    # Piyasadan iyi gidecekler (src/goreli.py), devredeyse: ihtimal ve o günkü sırası.
+    for u in UFUKLAR:
+        for a in (f"goreli_{u}", f"goreli_sira_{u}"):
+            if b.get(a) is not None:
+                k[a] = b[a]
     return k
 
 
@@ -125,12 +130,17 @@ def puanla(kayitlar: dict, tablolar: dict[str, pd.DataFrame]) -> tuple[pd.DataFr
                     bekleyen[u] += 1
                     continue
                 gercek = (float(df["kapanis"].iloc[i + u]) / float(df["kapanis"].iloc[i]) - 1) * 100
+                # Alınabilir getiri: tahmin akşam görülür, ertesi gün açılışta alınır
+                acilis = float(df["acilis"].iloc[i + 1]) if "acilis" in df else float("nan")
+                acik = (float(df["kapanis"].iloc[i + u]) / acilis - 1) * 100 if acilis > 0 else None
                 bag = t.get("baglam") or {}
                 satirlar.append({"tarih": tarih, "sembol": sembol, "ufuk": u,
                                  "ihtimal": t.get(f"ihtimal_{u}"), "beklenen": t.get(f"beklenen_{u}"),
                                  "gercek": gercek, "ham": t.get(f"ihtimal_{u}_ham"),
+                                 "goreli": t.get(f"goreli_{u}"), "acik": acik,
                                  **{a: bag.get(a) for a in BAGLAM_ALANLARI}})
-    sutunlar = ["tarih", "sembol", "ufuk", "ihtimal", "beklenen", "gercek", "ham", *BAGLAM_ALANLARI]
+    sutunlar = ["tarih", "sembol", "ufuk", "ihtimal", "beklenen", "gercek", "ham", "goreli", "acik",
+                *BAGLAM_ALANLARI]
     return pd.DataFrame(satirlar, columns=sutunlar), bekleyen
 
 
@@ -264,6 +274,29 @@ def canli_kiyas(s: pd.DataFrame, ufuk: int) -> dict:
             "isabet_yeni": _kararli_isabet(yeni * 100, y)[0], "isabet_ham": _kararli_isabet(ham * 100, y)[0]}
 
 
+def canli_goreli(s: pd.DataFrame, ufuk: int) -> dict:
+    """Piyasadan iyi gidecekler listesinin canlı karnesi: her gün göreli ihtimali en yüksek 10
+    hisse, ertesi gün açılışta alınıp vade sonunda satılsaydı, aynı gün listelenen bütün
+    hisselerin ortalamasından ne kadar iyi/kötü getirdi. p_kotu: ilk 10'un piyasadan KÖTÜ
+    olduğuna dair tek yönlü p (küçükse src/goreli.py kendini kapatır)."""
+    from src.goreli import gunluk_secim
+    from src.ogrenme import gunluk_fark_testi
+    if "goreli" not in s or s.empty:
+        return {"gun": 0, "n": 0}
+    t = s.assign(skor=pd.to_numeric(s["goreli"], errors="coerce"),
+                 acik=pd.to_numeric(s["acik"], errors="coerce") / 100).dropna(subset=["skor", "acik"])
+    if t.empty:
+        return {"gun": 0, "n": 0}
+    t["ustun"] = (t["acik"] > t.groupby("tarih")["acik"].transform("median")).astype(float)
+    gs = gunluk_secim(t)
+    if gs.empty:
+        return {"gun": 0, "n": int(len(t))}
+    test = gunluk_fark_testi(gs["tarih"], -gs["fazla"], ufuk)
+    return {"gun": int(len(gs)), "n": int(len(t)), "ilk": float(gs["ilk"].mean() * 100),
+            "hepsi": float(gs["hepsi"].mean() * 100), "fazla": float(gs["fazla"].mean() * 100),
+            "isabet": float(gs["isabet"].mean() * 100), "p_kotu": test["p"]}
+
+
 def canli_hatalar(s: pd.DataFrame, ufuk: int) -> dict:
     """Canlı karnede kararlı tahminlerin koşula göre isabeti (src/ogrenme.hata_analizi)."""
     from src.ogrenme import hata_analizi
@@ -315,6 +348,7 @@ def karne_verisi(kayitlar: dict, tablolar: dict, simdi: datetime) -> dict:
         ufuklar[str(u)] = {"bekleyen": bekleyen[u], "ilk_sonuc": ilk_sonuc, "toplam": ozetle(s),
                            "etiketler": etiket_tablosu(s), "gunluk": donemler(s, "gun"),
                            "ogrenme": canli_kiyas(s, u), "hatalar": canli_hatalar(s, u),
+                           "goreli": canli_goreli(s, u),
                            "guven": guven_tablosu(s["ihtimal"], s["gercek"].astype(float) > 0, s["tarih"]),
                            "haftalik": donemler(s, "hafta"), "aylik": donemler(s, "ay")}
     return _yuvarla({

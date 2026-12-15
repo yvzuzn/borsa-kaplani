@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
-from src.ayarlar import CIKTI_KLASORU, IST
+from src.ayarlar import CIKTI_KLASORU, IST, VERITABANI_YOLU
 
 UFUKLAR = (1, 5)
 GECMIS_KLASORU = Path("data/ogrenme")
@@ -54,6 +54,9 @@ MIN_TEST_GUN = 60
 MIN_EGITIM = 5000       # düzeltme modelinin ilk eğitimi için en az örnek
 MIN_EGITIM_AY = 3
 CANLI_MIN_GUN = 20
+# Denenen iki yol (biri geçerse devreye girer; ikisi de geçerse geçmişte daha isabetli olan):
+ADAYLAR = {"karma": "düzeltme modeli", "kalib": "kalibrasyon"}
+YONTEMLER = {"karma": "duzeltme", "kalib": "kalibrasyon"}
 AGIRLIKLAR = np.round(np.arange(0, 1.01, 0.1), 1)
 KARARLI_UST, KARARLI_ALT = 55, 45
 GUNLUK_SINIR = 400      # günlükte tutulan en çok kayıt
@@ -182,10 +185,38 @@ def en_iyi_agirlik(ham, yeni, y) -> float:
     return float(AGIRLIKLAR[int(np.argmin(skor))])
 
 
+def izotonik(x, y, kova: int = 200):
+    """Tekdüze (artan) kalibrasyon: x büyüdükçe gerçekleşen oran azalmaz. Veri en çok `kova`
+    eşit dilime toplanır, havuzlu bitişik ihlal algoritmasıyla (PAVA) düzeltilir; arası
+    doğrusal. Dönen: x → oran (0–1). Veri yoksa her zaman 0,5."""
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    tamam = ~(np.isnan(x) | np.isnan(y))
+    x, y = x[tamam], y[tamam]
+    if len(x) == 0:
+        return lambda z: np.full(np.shape(np.atleast_1d(z)), 0.5)
+    sira = np.argsort(x, kind="stable")
+    x, y = x[sira], y[sira]
+    dilim = np.array_split(np.arange(len(x)), min(kova, len(x)))
+    mx = [x[d].mean() for d in dilim]
+    my = [y[d].mean() for d in dilim]
+    w = [float(len(d)) for d in dilim]
+    # bloklar: [x toplamı, y toplamı, ağırlık]
+    bloklar: list[list[float]] = []
+    for a, b, c in zip(mx, my, w):
+        bloklar.append([a * c, b * c, c])
+        while len(bloklar) > 1 and bloklar[-2][1] / bloklar[-2][2] > bloklar[-1][1] / bloklar[-1][2]:
+            son = bloklar.pop()
+            bloklar[-1] = [bloklar[-1][i] + son[i] for i in range(3)]
+    xs = np.array([b[0] / b[2] for b in bloklar])
+    ys = np.array([b[1] / b[2] for b in bloklar])
+    return lambda z: np.clip(np.interp(np.asarray(z, dtype=float), xs, ys), 0.01, 0.99)
+
+
 def walk_forward(h: pd.DataFrame, ufuk: int, model_kur=DuzeltmeModeli,
                  min_egitim: int = MIN_EGITIM) -> pd.DataFrame:
     """Aylık yeniden eğitim, genişleyen pencere (geçmiş atılmaz). Dönen: test satırları +
-    `ham` (eski ihtimal, 0–1), `yeni` (düzeltme modeli), `agirlik`, `karma`."""
+    `ham` (eski ihtimal, 0–1), `yeni` (düzeltme modeli), `agirlik`, `karma` ve `kalib`
+    (ana modelin ihtimali, o ana kadar gerçekleşen orana çevrilmiş: kalibrasyon)."""
     h = h.dropna(subset=["ihtimal", "gercek"]).sort_values(["tarih", "sembol"])
     gunler = sorted(h["tarih"].unique())
     if not gunler:
@@ -204,6 +235,7 @@ def walk_forward(h: pd.DataFrame, ufuk: int, model_kur=DuzeltmeModeli,
         test = h[h["tarih"].str[:7] == ay].copy()
         model = model_kur().fit(egitim, egitim["gercek"])
         test["yeni"] = model.predict(test)
+        test["kalib"] = izotonik(egitim["ihtimal"], egitim["gercek"])(test["ihtimal"])
         test["kesim"] = gunler[kesim]
         parcalar.append(test)
     if not parcalar:
@@ -253,31 +285,33 @@ def _kararli_isabet(p_yuzde, gercek) -> tuple[float | None, int]:
     return float(dogru[k].mean() * 100), int(k.sum())
 
 
-def degerlendir(s: pd.DataFrame, ufuk: int) -> dict:
-    """Walk-forward test sonucu ve devreye girme kararı."""
+def degerlendir(s: pd.DataFrame, ufuk: int, aday: str = "karma") -> dict:
+    """Walk-forward test sonucu ve devreye girme kararı. `aday`: denenen ihtimal sütunu
+    (karma = düzeltme modeli, kalib = kalibrasyon). Sonuçta adayın değerleri `_karma` adlıdır."""
     if s.empty:
         return {"gun": 0, "n": 0, "gecti": False,
                 "neden": "Henüz test edilecek kadar geçmiş yok (ilk eğitim için en az birkaç ay gerekir)."}
-    esik = ALFA / len(UFUKLAR)
-    test = gunluk_fark_testi(s["tarih"], (s["ham"] - s["gercek"]) ** 2 - (s["karma"] - s["gercek"]) ** 2, ufuk)
-    bh, bk = _brier(s["ham"], s["gercek"]), _brier(s["karma"], s["gercek"])
+    esik = ALFA / (len(UFUKLAR) * len(ADAYLAR))
+    test = gunluk_fark_testi(s["tarih"], (s["ham"] - s["gercek"]) ** 2 - (s[aday] - s["gercek"]) ** 2, ufuk)
+    bh, bk = _brier(s["ham"], s["gercek"]), _brier(s[aday], s["gercek"])
     ih, nh = _kararli_isabet(s["ham"] * 100, s["gercek"])
-    ik, nk = _kararli_isabet(s["karma"] * 100, s["gercek"])
+    ik, nk = _kararli_isabet(s[aday] * 100, s["gercek"])
     sonuc = {"bas": s["tarih"].min(), "son": s["tarih"].max(), "gun": test["gun"], "n": len(s),
              "brier_ham": bh, "brier_karma": bk, "iyilesme": (bh - bk) / bh * 100 if bh else None,
              "p": test["p"], "esik": esik, "yarilar": test["yarilar"],
-             "isabet_ham": ih, "kararli_ham": nh, "isabet_karma": ik, "kararli_karma": nk}
+             "isabet_ham": ih, "kararli_ham": nh, "isabet_karma": ik, "kararli_karma": nk,
+             "brier_taban": _brier(np.full(len(s), s["gercek"].mean()), s["gercek"])}
     if test["gun"] < MIN_TEST_GUN:
         neden = f"Test için {test['gun']} gün var; en az {MIN_TEST_GUN} gün gerekir."
     elif bk >= bh:
-        neden = "Düzeltme, görmediği aylarda ana modelden isabetli çıkmadı."
+        neden = f"{ADAYLAR[aday].capitalize()}, görmediği aylarda ana modelden isabetli çıkmadı."
     elif test["p"] is None or test["p"] >= esik:
         neden = f"Fark şans olabilir (p = {_v(test['p'], 3)}, gereken < {_v(esik, 3)})."
     elif min(test["yarilar"]) <= 0:
         neden = "Test döneminin iki yarısından birinde iyileştirmedi; tutarlı değil."
     else:
         sonuc["gecti"] = True
-        sonuc["neden"] = (f"Görmediği {test['gun']} günde ihtimal skoru %{_v(sonuc['iyilesme'])} iyileşti "
+        sonuc["neden"] = (f"{ADAYLAR[aday].capitalize()} ile görmediği {test['gun']} günde ihtimal skoru %{_v(sonuc['iyilesme'])} iyileşti "
                           f"(p = {_v(test['p'], 4)}), iki yarıda da.")
         return sonuc
     sonuc["gecti"] = False
@@ -358,21 +392,31 @@ def canli_durum(karne: dict | None, ufuk: int) -> dict | None:
 
 def ogren(h: pd.DataFrame, ufuk: int, canli: dict | None = None, model_kur=DuzeltmeModeli,
           min_egitim: int = MIN_EGITIM) -> dict:
-    """Bir ufuk için: walk-forward test, karar, nihai model ve bugünkü düzeltmeler."""
+    """Bir ufuk için: iki yol (düzeltme modeli, kalibrasyon) walk-forward test edilir; geçen
+    varsa geçmişte daha isabetli olanı seçilir, nihai model bütün geçmişle kurulur ve bugünkü
+    ihtimaller düzeltilir."""
     hu = h[h["ufuk"] == ufuk]
     etiketli = hu.dropna(subset=["ihtimal", "gercek"])
     s = walk_forward(hu, ufuk, model_kur, min_egitim)
-    test = degerlendir(s, ufuk)
+    adaylar = {a: degerlendir(s, ufuk, a) for a in ADAYLAR}
+    gecen = [a for a in ADAYLAR if adaylar[a]["gecti"]]
+    if gecen:
+        secilen = min(gecen, key=lambda a: adaylar[a]["brier_karma"])
+    else:  # hiçbiri geçmediyse geçmişte daha isabetli olanın sonucu gösterilir
+        secilen = min(ADAYLAR, key=lambda a: adaylar[a].get("brier_karma", np.inf))
+    test = adaylar[secilen]
     devrede, neden = test["gecti"], test["neden"]
     if devrede and canli and (canli.get("gun") or 0) >= CANLI_MIN_GUN and (canli.get("p_kotu") or 1) < ALFA:
         devrede = False
         neden = (f"Geçmiş testi geçti ama canlıda {canli['gun']} günde ana modelden anlamlı kötü çıktı "
                  f"(p = {_v(canli['p_kotu'], 3)}); kapatıldı.")
-    sonuc = {"devrede": devrede, "neden": neden, "test": test, "agirlik": None, "onemler": [],
+    sonuc = {"devrede": devrede, "neden": neden, "test": test,
+             "yontem": YONTEMLER[secilen] if devrede else None,
+             "adaylar": {YONTEMLER[a]: t for a, t in adaylar.items()}, "agirlik": None, "onemler": [],
              "egitim": {"ornek": len(etiketli), "hisse": int(etiketli["sembol"].nunique()),
                         "bas": etiketli["tarih"].min() if len(etiketli) else None,
                         "son": etiketli["tarih"].max() if len(etiketli) else None},
-             "duzeltmeler": {}, "hatalar": hata_analizi(s.assign(ihtimal=s["ham"] * 100), ufuk, "karma")
+             "duzeltmeler": {}, "hatalar": hata_analizi(s.assign(ihtimal=s["ham"] * 100), ufuk, secilen)
              if not s.empty else {"n": 0, "isabet": None, "boyutlar": []}}
     if s.empty or len(etiketli) < min_egitim:
         return sonuc
@@ -386,10 +430,13 @@ def ogren(h: pd.DataFrame, ufuk: int, canli: dict | None = None, model_kur=Duzel
     bugun = hu[hu["gercek"].isna() & hu["ihtimal"].notna()]
     bugun = bugun[bugun["tarih"] == bugun.groupby("sembol")["tarih"].transform("max")]
     if len(bugun):
-        yeni = model.predict(bugun)
-        karma = (w * yeni + (1 - w) * bugun["ihtimal"].to_numpy() / 100) * 100
+        ham = bugun["ihtimal"].to_numpy() / 100
+        if secilen == "kalib":
+            son = izotonik(etiketli["ihtimal"], etiketli["gercek"])(bugun["ihtimal"]) * 100
+        else:
+            son = (w * model.predict(bugun) + (1 - w) * ham) * 100
         sonuc["duzeltmeler"] = {r.sembol: {"tarih": r.tarih, "ham": float(r.ihtimal), "yeni": float(k)}
-                                for r, k in zip(bugun.itertuples(), karma)}
+                                for r, k in zip(bugun.itertuples(), son)}
     return sonuc
 
 
@@ -409,7 +456,8 @@ def _not(ham, yeni) -> str:
             f"%{round(yeni)} olarak düzeltildi.")
 
 
-def uygula(ozet: dict, tahmin_klasoru: Path, sonuclar: dict[int, dict], bag: dict[str, dict]) -> dict[int, int]:
+def uygula(ozet: dict, tahmin_klasoru: Path, sonuclar: dict[int, dict], bag: dict[str, dict],
+           goreli: dict[int, dict] | None = None) -> dict[int, int]:
     """ozet.json'daki ihtimalleri (liste, karne, model portföy hepsi buradan okur) ve hisse
     tahmin dosyalarını düzeltir. Ham değer `_ham` alanında kalır; devrede değilse ham geri
     gelir. Aynı gün iki kez çalışsa da sonuç aynıdır (her zaman ham değerden başlar).
@@ -441,6 +489,14 @@ def uygula(ozet: dict, tahmin_klasoru: Path, sonuclar: dict[int, dict], bag: dic
                     y.pop("gerceklesen_ham", None)
                     y.pop("ogrenme_notu", None)
                 dosya_degisti |= eski != y
+        for u in UFUKLAR:  # piyasadan iyi gidecekler (src/goreli.py): yalnız devredeyse
+            gr = (goreli or {}).get(u) or {}
+            d = (gr.get("bugun") or {}).get(sembol) if gr.get("devrede") else None
+            if d and d["tarih"] == b.get("tarih"):
+                b[f"goreli_{u}"], b[f"goreli_sira_{u}"] = round(d["ihtimal"], 1), int(d["sira"])
+            else:
+                b.pop(f"goreli_{u}", None)
+                b.pop(f"goreli_sira_{u}", None)
         if sembol in bag and bag[sembol]["tarih"] == b.get("tarih"):
             b["baglam"] = {k: v for k, v in bag[sembol].items() if k != "tarih"}
         if dosya_degisti:
@@ -449,7 +505,28 @@ def uygula(ozet: dict, tahmin_klasoru: Path, sonuclar: dict[int, dict], bag: dic
     return degisen
 
 
-def gunluge_ekle(gunluk: list, tarih: str, ufuk: int, s: dict) -> dict:
+def goreli_calistir(h: pd.DataFrame, db_yolu: Path, karne: dict | None) -> dict[int, dict]:
+    """Piyasadan iyi gidecekler modeli (src/goreli.py), iki ufuk. Fiyat veritabanı yoksa ya da
+    bir hata olursa dürüst bir 'devrede değil' döner; düzeltme modelini etkilemez."""
+    from src import goreli as gr
+    bos = lambda neden: {"devrede": False, "neden": neden, "test": {"gun": 0}, "onemler": [],
+                         "bugun": {}, "liste": [], "egitim": {"ornek": 0}}
+    try:
+        fiyat = gr.fiyat_havuzu(sorted(h["sembol"].unique()), db_yolu) if len(h) else pd.DataFrame()
+        if fiyat.empty:
+            return {u: bos("Fiyat verisi yok.") for u in UFUKLAR}
+        tam = h.merge(fiyat, on=["sembol", "tarih"], how="inner")
+        sonuc = {}
+        for u in UFUKLAR:
+            canli = (((karne or {}).get("ufuklar") or {}).get(str(u)) or {}).get("goreli")
+            sonuc[u] = gr.ogren(gr.havuz_hazirla(tam, u), u, canli)
+        return sonuc
+    except Exception as hata:  # noqa: BLE001 - yan model ana işi durdurmasın
+        print(f"✗ Piyasadan iyi gidecekler: {hata}", file=sys.stderr)
+        return {u: bos(f"Çalışmadı: {hata}") for u in UFUKLAR}
+
+
+def gunluge_ekle(gunluk: list, tarih: str, ufuk: int, s: dict, goreli: dict | None = None) -> dict:
     """Her çalışmada bir kayıt; olay bir önceki kayda göre: ilk / devreye girdi / kapandı /
     ağırlık değişti / aynı."""
     once = next((g for g in reversed(gunluk) if g["ufuk"] == ufuk and g["tarih"] != tarih), None)
@@ -457,14 +534,20 @@ def gunluge_ekle(gunluk: list, tarih: str, ufuk: int, s: dict) -> dict:
         olay = "ilk"
     elif once["devrede"] != s["devrede"]:
         olay = "devreye girdi" if s["devrede"] else "kapandı"
-    elif s["devrede"] and once.get("agirlik") != s["agirlik"]:
+    elif s["devrede"] and once.get("yontem") != s.get("yontem"):
+        olay = "yöntem değişti"
+    elif s["devrede"] and s.get("yontem") != "kalibrasyon" and once.get("agirlik") != s["agirlik"]:
         olay = "ağırlık değişti"
     else:
         olay = "aynı"
     t = s["test"]
     kayit = {"tarih": tarih, "ufuk": ufuk, "olay": olay, "devrede": s["devrede"], "neden": s["neden"],
              "agirlik": s["agirlik"], "brier_ham": t.get("brier_ham"), "brier_karma": t.get("brier_karma"),
-             "p": t.get("p"), "egitim_ornek": s["egitim"]["ornek"]}
+             "p": t.get("p"), "egitim_ornek": s["egitim"]["ornek"], "yontem": s.get("yontem")}
+    if goreli is not None:
+        kayit["goreli"] = bool(goreli.get("devrede"))
+        kayit["goreli_fazla"] = (goreli.get("test") or {}).get("fazla")
+        kayit["goreli_p"] = (goreli.get("test") or {}).get("p")
     gunluk[:] = [g for g in gunluk if not (g["tarih"] == tarih and g["ufuk"] == ufuk)] + [kayit]
     del gunluk[:-GUNLUK_SINIR]
     return kayit
@@ -493,6 +576,7 @@ def main(argv=None, simdi: datetime | None = None, model_kur=DuzeltmeModeli,
     ayrac.add_argument("--gecmis", default=None, help="Hisse geçmişleri (varsayılan data/ogrenme)")
     ayrac.add_argument("--arsiv", default=str(ARSIV_KLASORU))
     ayrac.add_argument("--sektor", default=str(SEKTOR_DOSYASI))
+    ayrac.add_argument("--db", default=None, help="Fiyat veritabanı (varsayılan data/borsa.db)")
     args = ayrac.parse_args(argv)
     klasor, arsiv = Path(args.klasor), Path(args.arsiv)
     simdi = (simdi or datetime.now(IST)).astimezone(IST)
@@ -504,10 +588,11 @@ def main(argv=None, simdi: datetime | None = None, model_kur=DuzeltmeModeli,
     except ValueError:
         karne = None
     sonuclar = {u: ogren(h, u, canli_durum(karne, u), model_kur, min_egitim) for u in UFUKLAR}
+    goreli = goreli_calistir(h, Path(args.db) if args.db else VERITABANI_YOLU, karne)
 
     ozet_yolu = klasor / "ozet.json"
     ozet = json.loads(ozet_yolu.read_text(encoding="utf-8")) if ozet_yolu.exists() else {}
-    degisen = uygula(ozet, klasor / "tahmin", sonuclar, baglamlar(h) if len(h) else {})
+    degisen = uygula(ozet, klasor / "tahmin", sonuclar, baglamlar(h) if len(h) else {}, goreli)
     if ozet:
         _json_yaz(ozet_yolu, ozet)
 
@@ -515,12 +600,13 @@ def main(argv=None, simdi: datetime | None = None, model_kur=DuzeltmeModeli,
     gunluk = json.loads(gunluk_yolu.read_text(encoding="utf-8")) if gunluk_yolu.exists() else []
     bugun = simdi.date().isoformat()
     for u in UFUKLAR:
-        gunluge_ekle(gunluk, bugun, u, sonuclar[u])
+        gunluge_ekle(gunluk, bugun, u, sonuclar[u], goreli[u])
     gunluk_yolu.parent.mkdir(parents=True, exist_ok=True)
     gunluk_yolu.write_text(json.dumps(_yuvarla(gunluk), ensure_ascii=False, indent=0), encoding="utf-8")
 
     veri = {"zaman": simdi.isoformat(timespec="seconds"), "not": NOT,
             "ufuklar": {str(u): {k: v for k, v in s.items() if k != "duzeltmeler"}
+                        | {"goreli": {k: v for k, v in goreli[u].items() if k != "bugun"}}
                         | {"duzeltilen": degisen[u],
                            "ort_degisim": (float(np.mean([abs(d["yeni"] - d["ham"]) for d in s["duzeltmeler"].values()]))
                                            if degisen[u] else None)}
@@ -531,6 +617,9 @@ def main(argv=None, simdi: datetime | None = None, model_kur=DuzeltmeModeli,
         print(f"  {u} gün: {'DEVREDE' if s['devrede'] else 'devrede değil'} — {s['neden']} "
               f"(eğitim {s['egitim']['ornek']} örnek)", flush=True)
     print(f"  düzeltilen ihtimal: yarın {degisen[1]}, 5 gün {degisen[5]}", flush=True)
+    for u, g in goreli.items():
+        print(f"  piyasadan iyi gidecekler {u} gün: {'DEVREDE' if g['devrede'] else 'devrede değil'} — "
+              f"{g['neden']}", flush=True)
     return 0
 
 

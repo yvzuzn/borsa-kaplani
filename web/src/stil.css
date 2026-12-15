@@ -492,7 +492,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
 .backtest .sayi { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Tahmin sıralı liste: küçük dikdörtgen kartlar, yükselme ihtimaline göre */
 .sira-baslik { margin: 16px 0 0; font-size: 20px; }
-.tahmin .sira-ufuk { grid-template-columns: repeat(2, 1fr); margin-top: 8px; }
+.tahmin .sira-ufuk, .tahmin .sira-olcut { grid-template-columns: repeat(2, 1fr); margin-top: 8px; }
 .sira-liste { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .sira-kart {
   display: grid; grid-template-columns: 2.2ch 1fr auto; column-gap: 10px; row-gap: 2px; align-items: center;
@@ -705,6 +705,8 @@ body::after {
 .sonuc-beklenen strong[data-ton="yukselis"] { color: var(--yukselis); }
 .sonuc-beklenen strong[data-ton="dusus"] { color: var(--dusus); }
 .sonuc-aralik { font-size: 12px; color: var(--soluk); font-variant-numeric: tabular-nums; }
+.sonuc-goreli { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--soluk); }
+.sonuc-goreli[data-ton="yukselis"] { color: var(--yukselis); }
 .tahmin .sonuc > .not { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--izgara); font-size: 12px; }
 .tahmin .vadeler { padding-top: 4px; padding-bottom: 12px; }
 .tahmin .vadeler .vade + .vade { padding-top: 10px; border-top: 1px solid var(--izgara); }

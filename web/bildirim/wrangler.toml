@@ -11,7 +11,8 @@ preview_urls = false
 # Hafta içi 07:00–20:55 UTC (= 10:00–23:55 İstanbul), 5 dakikada bir.
 # Ücretsiz plan: hesapta en çok 5 zamanlayıcı, çalışma başı 10 ms işlemci.
 [triggers]
-crons = ["*/5 7-20 * * 1-5"]
+# DİKKAT: Cloudflare cron'da gün 1=Pazar; "1-5" Pazar–Perşembe demek, bu yüzden MON-FRI.
+crons = ["*/5 7-20 * * MON-FRI"]
 
 [[kv_namespaces]]
 binding = "KV"

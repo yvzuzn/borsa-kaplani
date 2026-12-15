@@ -119,3 +119,10 @@ def test_yedek_zamanlayici_worker_ve_kurulumu():
     assert "wrangler@4 deploy" in kur
     # Anahtar eklenmediyse adım sessizce geçer (iş kırmızı olmaz).
     assert 'if [ -z "$GH_TETIK_TOKEN" ]' in kur
+
+
+def test_bildirim_cron_hafta_ici_mon_fri():
+    # Cloudflare cron'da gün 1=Pazar; "1-5" Cuma'yı kaçırır, Pazar çalışır (PR 56'da görüldü).
+    toml = Path("web/bildirim/wrangler.toml").read_text(encoding="utf-8")
+    assert '"*/5 7-20 * * MON-FRI"' in toml
+    assert "1-5" not in toml.split("crons")[1]

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gunlukHtml, hatalarHtml, ogrenmeKartiHtml } from "../src/ogrenme.js";
+import { goreliKartiHtml, gunlukHtml, hatalarHtml, ogrenmeKartiHtml } from "../src/ogrenme.js";
 
 const U = {
   devrede: true, neden: "Görmediği 240 günde ihtimal skoru %1,2 iyileşti (p = 0,0031), iki yarıda da.",
@@ -64,5 +64,43 @@ describe("Ayar günlüğü", () => {
     expect(document.body.textContent).toContain("Devreye girdi");
     expect(document.body.textContent).toContain("%70 / %30");
     expect(document.body.textContent).toContain("2 akşam değişiklik olmadan");
+  });
+});
+
+describe("Kalibrasyon ve piyasadan iyi gidecekler", () => {
+  it("kalibrasyon devredeyken karışım yerine yöntemi ve denenen yolları gösterir", () => {
+    const u = { ...U, yontem: "kalibrasyon",
+      neden: "Kalibrasyon ile görmediği 406 günde ihtimal skoru %2,0 iyileşti (p = 0,0000), iki yarıda da.",
+      test: { ...U.test, brier_taban: 0.2484 },
+      adaylar: { duzeltme: { gecti: false, brier_ham: 0.2537, brier_karma: 0.2538 },
+                 kalibrasyon: { gecti: true, brier_ham: 0.2537, brier_karma: 0.2487 } } };
+    const h = ogrenmeKartiHtml(u, null, 1);
+    expect(h).not.toContain("%60 / %40");
+    expect(h).toContain("Kalibrasyon");
+    expect(h).toContain("Düzeltme modeli");
+    expect(h).toContain("0,254 → 0,254");
+    expect(h).toContain("Hep aynı oranı söylese");
+  });
+
+  it("göreli kart: test sonucu, ilk 10 listesi, canlı karne", () => {
+    const g = { devrede: true, neden: "Görmediği 446 günde ilk 10 ...",
+      test: { gun: 446, bas: "2025-03-03", son: "2026-12-11", fazla: 0.711, ilk: 0.55, hepsi: -0.16, isabet: 62.7, arti: 53.2, p: 0.00001, esik: 0.025 },
+      liste: [{ sembol: "BIGEN", ihtimal: 66.8 }, { sembol: "ANELE", ihtimal: 66.6 }],
+      egitim: { ornek: 190000, hisse: 449 }, onemler: [{ ad: "1 yıllık zirveye uzaklık", pay: 16 }] };
+    const h = goreliKartiHtml(g, { gun: 22, ilk: 0.4, hepsi: 0.1, fazla: 0.3, isabet: 58 }, 1);
+    expect(h).toContain("Devrede");
+    expect(h).toContain("446 gün");
+    expect(h).toContain("%0,71");
+    expect(h).toContain("%63");
+    expect(h).toContain("BIGEN");
+    expect(h).toContain("Canlıda");
+    expect(h).toContain("1 yıllık zirveye uzaklık");
+    expect(goreliKartiHtml(null, null, 1)).toBe("");
+  });
+
+  it("devrede değilse listeyi göstermez, nedenini yazar", () => {
+    const h = goreliKartiHtml({ devrede: false, neden: "Fark şans olabilir.", test: { gun: 100 }, liste: [] }, null, 5);
+    expect(h).toContain("Devrede değil");
+    expect(h).toContain("Fark şans olabilir.");
   });
 });

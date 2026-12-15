@@ -17,9 +17,21 @@ export function ihtimalEtiketi(oran) {
   return { metin: "Düşecek", ton: "dusus" };
 }
 
+/** Piyasadan iyi gidecekler (src/goreli.py): ihtimal, hissenin ertesi gün açılışta alınıp vade
+ *  sonunda satılınca o günün hisselerinin yarısından iyi getirmesi. Geçmiş testte ilk 10'un
+ *  ihtimali %58 ve üstündeydi; altı için etiket yok (sıralama yine görünür). */
+export const GORELI_ESIK = 58;
+export function goreliEtiketi(oran) {
+  if (!sayiMi(oran) || oran < GORELI_ESIK) return null;
+  return { metin: "Piyasadan iyi gidebilir", ton: "yukselis" };
+}
+
+export const SIRA_OLCUTLERI = ["yukselme", "goreli"];
+
 /** ozet.json → kart satırları. Önce ihtimal (büyükten küçüğe), eşitlikte beklenen %;
- *  ihtimali henüz hesaplanmamış hisseler sona; tahmini hiç olmayan hisse girmez. */
-export function tahminSiralamasi(ozetler, ufuk = VARSAYILAN_SIRA_UFKU, adlar = HISSE_ADLARI) {
+ *  ihtimali henüz hesaplanmamış hisseler sona; tahmini hiç olmayan hisse girmez.
+ *  olcut "goreli": piyasadan iyi gitme ihtimaline göre (olmayanlar sona). */
+export function tahminSiralamasi(ozetler, ufuk = VARSAYILAN_SIRA_UFKU, adlar = HISSE_ADLARI, olcut = "yukselme") {
   if (!ozetler || typeof ozetler !== "object") return [];
   const satirlar = [];
   for (const [sembol, o] of Object.entries(ozetler)) {
@@ -33,6 +45,9 @@ export function tahminSiralamasi(ozetler, ufuk = VARSAYILAN_SIRA_UFKU, adlar = H
       ihtimal, ornek: b[`ihtimal_${ufuk}_ornek`] ?? 0, beklenen: sayiMi(beklenen) ? beklenen : null,
       tarih: typeof b.tarih === "string" ? b.tarih : null,
       seans_ici: typeof b.seans_ici === "string" ? b.seans_ici : null,
+      goreli: sayiMi(b[`goreli_${ufuk}`]) ? b[`goreli_${ufuk}`] : null,
+      goreli_sira: sayiMi(b[`goreli_sira_${ufuk}`]) ? b[`goreli_sira_${ufuk}`] : null,
+      duzeltildi: sayiMi(b[`ihtimal_${ufuk}_ham`]),
     });
   }
   // Tahmin adımının süre sınırı var: o akşam yenilenemeyen hisse eski tahminiyle kalır.
@@ -40,6 +55,7 @@ export function tahminSiralamasi(ozetler, ufuk = VARSAYILAN_SIRA_UFKU, adlar = H
   const enYeni = satirlar.reduce((m, r) => (r.tarih && (!m || r.tarih > m) ? r.tarih : m), null);
   for (const r of satirlar) r.eski = enYeni !== null && (r.tarih === null || r.tarih < enYeni);
   const k = (x) => (x === null ? -Infinity : x);
-  return satirlar.sort((a, b) => Number(a.eski) - Number(b.eski) ||
+  const g = olcut === "goreli" ? (a, b) => k(b.goreli) - k(a.goreli) : () => 0;
+  return satirlar.sort((a, b) => Number(a.eski) - Number(b.eski) || g(a, b) ||
     k(b.ihtimal) - k(a.ihtimal) || k(b.beklenen) - k(a.beklenen) || a.sembol.localeCompare(b.sembol));
 }
