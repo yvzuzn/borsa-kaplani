@@ -816,7 +816,9 @@ body::after {
   border-top: 2.5px solid var(--vurgu); }
 .lejant.referans { border-top: 1.5px dashed var(--soluk); }
 .lejant.yari { border-top: 1px solid var(--cizgi); }
-.performans .hata-sec { --sutun: 2; }
+.performans .hata-sec, .performans .guven-sec { --sutun: 2; }
+.guven-hedef { margin: 10px 2px 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.guven-tablo td small { display: block; font-size: 11px; color: var(--soluk); font-weight: 400; white-space: normal; }
 /* Hatalardan öğrenme */
 .ogrenme-kart { margin-top: 14px; padding: 12px 14px; background: var(--yuzey); border-radius: 14px; }
 .ogrenme-kart .rozet[data-ton="yukselis"] { color: #fff; background: var(--yukselis); }

@@ -111,6 +111,7 @@ def test_yedek_zamanlayici_worker_ve_kurulumu():
     # Gün adla: Cloudflare'de 1 = pazar ("1-5" cumayı atlıyordu). 15:30 seans içi tahmin.
     assert '"15 7,9 * * MON-FRI"' in toml and '"30 12 * * MON-FRI"' in toml and '"45 15 * * MON-FRI"' in toml
     assert '"30 12 * * 1-5"' in AKIS and "tur=seans_ici" in AKIS
+    assert "1-5" not in toml.split("crons")[1]
     assert "workers_dev = false" in toml
     kur = adim("Yedek zamanlayıcıyı kur")
     assert "continue-on-error: true" in kur

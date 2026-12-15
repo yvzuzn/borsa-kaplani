@@ -94,3 +94,49 @@ export function temelKarnesiHtml(t) {
       <tbody>${satirlar}</tbody>
     </table></div>`;
 }
+
+const sayi = (x) => Number(x).toLocaleString("tr-TR");
+const yuzde0 = (x) => (x === null || x === undefined ? "–" : `%${Math.round(x)}`);
+
+function guvenHucresi(d) {
+  if (!d?.n) return '<td class="sayi"><strong>–</strong><small>tahmin yok</small></td>';
+  const ton = d.isabet === null || d.isabet === undefined ? "notr" : d.isabet >= 65 ? "yukselis" : d.isabet < 50 ? "dusus" : "notr";
+  const aralik = d.isabet === null || d.isabet === undefined ? "" : `${yuzde0(d.alt)}–${Math.round(d.ust)} · `;
+  return `<td class="sayi"><strong data-ton="${ton}">${yuzde0(d.isabet)}</strong>
+    <small>${aralik}${sayi(d.n)} tahmin, ${sayi(d.gun)} gün</small></td>`;
+}
+
+function hedefCumlesi(h, taraf) {
+  if (!h) return "";
+  const p65 = h["65"], p70 = h["70"];
+  const esik = (e) => (taraf === "asagi" ? `%${100 - e} ve altı` : `%${e} ve üstü`);
+  const ad = taraf === "asagi" ? "“Düşecek” tarafında" : "“Yükselecek” tarafında";
+  if (p65 === null && p70 === null) return `${ad} hiçbir eşikte yeterli örnekle %65 isabete ulaşılmadı.`;
+  const a = p65 === null ? "" : `%65 isabete ihtimal ${esik(p65)} olunca`;
+  const b = p70 === null ? "%70'e hiçbir eşikte ulaşılmadı" : `%70'e ${esik(p70)} olunca ulaşıldı`;
+  return `${ad} ${a}${a ? ", " : ""}${b}.`;
+}
+
+/** Güven eşiğine göre isabet (karne.json → ufuklar[u].guven ya da guven_gecmis.ufuklar[u]). */
+export function guvenTablosuHtml(t, kaynak = "canli") {
+  if (!t?.n || !t.esikler?.length) {
+    return `<p class="dipnot">${kaynak === "canli"
+      ? "Canlı karnede henüz vadesi dolmuş tahmin yok; tablo sonuçlar geldikçe dolacak."
+      : "Geçmiş test verisi henüz yok; ilk kapanış çalışmasından sonra gelecek."}</p>`;
+  }
+  const satirlar = t.esikler.map((e) => `<tr data-esik="${e.esik}">
+    <th scope="row">≥ ${e.esik} / ≤ ${e.alt_sinir}</th>
+    ${guvenHucresi(e.yukari).replace("<small>", `<small>%${e.esik} ve üstü · `)}
+    ${guvenHucresi(e.asagi).replace("<small>", `<small>%${e.alt_sinir} ve altı · `)}</tr>`).join("");
+  const hedef = [hedefCumlesi(t.hedefler?.yukari, "yukari"), hedefCumlesi(t.hedefler?.asagi, "asagi")]
+    .filter(Boolean).join(" ");
+  return `<p class="guven-hedef">${hedef}</p>
+    <p class="dipnot">${sayi(t.n)} tahmin, ${sayi(t.gun)} gün. Aynı dönemde tüm tahminlerin
+      ${yuzde0(t.taban_yukari)}'i yükseldi (hep “yükselecek” deseydik). İsabet, dilimde en az
+      ${sayi(t.min_n)} tahmin ve ${sayi(t.min_gun)} farklı gün olunca gösterilir; altındaki küçük sayı %95 aralık.</p>
+    <div class="tablo-kap"><table class="backtest guven-tablo">
+      <thead><tr><th scope="col">İhtimal eşiği</th><th scope="col" class="sayi">Yükselecek dediklerimiz</th>
+        <th scope="col" class="sayi">Düşecek dediklerimiz</th></tr></thead>
+      <tbody>${satirlar}</tbody>
+    </table></div>`;
+}

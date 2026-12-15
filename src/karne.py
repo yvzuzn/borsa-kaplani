@@ -19,6 +19,7 @@ import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from src.ayarlar import CIKTI_KLASORU, IST, UYARI, VERITABANI_YOLU
@@ -33,6 +34,18 @@ ETIKETLER = (("Yükselecek", 65, 101), ("Büyük ihtimalle yükselecek", 55, 65)
 BAGLAM_ALANLARI = ("sektor", "rsi14", "sma50_uzaklik", "piyasa_getiri20")
 YUKARI_ESIK = 55
 ASAGI_ESIK = 45
+# Güven eşikleri: "yükselecek" tarafı ihtimal ≥ eşik, "düşecek" tarafı ihtimal ≤ 100 − eşik.
+GUVEN_ESIKLERI = (55, 60, 65, 70, 75, 80)
+GUVEN_HEDEFLERI = (65, 70)
+GUVEN_MIN_N = 30        # bir dilimde isabet en az bu kadar tahminle gösterilir
+GUVEN_MIN_GUN = 10      # ... ve en az bu kadar farklı günden (aynı gün hisseler birlikte hareket eder)
+GUVEN_NOT = ("Güven eşiği tablosu: model ne kadar emin konuştuğunda ne kadar tuttu. 'Yükselecek' "
+             "tarafı ihtimali eşiğin üstünde olanlar, 'düşecek' tarafı ihtimali 100 eksi eşiğin "
+             "altında olanlar. İsabet, dilimde en az {n} tahmin ve {g} farklı gün olunca gösterilir. "
+             "Aralık %95 güven aralığıdır ve günler üzerinden hesaplanır: aynı gün hisseler "
+             "birlikte hareket ettiği için 100 tahmin 100 bağımsız deneme sayılmaz (5 iş günü "
+             "tahminleri üst üste bindiği için aralıkları gerçekte biraz daha geniştir). Eşik "
+             "yükseldikçe tahmin sayısı azalır; yüksek isabet az tahminle gelir.")
 NOT = ("Karne yalnız uygulamanın o gün gerçekten yayınladığı tahminlerden hesaplanır; geçmiş "
        "uydurulmaz ve modellerin backtest sonuçlarıyla karıştırılmaz. Yön isabeti yalnız "
        "'yükselecek' (ihtimal %55 ve üstü) ya da 'düşecek' (%45 ve altı) denen hisselerde sayılır. "
@@ -172,6 +185,67 @@ def etiket_tablosu(s: pd.DataFrame) -> list[dict]:
     return tablo
 
 
+def _dilim(dogru: pd.Series, tarih: pd.Series, min_n: int, min_gun: int) -> dict:
+    """Bir güven diliminde isabet ve gün kümeli %95 aralık (aynı günün tahminleri bağımlı)."""
+    n, gun = int(len(dogru)), int(tarih.nunique())
+    sonuc = {"n": n, "gun": gun, "yeterli": n >= min_n and gun >= min_gun,
+             "isabet": None, "alt": None, "ust": None}
+    if not n or not sonuc["yeterli"]:
+        return sonuc
+    d = dogru.astype(float).to_numpy()
+    p = float(d.mean())
+    kume = pd.Series(d - p).groupby(tarih.to_numpy()).sum().to_numpy()
+    g = len(kume)
+    se = float(np.sqrt((kume ** 2).sum() * g / max(g - 1, 1)) / n) if g > 1 else 0.5
+    sonuc.update(isabet=p * 100, alt=max(0.0, p - 1.96 * se) * 100, ust=min(1.0, p + 1.96 * se) * 100)
+    return sonuc
+
+
+def guven_tablosu(ihtimal: pd.Series, yukseldi: pd.Series, tarih: pd.Series,
+                  min_n: int = GUVEN_MIN_N, min_gun: int = GUVEN_MIN_GUN) -> dict:
+    """Güven eşiğine göre isabet. ihtimal: yükselme ihtimali (%), yukseldi: gerçekte yükseldi mi,
+    tarih: tahminin yapıldığı gün. Her eşik için yükselecek / düşecek / ikisi birlikte dilimleri ve
+    hedef isabete (%65, %70) yeterli örnekle ulaşılan en düşük eşik."""
+    ih = pd.to_numeric(pd.Series(ihtimal).reset_index(drop=True), errors="coerce")
+    y = pd.Series(yukseldi).reset_index(drop=True).astype(bool)
+    t = pd.Series(tarih).reset_index(drop=True).astype(str)
+    var = ih.notna()
+    ih, y, t = ih[var], y[var], t[var]
+    esikler = []
+    for e in GUVEN_ESIKLERI:
+        alt = 100 - e
+        yuk, dus = ih >= e, ih <= alt
+        ikisi = yuk | dus
+        dogru = (yuk & y) | (dus & ~y)
+        esikler.append({"esik": e, "alt_sinir": alt,
+                        "yukari": _dilim(y[yuk], t[yuk], min_n, min_gun),
+                        "asagi": _dilim(~y[dus], t[dus], min_n, min_gun),
+                        "ikisi": _dilim(dogru[ikisi], t[ikisi], min_n, min_gun)})
+    hedefler = {taraf: {str(h): next((e["esik"] for e in esikler
+                                      if e[taraf]["isabet"] is not None and e[taraf]["isabet"] >= h), None)
+                        for h in GUVEN_HEDEFLERI}
+                for taraf in ("yukari", "asagi", "ikisi")}
+    return {"n": int(len(ih)), "gun": int(t.nunique()),
+            "taban_yukari": float(y.mean() * 100) if len(y) else None,
+            "min_n": min_n, "min_gun": min_gun, "esikler": esikler, "hedefler": hedefler}
+
+
+def gecmis_guven(gecmis: Path) -> dict | None:
+    """Aynı eşikler geçmiş testte (src/ogrenme.py'nin hisse geçmişleri: walk-forward; her günün
+    ihtimali yalnız o gün sonucu belli olan önceki tahminlerden). Canlı karneye karışmaz."""
+    from src.ogrenme import havuz_oku
+    h = havuz_oku(Path(gecmis), {}) if Path(gecmis).exists() else None
+    if h is None or h.empty:
+        return None
+    h = h.dropna(subset=["ihtimal", "gercek"])
+    if h.empty:
+        return None
+    return {"bas": str(h["tarih"].min()), "son": str(h["tarih"].max()),
+            "hisse": int(h["sembol"].nunique()),
+            "ufuklar": {str(u): guven_tablosu(g["ihtimal"], g["gercek"] > 0, g["tarih"])
+                        for u in UFUKLAR for g in [h[h["ufuk"] == u]]}}
+
+
 def canli_kiyas(s: pd.DataFrame, ufuk: int) -> dict:
     """Düzeltilmiş ihtimal, ana modelin ham ihtimalinden canlıda iyi mi? Yalnız ham ihtimali
     arşivlenmiş (düzeltmenin devrede olduğu) tahminler. p_kotu: düzeltilmişin daha KÖTÜ
@@ -240,6 +314,7 @@ def karne_verisi(kayitlar: dict, tablolar: dict, simdi: datetime) -> dict:
         ufuklar[str(u)] = {"bekleyen": bekleyen[u], "ilk_sonuc": ilk_sonuc, "toplam": ozetle(s),
                            "etiketler": etiket_tablosu(s), "gunluk": donemler(s, "gun"),
                            "ogrenme": canli_kiyas(s, u), "hatalar": canli_hatalar(s, u),
+                           "guven": guven_tablosu(s["ihtimal"], s["gercek"].astype(float) > 0, s["tarih"]),
                            "haftalik": donemler(s, "hafta"), "aylik": donemler(s, "ay")}
     return _yuvarla({
         "zaman": simdi.astimezone(IST).isoformat(timespec="seconds"),
@@ -248,6 +323,7 @@ def karne_verisi(kayitlar: dict, tablolar: dict, simdi: datetime) -> dict:
                   "gun": len(tarihler), "tahmin": sum(len(h) for h in kayitlar.values())},
         "ufuklar": ufuklar,
         "not": NOT,
+        "guven_not": GUVEN_NOT.format(n=GUVEN_MIN_N, g=GUVEN_MIN_GUN),
         "uyari": UYARI,
     })
 
@@ -277,6 +353,7 @@ def main(argv=None, db_yolu=VERITABANI_YOLU, simdi=None) -> int:
     ayrac.add_argument("--arsiv", default=str(ARSIV_KLASORU))
     ayrac.add_argument("--dosya", default=None, help="Kullanılmaz (toplayıcı uyumu)")
     ayrac.add_argument("--bilanco", default="bilanco", help="src/bilanco.py klasörü")
+    ayrac.add_argument("--gecmis", default=None, help="Hisse geçmişleri (varsayılan data/ogrenme)")
     args = ayrac.parse_args(argv)
     klasor, arsiv = Path(args.klasor), Path(args.arsiv)
 
@@ -292,6 +369,12 @@ def main(argv=None, db_yolu=VERITABANI_YOLU, simdi=None) -> int:
     tablolar = tablolari_oku(semboller, db_yolu) if semboller else {}
     simdi = simdi or datetime.now(IST)
     veri = karne_verisi(kayitlar, tablolar, simdi)
+    from src.ogrenme import gecmis_klasoru
+    try:
+        veri["guven_gecmis"] = _yuvarla(gecmis_guven(Path(args.gecmis) if args.gecmis else gecmis_klasoru(klasor)))
+    except Exception as hata:  # noqa: BLE001
+        print(f"✗ Geçmiş test güven tablosu: {hata}", file=sys.stderr)
+        veri["guven_gecmis"] = None
     veri["temel"] = _temel_karnesi(Path(args.bilanco), klasor, arsiv, simdi, db_yolu, tablolari_oku)
     _json_yaz(klasor / "karne.json", veri)
     print(f"  arşive {eklenen} yeni tahmin; arşivde {veri['arsiv']['gun']} gün, "
