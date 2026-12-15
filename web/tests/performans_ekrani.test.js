@@ -123,6 +123,19 @@ describe("Performans ekranı: hatalardan öğrenme", () => {
     expect(kok.querySelector('[data-alan="hatalar"]').textContent).toContain("düşüşteyken");
   });
 
+  it("piyasadan iyi gidecekler kartı ufukla değişir; verisi yoksa gizli", async () => {
+    const kok = await kurO();
+    expect(kok.querySelector('[data-alan="goreli-kap"]').hidden).toBe(true);   // eski ogrenme.json
+    OG.ufuklar[1].goreli = { devrede: true, neden: "İlk 10 piyasadan iyi.", test: { gun: 300, fazla: 0.7 },
+      liste: [{ sembol: "BIGEN", ihtimal: 66 }], egitim: {}, onemler: [] };
+    const kok2 = await kurO();
+    expect(kok2.querySelector('[data-alan="goreli-kap"]').hidden).toBe(false);
+    expect(kok2.querySelector('[data-alan="goreli"]').textContent).toContain("BIGEN");
+    kok2.querySelector('[data-ufuk="5"]').click();
+    expect(kok2.querySelector('[data-alan="goreli-kap"]').hidden).toBe(true);
+    delete OG.ufuklar[1].goreli;
+  });
+
   it("öğrenme verisi yoksa bölüm gizli, karne yine çalışır", async () => {
     const { kok } = await kur();
     expect(kok.querySelector('[data-alan="ogrenme-kap"]').hidden).toBe(true);

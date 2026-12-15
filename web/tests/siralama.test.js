@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ihtimalEtiketi, tahminSiralamasi } from "../src/siralama.js";
+import { goreliEtiketi, ihtimalEtiketi, tahminSiralamasi } from "../src/siralama.js";
 
 const ozetler = {
   AAA: { fiyat: 10, degisim_yuzde: 1, beklenen: { yuzde: 0.2, yuzde_5: 1.0, ihtimal_1: 52, ihtimal_1_ornek: 40, ihtimal_5: 58, ihtimal_5_ornek: 40 } },
@@ -63,5 +63,34 @@ describe("ihtimal etiketi", () => {
     expect(ihtimalEtiketi(70).ton).toBe("yukselis");
     expect(ihtimalEtiketi(50).ton).toBe("notr");
     expect(ihtimalEtiketi(null)).toBeNull();
+  });
+});
+
+describe("piyasadan iyi gidecekler sıralaması (src/goreli.py)", () => {
+  const o = {
+    AAA: { beklenen: { ihtimal_1: 52, goreli_1: 58.1, goreli_sira_1: 2 } },
+    BBB: { beklenen: { ihtimal_1: 66, goreli_1: 61.4, goreli_sira_1: 1 } },
+    CCC: { beklenen: { ihtimal_1: 70 } },                     // göreli yok → sonda
+    DDD: { beklenen: { ihtimal_1: 48, ihtimal_1_ham: 62, goreli_1: 50.0, goreli_sira_1: 3 } },
+  };
+
+  it("göreli ölçüt seçilince piyasadan iyi gitme ihtimaline göre sıralar", () => {
+    const s = tahminSiralamasi(o, 1, {}, "goreli");
+    expect(s.map((r) => r.sembol)).toEqual(["BBB", "AAA", "DDD", "CCC"]);
+    expect(s[0]).toMatchObject({ goreli: 61.4, goreli_sira: 1 });
+    expect(s[3].goreli).toBeNull();
+  });
+
+  it("varsayılan ölçüt yükselme ihtimali; düzeltilmiş ihtimal işaretlenir", () => {
+    const s = tahminSiralamasi(o, 1);
+    expect(s.map((r) => r.sembol)).toEqual(["CCC", "BBB", "AAA", "DDD"]);
+    expect(s.find((r) => r.sembol === "DDD").duzeltildi).toBe(true);
+    expect(s.find((r) => r.sembol === "AAA").duzeltildi).toBe(false);
+  });
+
+  it("göreli etiket: üst dilimler 'Piyasadan iyi', diğerleri yok", () => {
+    expect(goreliEtiketi(61)).toMatchObject({ metin: "Piyasadan iyi gidebilir" });
+    expect(goreliEtiketi(50)).toBeNull();
+    expect(goreliEtiketi(null)).toBeNull();
   });
 });
