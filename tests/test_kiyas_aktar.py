@@ -105,10 +105,34 @@ def test_main_bir_kaynak_duserse_onceki_dosyadaki_seri_korunur(tmp_path):
         raise ConnectionError("TCMB yanıt vermedi")
 
     kod = k.main(["--klasor", str(tmp_path)], indirici=lambda s: tablo, tufe_getir=dusen, simdi=ZAMAN)
-    assert kod == 1  # hata bildirilir ama dosya yazılır
+    # TÜFE aylık; korunan seri en fazla 2 ay geride ise güncel sayılır, toplayıcı hata vermez.
+    assert kod == 0
     veri = json.loads((tmp_path / "kiyas.json").read_text(encoding="utf-8"))
     assert veri["seriler"]["TUFE"]["son_ay"] == "2026-10"
     assert veri["seriler"]["XU100"]["noktalar"] == [["2026-12-10", 10000.0]]
+
+
+def test_main_korunan_tufe_eskiyse_hata_bildirilir(tmp_path):
+    eski = {"seriler": {"TUFE": {"ad": "TÜFE", "kaynak": "TCMB", "aylik": True, "son_ay": "2026-09",
+                                 "noktalar": [["2026-09-30", 100.0]]}}}
+    (tmp_path / "kiyas.json").write_text(json.dumps(eski), encoding="utf-8")
+    tablo = gunluk({"XU100.IS": [10000.0], "USDTRY=X": [40.0], "GC=F": [3000.0]})
+
+    def dusen():
+        raise ConnectionError("TCMB yanıt vermedi")
+
+    kod = k.main(["--klasor", str(tmp_path)], indirici=lambda s: tablo, tufe_getir=dusen, simdi=ZAMAN)
+    assert kod == 1
+    assert json.loads((tmp_path / "kiyas.json").read_text(encoding="utf-8"))["seriler"]["TUFE"]["son_ay"] == "2026-09"
+
+
+def test_main_gunluk_seri_korunsa_da_hata_bildirilir(tmp_path):
+    eski = {"seriler": {"XU100": {"ad": "BIST 100", "kaynak": "Yahoo", "aylik": False,
+                                  "noktalar": [["2026-12-09", 9900.0]]}}}
+    (tmp_path / "kiyas.json").write_text(json.dumps(eski), encoding="utf-8")
+    tablo = gunluk({"USDTRY=X": [40.0], "GC=F": [3000.0]})
+    kod = k.main(["--klasor", str(tmp_path)], indirici=lambda s: tablo, tufe_getir=lambda: TCMB_HTML, simdi=ZAMAN)
+    assert kod == 1
 
 
 def test_main_hic_veri_yoksa_dosyaya_dokunmaz(tmp_path):

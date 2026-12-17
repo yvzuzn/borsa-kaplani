@@ -141,6 +141,18 @@ def tcmb_tufe_sayfasi() -> str:
     return cevap.text
 
 
+TUFE_EN_COK_GERI_AY = 2  # Kasım TÜFE'si Aralık'ın 3'ünde açıklanır; ayın başında son ay 2 ay geride olur.
+
+
+def _tufe_guncel(seri: dict, zaman: datetime) -> bool:
+    """Korunan TÜFE serisinin son ayı en fazla TUFE_EN_COK_GERI_AY geride mi?"""
+    try:
+        yil, ay = (int(p) for p in str(seri.get("son_ay", "")).split("-"))
+    except ValueError:
+        return False
+    return (zaman.year * 12 + zaman.month) - (yil * 12 + ay) <= TUFE_EN_COK_GERI_AY
+
+
 def main(argv=None, indirici=yahoo_gecmisi, tufe_getir=tcmb_tufe_sayfasi, simdi=None) -> int:
     ayrac = argparse.ArgumentParser(description="Portföy karnesi için kiyas.json üretir.")
     ayrac.add_argument("--klasor", default=str(CIKTI_KLASORU))
@@ -161,9 +173,9 @@ def main(argv=None, indirici=yahoo_gecmisi, tufe_getir=tcmb_tufe_sayfasi, simdi=
     except Exception as hata:  # noqa: BLE001
         print(f"✗ TÜFE alınamadı: {hata}", file=sys.stderr)
 
+    zaman = (simdi or datetime.now(IST)).astimezone(IST)
     eksik = [k for k in TANIMLAR if k not in seriler]
     if eksik:
-        hata_var = True
         try:
             eski = json.loads(yol.read_text(encoding="utf-8")).get("seriler", {})
         except (OSError, ValueError):
@@ -172,11 +184,13 @@ def main(argv=None, indirici=yahoo_gecmisi, tufe_getir=tcmb_tufe_sayfasi, simdi=
             if kod in eski:
                 seriler[kod] = eski[kod]
                 print(f"! {kod}: önceki dosyadaki seri korundu.", file=sys.stderr)
+            # TÜFE ayda bir açıklanır: TCMB anlık erişilemese de korunan seri güncelse hata sayılmaz.
+            if not (kod == "TUFE" and kod in eski and _tufe_guncel(eski[kod], zaman)):
+                hata_var = True
     if not seriler:
         print("✗ Hiç kıyas verisi yok; kiyas.json değiştirilmedi.", file=sys.stderr)
         return 1
 
-    zaman = (simdi or datetime.now(IST)).astimezone(IST)
     _json_yaz(yol, {"zaman": zaman.isoformat(timespec="seconds"),
                     "seriler": {k: seriler[k] for k in TANIMLAR if k in seriler}})
     print("✓ kiyas.json: " + ", ".join(f"{k} {len(v['noktalar'])} nokta" for k, v in seriler.items()))
