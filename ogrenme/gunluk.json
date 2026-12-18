@@ -190,5 +190,37 @@
 "goreli": true,
 "goreli_fazla": 1.5867,
 "goreli_p": 0.0
+},
+{
+"tarih": "2026-12-18",
+"ufuk": 1,
+"olay": "aynı",
+"devrede": true,
+"neden": "Kalibrasyon ile görmediği 410 günde ihtimal skoru %1,9 iyileşti (p = 0,0000), iki yarıda da.",
+"agirlik": 0.2,
+"brier_ham": 0.2536,
+"brier_karma": 0.2487,
+"p": 0.0,
+"egitim_ornek": 184696,
+"yontem": "kalibrasyon",
+"goreli": true,
+"goreli_fazla": 0.7081,
+"goreli_p": 0.0
+},
+{
+"tarih": "2026-12-18",
+"ufuk": 5,
+"olay": "aynı",
+"devrede": true,
+"neden": "Kalibrasyon ile görmediği 406 günde ihtimal skoru %4,0 iyileşti (p = 0,0000), iki yarıda da.",
+"agirlik": 0.2,
+"brier_ham": 0.2614,
+"brier_karma": 0.2509,
+"p": 0.0,
+"egitim_ornek": 182484,
+"yontem": "kalibrasyon",
+"goreli": true,
+"goreli_fazla": 1.4733,
+"goreli_p": 0.0
 }
 ]
