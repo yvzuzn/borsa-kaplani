@@ -1,0 +1,8174 @@
+{
+"A1CAP": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.657,
+"beklenen_5": -6.1963,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 45.5142,
+"sma50_uzaklik": -0.1014,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.0,
+"goreli_sira_1": 426,
+"goreli_5": 42.9,
+"goreli_sira_5": 429
+},
+"A1YEN": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.362,
+"beklenen_5": -2.2599,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 41.1194,
+"sma50_uzaklik": -0.1176,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.5,
+"goreli_sira_1": 365,
+"goreli_5": 43.4,
+"goreli_sira_5": 425
+},
+"ADEL": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.9,
+"beklenen_1": -1.5791,
+"beklenen_5": -4.6595,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 48.2665,
+"sma50_uzaklik": -0.0612,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 39.3,
+"goreli_sira_1": 451,
+"goreli_5": 39.7,
+"goreli_sira_5": 452
+},
+"ADESE": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1683,
+"beklenen_5": -0.8228,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 33.6129,
+"sma50_uzaklik": -0.1561,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.5,
+"goreli_sira_1": 375,
+"goreli_5": 42.6,
+"goreli_sira_5": 434
+},
+"ADGYO": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1882,
+"beklenen_5": -0.2718,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 43.8106,
+"sma50_uzaklik": -0.0451,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.1,
+"goreli_sira_1": 97,
+"goreli_5": 53.3,
+"goreli_sira_5": 121
+},
+"AEFES": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 47.0,
+"beklenen_1": 0.1525,
+"beklenen_5": -0.1499,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 36.1623,
+"sma50_uzaklik": -0.0949,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.7,
+"goreli_sira_1": 47,
+"goreli_5": 58.1,
+"goreli_sira_5": 17
+},
+"AFYON": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.2673,
+"beklenen_5": -0.02,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 37.9267,
+"sma50_uzaklik": -0.1001,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.9,
+"goreli_sira_1": 114,
+"goreli_5": 53.5,
+"goreli_sira_5": 115
+},
+"AGESA": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.2944,
+"beklenen_5": -1.4126,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 57.1158,
+"sma50_uzaklik": 0.0235,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.6,
+"goreli_sira_1": 29,
+"goreli_5": 57.4,
+"goreli_sira_5": 31
+},
+"AGHOL": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.1504,
+"beklenen_5": -0.1398,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 38.7764,
+"sma50_uzaklik": -0.1148,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 52.5,
+"goreli_sira_1": 106,
+"goreli_5": 53.8,
+"goreli_sira_5": 109
+},
+"AGROT": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.807,
+"beklenen_5": -2.6958,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 35.0873,
+"sma50_uzaklik": -0.1308,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.6,
+"goreli_sira_1": 196,
+"goreli_5": 50.4,
+"goreli_sira_5": 175
+},
+"AHGAZ": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.4947,
+"beklenen_5": 2.6744,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 62.649,
+"sma50_uzaklik": 0.0891,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 58.8,
+"goreli_sira_1": 7,
+"goreli_5": 55.2,
+"goreli_sira_5": 75
+},
+"AHSGY": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.0449,
+"beklenen_5": -1.7969,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 42.9628,
+"sma50_uzaklik": -0.0235,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.7,
+"goreli_sira_1": 351,
+"goreli_5": 47.7,
+"goreli_sira_5": 263
+},
+"AKBNK": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.9,
+"beklenen_1": 0.0493,
+"beklenen_5": 2.568,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 48.1504,
+"sma50_uzaklik": -0.057,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 57.8,
+"goreli_sira_1": 15,
+"goreli_5": 60.3,
+"goreli_sira_5": 4
+},
+"AKCNS": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.3414,
+"beklenen_5": -2.1427,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 29.4184,
+"sma50_uzaklik": -0.1639,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.3,
+"goreli_sira_1": 56,
+"goreli_5": 56.2,
+"goreli_sira_5": 62
+},
+"AKENR": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.0004,
+"beklenen_5": null,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 45.1009,
+"sma50_uzaklik": -0.0185,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.5,
+"goreli_sira_1": 311,
+"goreli_5": 47.1,
+"goreli_sira_5": 295
+},
+"AKFGY": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 47.4,
+"beklenen_1": -0.5803,
+"beklenen_5": -2.2542,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 30.1253,
+"sma50_uzaklik": -0.1782,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.0,
+"goreli_sira_1": 78,
+"goreli_5": 54.3,
+"goreli_sira_5": 95
+},
+"AKFIS": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 47.4,
+"beklenen_1": 1.173,
+"beklenen_5": 5.9509,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 47.1814,
+"sma50_uzaklik": -0.0397,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.6,
+"goreli_sira_1": 135,
+"goreli_5": 53.9,
+"goreli_sira_5": 107
+},
+"AKFYE": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.4337,
+"beklenen_5": -1.0611,
+"ihtimal_1_ham": 30.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 37.7552,
+"sma50_uzaklik": -0.1365,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.4,
+"goreli_sira_1": 74,
+"goreli_5": 55.7,
+"goreli_sira_5": 68
+},
+"AKGRT": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 47.7,
+"beklenen_1": -0.4582,
+"beklenen_5": -1.7323,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 62.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 32.1594,
+"sma50_uzaklik": -0.1353,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.6,
+"goreli_sira_1": 261,
+"goreli_5": 49.0,
+"goreli_sira_5": 223
+},
+"AKSA": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.8269,
+"beklenen_5": 3.5319,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 35.1511,
+"sma50_uzaklik": -0.0808,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.3,
+"goreli_sira_1": 53,
+"goreli_5": 56.6,
+"goreli_sira_5": 56
+},
+"AKSEN": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 47.0,
+"beklenen_1": -0.5419,
+"beklenen_5": -1.8083,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 44.8486,
+"sma50_uzaklik": -0.052,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.8,
+"goreli_sira_1": 68,
+"goreli_5": 57.0,
+"goreli_sira_5": 44
+},
+"AKSGY": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 49.7,
+"beklenen_1": -0.1982,
+"beklenen_5": -2.6304,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 72.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 49.185,
+"sma50_uzaklik": -0.0613,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.4,
+"goreli_sira_1": 142,
+"goreli_5": 53.3,
+"goreli_sira_5": 120
+},
+"AKSUE": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1105,
+"beklenen_5": null,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 25.0,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 57.1539,
+"sma50_uzaklik": 0.1043,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.5,
+"goreli_sira_1": 368,
+"goreli_5": 43.3,
+"goreli_sira_5": 427
+},
+"ALARK": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 47.4,
+"beklenen_1": -0.0835,
+"beklenen_5": 0.2329,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 51.1303,
+"sma50_uzaklik": 0.0197,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 57.0,
+"goreli_sira_1": 21,
+"goreli_5": 59.2,
+"goreli_sira_5": 7
+},
+"ALBRK": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 48.1,
+"beklenen_1": 0.1453,
+"beklenen_5": 1.3234,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 65.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 33.4459,
+"sma50_uzaklik": -0.1371,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.0,
+"goreli_sira_1": 61,
+"goreli_5": 54.6,
+"goreli_sira_5": 87
+},
+"ALCAR": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 47.0,
+"beklenen_1": -0.7013,
+"beklenen_5": -2.0591,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 66.3756,
+"sma50_uzaklik": 0.1666,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 52.6,
+"goreli_sira_1": 104,
+"goreli_5": 57.4,
+"goreli_sira_5": 32
+},
+"ALCTL": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.1281,
+"beklenen_5": -0.229,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 39.5634,
+"sma50_uzaklik": -0.097,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.4,
+"goreli_sira_1": 282,
+"goreli_5": 47.0,
+"goreli_sira_5": 302
+},
+"ALFAS": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.6243,
+"beklenen_5": -1.9887,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 30.2801,
+"sma50_uzaklik": -0.1546,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.1,
+"goreli_sira_1": 147,
+"goreli_5": 45.2,
+"goreli_sira_5": 356
+},
+"ALGYO": {
+"ihtimal_1": 48.1,
+"ihtimal_5": 46.9,
+"beklenen_1": 0.2622,
+"beklenen_5": 0.2358,
+"ihtimal_1_ham": 62.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 39.1412,
+"sma50_uzaklik": -0.079,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.9,
+"goreli_sira_1": 176,
+"goreli_5": 45.2,
+"goreli_sira_5": 352
+},
+"ALKA": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.5046,
+"beklenen_5": -5.2768,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 46.8617,
+"sma50_uzaklik": -0.0625,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.9,
+"goreli_sira_1": 334,
+"goreli_5": 46.8,
+"goreli_sira_5": 308
+},
+"ALKIM": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 47.0,
+"beklenen_1": -0.4223,
+"beklenen_5": -3.5587,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 42.2104,
+"sma50_uzaklik": -0.0339,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.7,
+"goreli_sira_1": 129,
+"goreli_5": 53.8,
+"goreli_sira_5": 108
+},
+"ALKLC": {
+"ihtimal_1": 47.9,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.3955,
+"beklenen_5": -5.8977,
+"ihtimal_1_ham": 60.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 38.0342,
+"sma50_uzaklik": -0.1104,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.8,
+"goreli_sira_1": 252,
+"goreli_5": 46.8,
+"goreli_sira_5": 309
+},
+"ALTNY": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.4445,
+"beklenen_5": -3.214,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 61.9576,
+"sma50_uzaklik": 0.0954,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.0,
+"goreli_sira_1": 234,
+"goreli_5": 47.8,
+"goreli_sira_5": 262
+},
+"ANELE": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 47.2,
+"beklenen_1": -1.3807,
+"beklenen_5": 3.9608,
+"ihtimal_1_ham": 67.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 41.0632,
+"sma50_uzaklik": 0.018,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 277,
+"goreli_5": 44.7,
+"goreli_sira_5": 401
+},
+"ANGEN": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": 9.3357,
+"beklenen_5": -1.4445,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Sağlık",
+"rsi14": 79.9584,
+"sma50_uzaklik": 0.6275,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.4,
+"goreli_sira_1": 279,
+"goreli_5": 48.0,
+"goreli_sira_5": 260
+},
+"ANHYT": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.6,
+"beklenen_1": -0.716,
+"beklenen_5": -3.5281,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 48.4242,
+"sma50_uzaklik": -0.0573,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.9,
+"goreli_sira_1": 41,
+"goreli_5": 57.0,
+"goreli_sira_5": 47
+},
+"ANSGR": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.9,
+"beklenen_1": 0.143,
+"beklenen_5": -0.3721,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 62.7575,
+"sma50_uzaklik": 0.0493,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.8,
+"goreli_sira_1": 179,
+"goreli_5": 50.0,
+"goreli_sira_5": 180
+},
+"ARASE": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -1.7092,
+"beklenen_5": -7.5918,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 20.555,
+"sma50_uzaklik": -0.2599,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.9,
+"goreli_sira_1": 150,
+"goreli_5": 51.9,
+"goreli_sira_5": 153
+},
+"ARCLK": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.654,
+"beklenen_5": -3.1178,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 24.9711,
+"sma50_uzaklik": -0.1389,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.8,
+"goreli_sira_1": 119,
+"goreli_5": 48.7,
+"goreli_sira_5": 237
+},
+"ARDYZ": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.5113,
+"beklenen_5": 5.1661,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 56.1971,
+"sma50_uzaklik": -0.0048,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 422,
+"goreli_5": 44.8,
+"goreli_sira_5": 389
+},
+"ARENA": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0934,
+"beklenen_5": -1.9456,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 38.772,
+"sma50_uzaklik": -0.136,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.5,
+"goreli_sira_1": 362,
+"goreli_5": 49.2,
+"goreli_sira_5": 208
+},
+"ARMGD": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.2215,
+"beklenen_5": -0.8356,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 27.1381,
+"sma50_uzaklik": -0.5088,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.9,
+"goreli_sira_1": 167,
+"goreli_5": 48.8,
+"goreli_sira_5": 234
+},
+"ARSAN": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.9,
+"beklenen_1": 0.5781,
+"beklenen_5": 2.1107,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 52.605,
+"sma50_uzaklik": 0.0158,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.6,
+"goreli_sira_1": 136,
+"goreli_5": 56.9,
+"goreli_sira_5": 49
+},
+"ARTMS": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 48.3,
+"beklenen_1": -0.4027,
+"beklenen_5": -0.833,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 67.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 57.7813,
+"sma50_uzaklik": 0.0662,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.6,
+"goreli_sira_1": 226,
+"goreli_5": 49.2,
+"goreli_sira_5": 206
+},
+"ARZUM": {
+"ihtimal_1": 40.3,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 15.0,
+"ihtimal_5_ham": 15.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 35.3905,
+"sma50_uzaklik": -0.1838,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.8,
+"goreli_sira_1": 394,
+"goreli_5": 48.1,
+"goreli_sira_5": 259
+},
+"ASELS": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.7136,
+"beklenen_5": 2.5946,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 62.3688,
+"sma50_uzaklik": 0.0683,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 58.0,
+"goreli_sira_1": 13,
+"goreli_5": 59.0,
+"goreli_sira_5": 8
+},
+"ASGYO": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.1255,
+"beklenen_5": 0.6331,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 40.4052,
+"sma50_uzaklik": -0.0582,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.3,
+"goreli_sira_1": 34,
+"goreli_5": 57.4,
+"goreli_sira_5": 33
+},
+"ASTOR": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0395,
+"beklenen_5": -0.1076,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 35.422,
+"sma50_uzaklik": -0.1782,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 213,
+"goreli_5": 46.8,
+"goreli_sira_5": 310
+},
+"ASUZU": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.1073,
+"beklenen_5": -0.301,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 25.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 40.513,
+"sma50_uzaklik": -0.0816,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.1,
+"goreli_sira_1": 327,
+"goreli_5": 48.7,
+"goreli_sira_5": 240
+},
+"ATAKP": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.4626,
+"beklenen_5": -2.0418,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 39.7327,
+"sma50_uzaklik": -0.0805,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.4,
+"goreli_sira_1": 93,
+"goreli_5": 53.1,
+"goreli_sira_5": 127
+},
+"ATATP": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.8484,
+"beklenen_5": 4.0096,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 48.5669,
+"sma50_uzaklik": -0.0466,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.8,
+"goreli_sira_1": 181,
+"goreli_5": 49.3,
+"goreli_sira_5": 194
+},
+"AVGYO": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": 1.0298,
+"beklenen_5": 5.3839,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 38.6156,
+"sma50_uzaklik": -0.1111,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.4,
+"goreli_sira_1": 143,
+"goreli_5": 56.6,
+"goreli_sira_5": 57
+},
+"AVHOL": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1487,
+"beklenen_5": null,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 39.4104,
+"sma50_uzaklik": -0.2124,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 272,
+"goreli_5": 45.5,
+"goreli_sira_5": 342
+},
+"AVOD": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -1.3338,
+"beklenen_5": -11.677,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 27.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 38.713,
+"sma50_uzaklik": -0.2165,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 39.7,
+"goreli_sira_1": 443,
+"goreli_5": 45.0,
+"goreli_sira_5": 369
+},
+"AVPGY": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.2243,
+"beklenen_5": 0.7691,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 47.9379,
+"sma50_uzaklik": -0.0124,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 52.2,
+"goreli_sira_1": 108,
+"goreli_5": 55.2,
+"goreli_sira_5": 74
+},
+"AYCES": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 47.0,
+"beklenen_1": 0.2,
+"beklenen_5": 1.4924,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 44.9466,
+"sma50_uzaklik": -0.0631,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.9,
+"goreli_sira_1": 302,
+"goreli_5": 45.0,
+"goreli_sira_5": 370
+},
+"AYDEM": {
+"ihtimal_1": 47.9,
+"ihtimal_5": 47.4,
+"beklenen_1": -0.4311,
+"beklenen_5": -3.1906,
+"ihtimal_1_ham": 60.0,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 41.4619,
+"sma50_uzaklik": -0.1651,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.6,
+"goreli_sira_1": 134,
+"goreli_5": 48.7,
+"goreli_sira_5": 243
+},
+"AYEN": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.2688,
+"beklenen_5": -1.5402,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 40.4366,
+"sma50_uzaklik": -0.0784,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.8,
+"goreli_sira_1": 83,
+"goreli_5": 52.2,
+"goreli_sira_5": 143
+},
+"AYGAZ": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 47.0,
+"beklenen_1": 0.422,
+"beklenen_5": 1.6449,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 51.1874,
+"sma50_uzaklik": -0.0308,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.8,
+"goreli_sira_1": 45,
+"goreli_5": 57.1,
+"goreli_sira_5": 42
+},
+"AZTEK": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.6214,
+"beklenen_5": -1.8108,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 41.5831,
+"sma50_uzaklik": -0.1362,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 208,
+"goreli_5": 47.0,
+"goreli_sira_5": 298
+},
+"BAGFS": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1091,
+"beklenen_5": 0.6809,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 32.5408,
+"sma50_uzaklik": -0.1375,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.9,
+"goreli_sira_1": 64,
+"goreli_5": 48.8,
+"goreli_sira_5": 235
+},
+"BAHKM": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.8644,
+"beklenen_5": 3.5602,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 48.859,
+"sma50_uzaklik": 0.0723,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.6,
+"goreli_sira_1": 50,
+"goreli_5": 49.1,
+"goreli_sira_5": 213
+},
+"BALSU": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.6,
+"beklenen_1": 0.1601,
+"beklenen_5": -6.8751,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 62.586,
+"sma50_uzaklik": 0.1304,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.7,
+"goreli_sira_1": 347,
+"goreli_5": 42.5,
+"goreli_sira_5": 436
+},
+"BANVT": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.9,
+"beklenen_1": 0.5799,
+"beklenen_5": -0.1892,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 52.9009,
+"sma50_uzaklik": 0.082,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.5,
+"goreli_sira_1": 367,
+"goreli_5": 48.1,
+"goreli_sira_5": 258
+},
+"BASGZ": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.091,
+"beklenen_5": -5.9764,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 55.2728,
+"sma50_uzaklik": 0.0006,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.0,
+"goreli_sira_1": 148,
+"goreli_5": 52.0,
+"goreli_sira_5": 149
+},
+"BAYRK": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.3587,
+"beklenen_5": -0.0004,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 28.9178,
+"sma50_uzaklik": -0.2162,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 268,
+"goreli_5": 47.6,
+"goreli_sira_5": 264
+},
+"BEGYO": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.2868,
+"beklenen_5": -0.7513,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 55.5784,
+"sma50_uzaklik": -0.0533,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.8,
+"goreli_sira_1": 339,
+"goreli_5": 49.1,
+"goreli_sira_5": 216
+},
+"BERA": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.3992,
+"beklenen_5": -2.4722,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 45.4217,
+"sma50_uzaklik": -0.0391,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.8,
+"goreli_sira_1": 185,
+"goreli_5": 48.6,
+"goreli_sira_5": 249
+},
+"BESLR": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.4118,
+"beklenen_5": -1.4092,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 45.8444,
+"sma50_uzaklik": -0.0626,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.8,
+"goreli_sira_1": 186,
+"goreli_5": 50.0,
+"goreli_sira_5": 181
+},
+"BEYAZ": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.6875,
+"beklenen_5": -4.9498,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 43.0992,
+"sma50_uzaklik": -0.08,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 42.4,
+"goreli_sira_1": 433,
+"goreli_5": 44.5,
+"goreli_sira_5": 412
+},
+"BFREN": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.1359,
+"beklenen_5": -1.2183,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 39.4688,
+"sma50_uzaklik": -0.0651,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.0,
+"goreli_sira_1": 98,
+"goreli_5": 54.3,
+"goreli_sira_5": 94
+},
+"BIENY": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.6009,
+"beklenen_5": 0.9265,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 53.522,
+"sma50_uzaklik": 0.0675,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.8,
+"goreli_sira_1": 341,
+"goreli_5": 47.0,
+"goreli_sira_5": 296
+},
+"BIGCH": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0756,
+"beklenen_5": -3.6719,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 17.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 34.3929,
+"sma50_uzaklik": -0.2482,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 421,
+"goreli_5": 47.0,
+"goreli_sira_5": 300
+},
+"BIGEN": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 47.6,
+"beklenen_1": -1.5287,
+"beklenen_5": 7.8055,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 53.0077,
+"sma50_uzaklik": 0.6283,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.0,
+"goreli_sira_1": 219,
+"goreli_5": 46.8,
+"goreli_sira_5": 311
+},
+"BIGTK": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0401,
+"beklenen_5": 2.5544,
+"ihtimal_1_ham": 30.0,
+"ihtimal_5_ham": 30.0,
+"baglam": {
+"sektor": "İletişim",
+"rsi14": 38.4467,
+"sma50_uzaklik": -0.1155,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.2,
+"goreli_sira_1": 289,
+"goreli_5": 46.8,
+"goreli_sira_5": 312
+},
+"BIMAS": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.1932,
+"beklenen_5": 0.2591,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 57.716,
+"sma50_uzaklik": 0.047,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 58.8,
+"goreli_sira_1": 8,
+"goreli_5": 59.5,
+"goreli_sira_5": 5
+},
+"BINBN": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.9476,
+"beklenen_5": null,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 36.3273,
+"sma50_uzaklik": -0.1549,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.2,
+"goreli_sira_1": 292,
+"goreli_5": 45.6,
+"goreli_sira_5": 340
+},
+"BINHO": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.7992,
+"beklenen_5": -2.7452,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 35.7107,
+"sma50_uzaklik": -0.2168,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.7,
+"goreli_sira_1": 344,
+"goreli_5": 47.3,
+"goreli_sira_5": 276
+},
+"BIOEN": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.4856,
+"beklenen_5": -0.3432,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 48.5771,
+"sma50_uzaklik": -0.0238,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 411,
+"goreli_5": 45.6,
+"goreli_sira_5": 338
+},
+"BJKAS": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.077,
+"beklenen_5": -1.4825,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "İletişim",
+"rsi14": 28.3301,
+"sma50_uzaklik": -0.1736,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 212,
+"goreli_5": 46.8,
+"goreli_sira_5": 313
+},
+"BLCYT": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.4,
+"beklenen_1": 0.4161,
+"beklenen_5": 1.4822,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 37.9149,
+"sma50_uzaklik": -0.1006,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 266,
+"goreli_5": 44.6,
+"goreli_sira_5": 407
+},
+"BLUME": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.721,
+"beklenen_5": -2.2852,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 54.1441,
+"sma50_uzaklik": 0.0715,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.0,
+"goreli_sira_1": 164,
+"goreli_5": 49.1,
+"goreli_sira_5": 211
+},
+"BMSCH": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.204,
+"beklenen_5": -0.7079,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 38.4547,
+"sma50_uzaklik": -0.1161,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.0,
+"goreli_sira_1": 76,
+"goreli_5": 48.9,
+"goreli_sira_5": 229
+},
+"BMSTL": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 47.0,
+"beklenen_1": -0.7765,
+"beklenen_5": -3.1492,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 43.4693,
+"sma50_uzaklik": -0.0835,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 276,
+"goreli_5": 47.3,
+"goreli_sira_5": 281
+},
+"BNTAS": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.3933,
+"beklenen_5": 0.078,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 27.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 58.0446,
+"sma50_uzaklik": 0.0164,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.2,
+"goreli_sira_1": 37,
+"goreli_5": 56.9,
+"goreli_sira_5": 48
+},
+"BOBET": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.7,
+"beklenen_1": 0.4772,
+"beklenen_5": 2.2327,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 40.623,
+"sma50_uzaklik": -0.0535,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.0,
+"goreli_sira_1": 62,
+"goreli_5": 55.0,
+"goreli_sira_5": 79
+},
+"BORLS": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.8172,
+"beklenen_5": -0.3286,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 31.3531,
+"sma50_uzaklik": -0.3105,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 406,
+"goreli_5": 46.6,
+"goreli_sira_5": 327
+},
+"BORSK": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 47.4,
+"beklenen_1": 0.0894,
+"beklenen_5": -2.6403,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 68.5891,
+"sma50_uzaklik": 0.0763,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.9,
+"goreli_sira_1": 165,
+"goreli_5": 53.0,
+"goreli_sira_5": 129
+},
+"BRKVY": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.7,
+"beklenen_1": -1.0424,
+"beklenen_5": -7.553,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 40.7715,
+"sma50_uzaklik": -0.1528,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.5,
+"goreli_sira_1": 371,
+"goreli_5": 45.1,
+"goreli_sira_5": 358
+},
+"BRLSM": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.2073,
+"beklenen_5": 0.486,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 51.1591,
+"sma50_uzaklik": 0.0242,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.4,
+"goreli_sira_1": 378,
+"goreli_5": 44.9,
+"goreli_sira_5": 373
+},
+"BRSAN": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.9477,
+"beklenen_5": 3.8663,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 52.5952,
+"sma50_uzaklik": 0.0278,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 58.2,
+"goreli_sira_1": 10,
+"goreli_5": 57.5,
+"goreli_sira_5": 26
+},
+"BRYAT": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.5326,
+"beklenen_5": -2.7461,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 41.4529,
+"sma50_uzaklik": -0.0653,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.8,
+"goreli_sira_1": 224,
+"goreli_5": 49.1,
+"goreli_sira_5": 218
+},
+"BSOKE": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.7,
+"beklenen_1": -1.1823,
+"beklenen_5": -8.3413,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 38.0309,
+"sma50_uzaklik": -0.1295,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.1,
+"goreli_sira_1": 381,
+"goreli_5": 44.8,
+"goreli_sira_5": 387
+},
+"BTCIM": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.8258,
+"beklenen_5": -4.6885,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 42.0896,
+"sma50_uzaklik": -0.0827,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.5,
+"goreli_sira_1": 369,
+"goreli_5": 44.6,
+"goreli_sira_5": 403
+},
+"BULGS": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0344,
+"beklenen_5": -5.9911,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 30.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 42.9892,
+"sma50_uzaklik": -0.1711,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 42.5,
+"goreli_sira_1": 431,
+"goreli_5": 42.5,
+"goreli_sira_5": 438
+},
+"BURCE": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.6578,
+"beklenen_5": -3.2251,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 36.2544,
+"sma50_uzaklik": -0.1463,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.8,
+"goreli_sira_1": 340,
+"goreli_5": 47.3,
+"goreli_sira_5": 275
+},
+"BVSAN": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.0735,
+"beklenen_5": 2.1939,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 48.0384,
+"sma50_uzaklik": -0.0152,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.6,
+"goreli_sira_1": 356,
+"goreli_5": 44.8,
+"goreli_sira_5": 393
+},
+"CATES": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.9,
+"beklenen_1": 0.7068,
+"beklenen_5": 4.8978,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 37.9188,
+"sma50_uzaklik": -0.13,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.6,
+"goreli_sira_1": 263,
+"goreli_5": 45.4,
+"goreli_sira_5": 347
+},
+"CCOLA": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.2394,
+"beklenen_5": 1.1768,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 44.764,
+"sma50_uzaklik": -0.0102,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.3,
+"goreli_sira_1": 35,
+"goreli_5": 58.3,
+"goreli_sira_5": 16
+},
+"CELHA": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 47.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 67.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 52.9163,
+"sma50_uzaklik": 0.0641,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 63.6,
+"goreli_sira_1": 1,
+"goreli_5": 57.4,
+"goreli_sira_5": 30
+},
+"CEMAS": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.2387,
+"beklenen_5": 0.9577,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 28.4136,
+"sma50_uzaklik": -0.2305,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.7,
+"goreli_sira_1": 188,
+"goreli_5": 52.0,
+"goreli_sira_5": 147
+},
+"CEMTS": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.4897,
+"beklenen_5": null,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 18.1497,
+"sma50_uzaklik": -0.2474,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 207,
+"goreli_5": 48.8,
+"goreli_sira_5": 233
+},
+"CEMZY": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.7,
+"beklenen_1": -1.1493,
+"beklenen_5": -5.8161,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 49.9797,
+"sma50_uzaklik": 0.0357,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.3,
+"goreli_sira_1": 316,
+"goreli_5": 47.3,
+"goreli_sira_5": 283
+},
+"CGCAM": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.351,
+"beklenen_5": -2.2276,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 39.6978,
+"sma50_uzaklik": -0.0863,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.6,
+"goreli_sira_1": 310,
+"goreli_5": 44.6,
+"goreli_sira_5": 411
+},
+"CIMSA": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.4464,
+"beklenen_5": 0.1577,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 37.9275,
+"sma50_uzaklik": -0.0542,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.2,
+"goreli_sira_1": 36,
+"goreli_5": 56.8,
+"goreli_sira_5": 52
+},
+"CLEBI": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1256,
+"beklenen_5": -0.1663,
+"ihtimal_1_ham": 30.0,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 45.7932,
+"sma50_uzaklik": -0.0256,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.9,
+"goreli_sira_1": 169,
+"goreli_5": 53.8,
+"goreli_sira_5": 110
+},
+"CMBTN": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.5162,
+"beklenen_5": -2.4693,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 42.8468,
+"sma50_uzaklik": -0.0973,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.9,
+"goreli_sira_1": 221,
+"goreli_5": 47.5,
+"goreli_sira_5": 269
+},
+"CONSE": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.6091,
+"beklenen_5": -3.4138,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 37.2609,
+"sma50_uzaklik": -0.1078,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.6,
+"goreli_sira_1": 193,
+"goreli_5": 50.9,
+"goreli_sira_5": 169
+},
+"CRFSA": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.8939,
+"beklenen_5": 6.5903,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 45.8313,
+"sma50_uzaklik": -0.0975,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.5,
+"goreli_sira_1": 366,
+"goreli_5": 44.6,
+"goreli_sira_5": 408
+},
+"CWENE": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -1.1817,
+"beklenen_5": -8.1328,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 35.5076,
+"sma50_uzaklik": -0.1296,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.0,
+"goreli_sira_1": 296,
+"goreli_5": 49.2,
+"goreli_sira_5": 200
+},
+"DAGI": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.4086,
+"beklenen_5": 0.8363,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 37.6391,
+"sma50_uzaklik": -0.1654,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.9,
+"goreli_sira_1": 244,
+"goreli_5": 47.2,
+"goreli_sira_5": 287
+},
+"DAPGM": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 48.7,
+"beklenen_1": -0.7085,
+"beklenen_5": -4.3884,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 70.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 39.7552,
+"sma50_uzaklik": -0.0967,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.5,
+"goreli_sira_1": 374,
+"goreli_5": 46.8,
+"goreli_sira_5": 307
+},
+"DARDL": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": -2.6374,
+"beklenen_5": null,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 22.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 36.4013,
+"sma50_uzaklik": -0.1303,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.1,
+"goreli_sira_1": 382,
+"goreli_5": 47.4,
+"goreli_sira_5": 271
+},
+"DCTTR": {
+"ihtimal_1": 47.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.5895,
+"beklenen_5": 1.2827,
+"ihtimal_1_ham": 60.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 45.5556,
+"sma50_uzaklik": -0.0948,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.8,
+"goreli_sira_1": 187,
+"goreli_5": 47.6,
+"goreli_sira_5": 267
+},
+"DENGE": {
+"ihtimal_1": 40.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.0564,
+"beklenen_5": -0.3167,
+"ihtimal_1_ham": 25.0,
+"ihtimal_5_ham": 27.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 43.342,
+"sma50_uzaklik": -0.0547,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.6,
+"goreli_sira_1": 354,
+"goreli_5": 46.3,
+"goreli_sira_5": 332
+},
+"DERHL": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.4082,
+"beklenen_5": null,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 22.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 27.7509,
+"sma50_uzaklik": -0.3149,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.2,
+"goreli_sira_1": 232,
+"goreli_5": 52.8,
+"goreli_sira_5": 138
+},
+"DESA": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.4528,
+"beklenen_5": -2.7972,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 37.5394,
+"sma50_uzaklik": -0.131,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.9,
+"goreli_sira_1": 240,
+"goreli_5": 47.4,
+"goreli_sira_5": 272
+},
+"DEVA": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 1.3938,
+"beklenen_5": 4.0113,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sağlık",
+"rsi14": 67.0627,
+"sma50_uzaklik": 0.082,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.0,
+"goreli_sira_1": 297,
+"goreli_5": 53.7,
+"goreli_sira_5": 113
+},
+"DGATE": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 47.6,
+"beklenen_1": -1.064,
+"beklenen_5": -4.9876,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 33.1816,
+"sma50_uzaklik": -0.2464,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.0,
+"goreli_sira_1": 233,
+"goreli_5": 51.8,
+"goreli_sira_5": 160
+},
+"DGNMO": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 1.6533,
+"beklenen_5": 2.9064,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 58.5908,
+"sma50_uzaklik": 0.169,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.9,
+"goreli_sira_1": 247,
+"goreli_5": 53.9,
+"goreli_sira_5": 105
+},
+"DMRGD": {
+"ihtimal_1": 47.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 1.1329,
+"beklenen_5": 11.5727,
+"ihtimal_1_ham": 60.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 69.7735,
+"sma50_uzaklik": 0.3164,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 57.0,
+"goreli_sira_1": 22,
+"goreli_5": 54.5,
+"goreli_sira_5": 89
+},
+"DMSAS": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": 1.5348,
+"beklenen_5": 7.8644,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 34.0742,
+"sma50_uzaklik": -0.1658,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.6,
+"goreli_sira_1": 357,
+"goreli_5": 48.4,
+"goreli_sira_5": 253
+},
+"DNISI": {
+"ihtimal_1": 42.2,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.3075,
+"beklenen_5": 2.5332,
+"ihtimal_1_ham": 27.5,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 24.5386,
+"sma50_uzaklik": -0.1507,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.0,
+"goreli_sira_1": 99,
+"goreli_5": 55.7,
+"goreli_sira_5": 66
+},
+"DOAS": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.1689,
+"beklenen_5": -1.3868,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 27.1145,
+"sma50_uzaklik": -0.1975,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.7,
+"goreli_sira_1": 254,
+"goreli_5": 46.8,
+"goreli_sira_5": 314
+},
+"DOCO": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.396,
+"beklenen_5": -1.0236,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 56.462,
+"sma50_uzaklik": 0.0619,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 58.9,
+"goreli_sira_1": 6,
+"goreli_5": 58.6,
+"goreli_sira_5": 12
+},
+"DOFER": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.4362,
+"beklenen_5": 1.2651,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 36.662,
+"sma50_uzaklik": -0.0846,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.6,
+"goreli_sira_1": 71,
+"goreli_5": 52.0,
+"goreli_sira_5": 150
+},
+"DOFRB": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 30.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 43.8153,
+"sma50_uzaklik": -0.0856,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.9,
+"goreli_sira_1": 243,
+"goreli_5": 46.8,
+"goreli_sira_5": 325
+},
+"DOHOL": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.8521,
+"beklenen_5": 2.4116,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 71.6033,
+"sma50_uzaklik": 0.1402,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.5,
+"goreli_sira_1": 52,
+"goreli_5": 56.4,
+"goreli_sira_5": 60
+},
+"DSTKF": {
+"ihtimal_1": 40.3,
+"ihtimal_5": 52.9,
+"beklenen_1": -2.6918,
+"beklenen_5": -6.5482,
+"ihtimal_1_ham": 22.5,
+"ihtimal_5_ham": 77.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 34.7667,
+"sma50_uzaklik": -0.1201,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.6,
+"goreli_sira_1": 195,
+"goreli_5": 51.6,
+"goreli_sira_5": 163
+},
+"DURKN": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -1.4605,
+"beklenen_5": -9.3257,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 30.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 28.6438,
+"sma50_uzaklik": -0.344,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.7,
+"goreli_sira_1": 352,
+"goreli_5": 55.0,
+"goreli_sira_5": 80
+},
+"DYOBY": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.327,
+"beklenen_5": -3.054,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 42.5953,
+"sma50_uzaklik": -0.078,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.3,
+"goreli_sira_1": 286,
+"goreli_5": 46.6,
+"goreli_sira_5": 328
+},
+"DZGYO": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 47.4,
+"beklenen_1": -0.408,
+"beklenen_5": -2.8217,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 57.0317,
+"sma50_uzaklik": 0.0845,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.0,
+"goreli_sira_1": 332,
+"goreli_5": 48.4,
+"goreli_sira_5": 254
+},
+"EBEBK": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 48.1,
+"beklenen_1": 0.2351,
+"beklenen_5": 0.0773,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 65.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 45.142,
+"sma50_uzaklik": -0.0826,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.8,
+"goreli_sira_1": 120,
+"goreli_5": 53.4,
+"goreli_sira_5": 118
+},
+"ECILC": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 48.1,
+"beklenen_1": -0.6452,
+"beklenen_5": -5.4945,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 65.0,
+"baglam": {
+"sektor": "Sağlık",
+"rsi14": 55.6665,
+"sma50_uzaklik": 0.014,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 39.7,
+"goreli_sira_1": 441,
+"goreli_5": 42.4,
+"goreli_sira_5": 443
+},
+"ECOGR": {
+"ihtimal_1": 45.1,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 38.4615,
+"ihtimal_5_ham": 17.1429,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 36.6278,
+"sma50_uzaklik": -0.1811,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 410,
+"goreli_5": 47.3,
+"goreli_sira_5": 279
+},
+"ECZYT": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.8353,
+"beklenen_5": -5.0103,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 52.3761,
+"sma50_uzaklik": -0.0315,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 40.1,
+"goreli_sira_1": 440,
+"goreli_5": 42.4,
+"goreli_sira_5": 445
+},
+"EDATA": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 47.0,
+"beklenen_1": 0.596,
+"beklenen_5": 0.389,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 46.2525,
+"sma50_uzaklik": -0.0242,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.6,
+"goreli_sira_1": 423,
+"goreli_5": 42.5,
+"goreli_sira_5": 435
+},
+"EDIP": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.2103,
+"beklenen_5": -1.0245,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 30.3804,
+"sma50_uzaklik": -0.1258,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.0,
+"goreli_sira_1": 100,
+"goreli_5": 54.0,
+"goreli_sira_5": 102
+},
+"EFOR": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 47.4,
+"beklenen_1": 0.1053,
+"beklenen_5": -1.0107,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 62.0663,
+"sma50_uzaklik": 0.1718,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.8,
+"goreli_sira_1": 116,
+"goreli_5": 49.2,
+"goreli_sira_5": 202
+},
+"EGEEN": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.1544,
+"beklenen_5": 1.2621,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 38.2501,
+"sma50_uzaklik": -0.0861,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.7,
+"goreli_sira_1": 189,
+"goreli_5": 49.0,
+"goreli_sira_5": 228
+},
+"EGEGY": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.9,
+"beklenen_1": 0.0914,
+"beklenen_5": -1.5458,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 56.0686,
+"sma50_uzaklik": 0.144,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.3,
+"goreli_sira_1": 145,
+"goreli_5": 49.3,
+"goreli_sira_5": 196
+},
+"EGEPO": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": 3.0903,
+"beklenen_5": 5.4798,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Sağlık",
+"rsi14": 62.7488,
+"sma50_uzaklik": 0.1242,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 42.5,
+"goreli_sira_1": 430,
+"goreli_5": 39.5,
+"goreli_sira_5": 454
+},
+"EGGUB": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.69,
+"beklenen_5": 2.1485,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 41.2122,
+"sma50_uzaklik": -0.1057,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.4,
+"goreli_sira_1": 280,
+"goreli_5": 49.4,
+"goreli_sira_5": 189
+},
+"EGPRO": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.9545,
+"beklenen_5": 3.454,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 52.7178,
+"sma50_uzaklik": 0.0236,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.3,
+"goreli_sira_1": 95,
+"goreli_5": 57.1,
+"goreli_sira_5": 41
+},
+"EKGYO": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0597,
+"beklenen_5": 0.6388,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 33.6289,
+"sma50_uzaklik": -0.1262,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.7,
+"goreli_sira_1": 28,
+"goreli_5": 58.8,
+"goreli_sira_5": 10
+},
+"EKOS": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0739,
+"beklenen_5": 0.5459,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 50.3736,
+"sma50_uzaklik": -0.0292,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 402,
+"goreli_5": 42.5,
+"goreli_sira_5": 440
+},
+"EKSUN": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.7,
+"beklenen_1": 0.3966,
+"beklenen_5": 1.0984,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 45.2277,
+"sma50_uzaklik": -0.0375,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.5,
+"goreli_sira_1": 370,
+"goreli_5": 47.2,
+"goreli_sira_5": 289
+},
+"ELITE": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 46.9,
+"beklenen_1": 1.0924,
+"beklenen_5": 7.1207,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 60.2998,
+"sma50_uzaklik": 0.0488,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.3,
+"goreli_sira_1": 379,
+"goreli_5": 44.8,
+"goreli_sira_5": 392
+},
+"EMKEL": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.086,
+"beklenen_5": null,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 17.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 33.4202,
+"sma50_uzaklik": -0.212,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.9,
+"goreli_sira_1": 337,
+"goreli_5": 46.6,
+"goreli_sira_5": 329
+},
+"ENDAE": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.2222,
+"beklenen_5": -6.5821,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 37.9315,
+"sma50_uzaklik": -0.2825,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 41.1,
+"goreli_sira_1": 439,
+"goreli_5": 44.9,
+"goreli_sira_5": 376
+},
+"ENERY": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 47.4,
+"beklenen_1": -0.0506,
+"beklenen_5": 0.8595,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 69.6438,
+"sma50_uzaklik": 0.1619,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 62.2,
+"goreli_sira_1": 2,
+"goreli_5": 57.5,
+"goreli_sira_5": 24
+},
+"ENJSA": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 47.7,
+"beklenen_1": -0.7269,
+"beklenen_5": -3.1114,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 62.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 46.5565,
+"sma50_uzaklik": -0.0514,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.9,
+"goreli_sira_1": 23,
+"goreli_5": 58.5,
+"goreli_sira_5": 13
+},
+"ENKAI": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 47.4,
+"beklenen_1": -0.0812,
+"beklenen_5": -0.944,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 51.2106,
+"sma50_uzaklik": 0.0041,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.5,
+"goreli_sira_1": 31,
+"goreli_5": 58.4,
+"goreli_sira_5": 14
+},
+"ENSRI": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 46.7,
+"beklenen_1": 0.046,
+"beklenen_5": -3.2533,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 35.7085,
+"sma50_uzaklik": -0.1551,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.2,
+"goreli_sira_1": 320,
+"goreli_5": 48.7,
+"goreli_sira_5": 238
+},
+"EPLAS": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 47.0,
+"beklenen_1": 0.7319,
+"beklenen_5": 2.8514,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 36.9774,
+"sma50_uzaklik": -0.12,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 205,
+"goreli_5": 53.2,
+"goreli_sira_5": 124
+},
+"ERCB": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.9255,
+"beklenen_5": -0.1515,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 29.1579,
+"sma50_uzaklik": -0.2171,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.9,
+"goreli_sira_1": 335,
+"goreli_5": 46.8,
+"goreli_sira_5": 315
+},
+"EREGL": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 47.4,
+"beklenen_1": 0.417,
+"beklenen_5": 1.4886,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 52.9569,
+"sma50_uzaklik": -0.0042,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.6,
+"goreli_sira_1": 49,
+"goreli_5": 56.8,
+"goreli_sira_5": 51
+},
+"ESCAR": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.7,
+"beklenen_1": 2.2202,
+"beklenen_5": 1.004,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 62.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 46.1551,
+"sma50_uzaklik": -0.0723,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.1,
+"goreli_sira_1": 425,
+"goreli_5": 39.7,
+"goreli_sira_5": 453
+},
+"ESCOM": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.5457,
+"beklenen_5": -3.0865,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 41.7377,
+"sma50_uzaklik": -0.1047,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 270,
+"goreli_5": 47.4,
+"goreli_sira_5": 270
+},
+"ESEN": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.3133,
+"beklenen_5": 1.2019,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 24.6641,
+"sma50_uzaklik": -0.224,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.7,
+"goreli_sira_1": 309,
+"goreli_5": 47.0,
+"goreli_sira_5": 301
+},
+"ETILR": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 47.9718,
+"sma50_uzaklik": -0.0353,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 202,
+"goreli_5": 54.2,
+"goreli_sira_5": 99
+},
+"EUPWR": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.7,
+"beklenen_1": 0.4702,
+"beklenen_5": 0.7489,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 32.8418,
+"sma50_uzaklik": -0.2348,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.0,
+"goreli_sira_1": 329,
+"goreli_5": 52.8,
+"goreli_sira_5": 136
+},
+"EUREN": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1453,
+"beklenen_5": -1.0768,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 36.8782,
+"sma50_uzaklik": -0.0954,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.9,
+"goreli_sira_1": 170,
+"goreli_5": 44.9,
+"goreli_sira_5": 378
+},
+"EYGYO": {
+"ihtimal_1": 48.1,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.4833,
+"beklenen_5": -7.5448,
+"ihtimal_1_ham": 62.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 64.7456,
+"sma50_uzaklik": 0.0523,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.8,
+"goreli_sira_1": 43,
+"goreli_5": 51.9,
+"goreli_sira_5": 155
+},
+"FMIZP": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.3124,
+"beklenen_5": 1.3574,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 39.5509,
+"sma50_uzaklik": -0.092,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 52.7,
+"goreli_sira_1": 103,
+"goreli_5": 53.3,
+"goreli_sira_5": 119
+},
+"FONET": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0153,
+"beklenen_5": 2.0547,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sağlık",
+"rsi14": 46.5395,
+"sma50_uzaklik": -0.0439,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 199,
+"goreli_5": 51.9,
+"goreli_sira_5": 156
+},
+"FORMT": {
+"ihtimal_1": 40.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.508,
+"beklenen_5": null,
+"ihtimal_1_ham": 25.0,
+"ihtimal_5_ham": 20.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 37.0481,
+"sma50_uzaklik": -0.0992,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 275,
+"goreli_5": 49.2,
+"goreli_sira_5": 209
+},
+"FORTE": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 47.6,
+"beklenen_1": 0.6128,
+"beklenen_5": 4.1124,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 57.1037,
+"sma50_uzaklik": 0.0324,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.0,
+"goreli_sira_1": 333,
+"goreli_5": 49.3,
+"goreli_sira_5": 190
+},
+"FRIGO": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 1.3243,
+"beklenen_5": 2.8093,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 59.5046,
+"sma50_uzaklik": 0.0772,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.6,
+"goreli_sira_1": 194,
+"goreli_5": 49.5,
+"goreli_sira_5": 186
+},
+"FROTO": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.4857,
+"beklenen_5": -0.4397,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 38.1398,
+"sma50_uzaklik": -0.0765,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.8,
+"goreli_sira_1": 87,
+"goreli_5": 57.0,
+"goreli_sira_5": 45
+},
+"FZLGY": {
+"ihtimal_1": 47.9,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.2113,
+"beklenen_5": -2.5316,
+"ihtimal_1_ham": 60.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 39.3471,
+"sma50_uzaklik": -0.1171,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.8,
+"goreli_sira_1": 400,
+"goreli_5": 42.7,
+"goreli_sira_5": 432
+},
+"GARAN": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 48.1,
+"beklenen_1": -0.3184,
+"beklenen_5": 1.6561,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 65.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 50.5438,
+"sma50_uzaklik": 0.0032,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 61.8,
+"goreli_sira_1": 3,
+"goreli_5": 59.2,
+"goreli_sira_5": 6
+},
+"GARFA": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.4058,
+"beklenen_5": -2.732,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 43.8259,
+"sma50_uzaklik": -0.0746,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 271,
+"goreli_5": 49.0,
+"goreli_sira_5": 227
+},
+"GEDIK": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.6725,
+"beklenen_5": 1.2189,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 42.1801,
+"sma50_uzaklik": -0.0418,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.7,
+"goreli_sira_1": 69,
+"goreli_5": 55.5,
+"goreli_sira_5": 70
+},
+"GEDZA": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.6561,
+"beklenen_5": -2.1868,
+"ihtimal_1_ham": 30.0,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 31.0058,
+"sma50_uzaklik": -0.1391,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.4,
+"goreli_sira_1": 153,
+"goreli_5": 53.1,
+"goreli_sira_5": 126
+},
+"GENIL": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": 1.45,
+"beklenen_5": -3.243,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sağlık",
+"rsi14": 59.0769,
+"sma50_uzaklik": 0.1191,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 42.4,
+"goreli_sira_1": 434,
+"goreli_5": 42.3,
+"goreli_sira_5": 447
+},
+"GENTS": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.1906,
+"beklenen_5": -1.2906,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 29.9795,
+"sma50_uzaklik": -0.1958,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.9,
+"goreli_sira_1": 177,
+"goreli_5": 47.3,
+"goreli_sira_5": 282
+},
+"GEREL": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.8639,
+"beklenen_5": -2.0382,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 39.2998,
+"sma50_uzaklik": -0.1438,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.8,
+"goreli_sira_1": 343,
+"goreli_5": 45.3,
+"goreli_sira_5": 349
+},
+"GESAN": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 47.6,
+"beklenen_1": 0.114,
+"beklenen_5": 0.8376,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 33.5975,
+"sma50_uzaklik": -0.1856,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.2,
+"goreli_sira_1": 293,
+"goreli_5": 49.4,
+"goreli_sira_5": 188
+},
+"GIPTA": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.3371,
+"beklenen_5": 4.462,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 39.0672,
+"sma50_uzaklik": -0.1,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.7,
+"goreli_sira_1": 349,
+"goreli_5": 47.3,
+"goreli_sira_5": 277
+},
+"GLCVY": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.4936,
+"beklenen_5": -2.3455,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 41.2594,
+"sma50_uzaklik": -0.0579,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.7,
+"goreli_sira_1": 131,
+"goreli_5": 48.9,
+"goreli_sira_5": 231
+},
+"GLRMK": {
+"ihtimal_1": 48.1,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.8823,
+"beklenen_5": 1.6986,
+"ihtimal_1_ham": 62.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 60.7186,
+"sma50_uzaklik": 0.0702,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.5,
+"goreli_sira_1": 92,
+"goreli_5": 55.1,
+"goreli_sira_5": 76
+},
+"GLRYH": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 47.0,
+"beklenen_1": 1.969,
+"beklenen_5": -9.0551,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 60.1603,
+"sma50_uzaklik": 0.0219,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 39.3,
+"goreli_sira_1": 449,
+"goreli_5": 40.5,
+"goreli_sira_5": 450
+},
+"GLYHO": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 47.6,
+"beklenen_1": 0.4621,
+"beklenen_5": 1.336,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 64.1718,
+"sma50_uzaklik": 0.0387,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.8,
+"goreli_sira_1": 65,
+"goreli_5": 53.8,
+"goreli_sira_5": 111
+},
+"GMTAS": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 48.3,
+"beklenen_1": 0.9119,
+"beklenen_5": 4.0231,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 67.5,
+"baglam": {
+"sektor": null,
+"rsi14": 45.2592,
+"sma50_uzaklik": -0.0368,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.7,
+"goreli_sira_1": 46,
+"goreli_5": 57.0,
+"goreli_sira_5": 43
+},
+"GOKNR": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 47.4,
+"beklenen_1": -0.6951,
+"beklenen_5": -3.609,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 64.292,
+"sma50_uzaklik": 0.0531,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.6,
+"goreli_sira_1": 360,
+"goreli_5": 45.0,
+"goreli_sira_5": 364
+},
+"GOLTS": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.0748,
+"beklenen_5": -0.5922,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 30.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 33.4019,
+"sma50_uzaklik": -0.0995,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.8,
+"goreli_sira_1": 67,
+"goreli_5": 53.8,
+"goreli_sira_5": 112
+},
+"GOODY": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.3551,
+"beklenen_5": -1.8059,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 30.2616,
+"sma50_uzaklik": -0.117,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.1,
+"goreli_sira_1": 146,
+"goreli_5": 50.0,
+"goreli_sira_5": 179
+},
+"GOZDE": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.7,
+"beklenen_1": 0.8831,
+"beklenen_5": 2.7476,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 71.5244,
+"sma50_uzaklik": 0.1507,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 52.0,
+"goreli_sira_1": 112,
+"goreli_5": 53.1,
+"goreli_sira_5": 128
+},
+"GRSEL": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.1031,
+"beklenen_5": -1.0143,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 46.3466,
+"sma50_uzaklik": -0.0784,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.8,
+"goreli_sira_1": 124,
+"goreli_5": 52.9,
+"goreli_sira_5": 132
+},
+"GRTHO": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.7,
+"beklenen_1": 0.5543,
+"beklenen_5": null,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 44.8356,
+"sma50_uzaklik": -0.0833,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.2,
+"goreli_sira_1": 231,
+"goreli_5": 44.7,
+"goreli_sira_5": 398
+},
+"GSDHO": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 46.9,
+"beklenen_1": 0.1989,
+"beklenen_5": 0.7486,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 50.4409,
+"sma50_uzaklik": -0.0055,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.8,
+"goreli_sira_1": 82,
+"goreli_5": 54.9,
+"goreli_sira_5": 83
+},
+"GSRAY": {
+"ihtimal_1": 40.9,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 25.0,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "İletişim",
+"rsi14": 35.9461,
+"sma50_uzaklik": -0.0703,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.2,
+"goreli_sira_1": 156,
+"goreli_5": 52.2,
+"goreli_sira_5": 141
+},
+"GUBRF": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 47.6,
+"beklenen_1": -0.7025,
+"beklenen_5": -1.8754,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 38.2433,
+"sma50_uzaklik": -0.0958,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.0,
+"goreli_sira_1": 77,
+"goreli_5": 54.4,
+"goreli_sira_5": 91
+},
+"GWIND": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.1523,
+"beklenen_5": -1.4256,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 43.1368,
+"sma50_uzaklik": -0.0374,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.8,
+"goreli_sira_1": 125,
+"goreli_5": 54.4,
+"goreli_sira_5": 93
+},
+"GZNMI": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.0397,
+"beklenen_5": -0.4142,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 37.2537,
+"sma50_uzaklik": -0.1603,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.4,
+"goreli_sira_1": 377,
+"goreli_5": 45.6,
+"goreli_sira_5": 336
+},
+"HALKB": {
+"ihtimal_1": 47.9,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.1177,
+"beklenen_5": 1.3305,
+"ihtimal_1_ham": 60.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 56.5652,
+"sma50_uzaklik": -0.011,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.0,
+"goreli_sira_1": 63,
+"goreli_5": 55.3,
+"goreli_sira_5": 73
+},
+"HATSN": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -1.6122,
+"beklenen_5": -3.7906,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 48.5681,
+"sma50_uzaklik": -0.0015,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 42.4,
+"goreli_sira_1": 435,
+"goreli_5": 42.3,
+"goreli_sira_5": 448
+},
+"HDFGS": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.706,
+"beklenen_5": -1.9368,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 45.5651,
+"sma50_uzaklik": -0.0324,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.9,
+"goreli_sira_1": 387,
+"goreli_5": 45.0,
+"goreli_sira_5": 363
+},
+"HEDEF": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 52.9,
+"beklenen_1": -5.9432,
+"beklenen_5": -17.4044,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 77.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 37.5308,
+"sma50_uzaklik": -0.4033,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.5,
+"goreli_sira_1": 364,
+"goreli_5": 47.2,
+"goreli_sira_5": 288
+},
+"HEKTS": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.4473,
+"beklenen_5": 1.9297,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 44.9549,
+"sma50_uzaklik": -0.0846,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.8,
+"goreli_sira_1": 304,
+"goreli_5": 44.1,
+"goreli_sira_5": 419
+},
+"HKTM": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.0976,
+"beklenen_5": 2.0638,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 42.2632,
+"sma50_uzaklik": -0.0077,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.4,
+"goreli_sira_1": 33,
+"goreli_5": 57.4,
+"goreli_sira_5": 34
+},
+"HLGYO": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.4027,
+"beklenen_5": -3.2029,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 30.5561,
+"sma50_uzaklik": -0.1359,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.1,
+"goreli_sira_1": 96,
+"goreli_5": 53.9,
+"goreli_sira_5": 106
+},
+"HOROZ": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.0,
+"beklenen_1": -0.3012,
+"beklenen_5": -1.724,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 32.5112,
+"sma50_uzaklik": -0.192,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.8,
+"goreli_sira_1": 250,
+"goreli_5": 45.5,
+"goreli_sira_5": 344
+},
+"HRKET": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.4373,
+"beklenen_5": 2.8348,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 42.1647,
+"sma50_uzaklik": -0.0785,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.8,
+"goreli_sira_1": 184,
+"goreli_5": 54.0,
+"goreli_sira_5": 104
+},
+"HTTBT": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.1442,
+"beklenen_5": -0.049,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 45.6588,
+"sma50_uzaklik": -0.1103,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 417,
+"goreli_5": 44.9,
+"goreli_sira_5": 379
+},
+"HUNER": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 47.0,
+"beklenen_1": 0.3337,
+"beklenen_5": 1.0383,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 49.4208,
+"sma50_uzaklik": -0.0165,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.8,
+"goreli_sira_1": 180,
+"goreli_5": 56.8,
+"goreli_sira_5": 54
+},
+"HURGZ": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.7165,
+"beklenen_5": -2.3944,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 27.5,
+"baglam": {
+"sektor": "İletişim",
+"rsi14": 45.6022,
+"sma50_uzaklik": -0.084,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 37.7,
+"goreli_sira_1": 454,
+"goreli_5": 42.5,
+"goreli_sira_5": 442
+},
+"ICBCT": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.6528,
+"beklenen_5": -6.2319,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 28.3062,
+"sma50_uzaklik": -0.2015,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.7,
+"goreli_sira_1": 132,
+"goreli_5": 47.3,
+"goreli_sira_5": 278
+},
+"ICUGS": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.2303,
+"beklenen_5": 1.2263,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 41.516,
+"sma50_uzaklik": -0.0764,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.8,
+"goreli_sira_1": 305,
+"goreli_5": 46.5,
+"goreli_sira_5": 330
+},
+"IEYHO": {
+"ihtimal_1": 47.9,
+"ihtimal_5": 47.7,
+"beklenen_1": -3.8088,
+"beklenen_5": -18.9138,
+"ihtimal_1_ham": 60.0,
+"ihtimal_5_ham": 62.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 27.6264,
+"sma50_uzaklik": -0.3309,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.7,
+"goreli_sira_1": 348,
+"goreli_5": 46.8,
+"goreli_sira_5": 316
+},
+"IHAAS": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 47.7,
+"beklenen_1": -1.6993,
+"beklenen_5": -7.4523,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 62.5,
+"baglam": {
+"sektor": "İletişim",
+"rsi14": 33.5971,
+"sma50_uzaklik": -0.2091,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.4,
+"goreli_sira_1": 281,
+"goreli_5": 51.5,
+"goreli_sira_5": 165
+},
+"IHGZT": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.264,
+"beklenen_5": -1.9669,
+"ihtimal_1_ham": 30.0,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "İletişim",
+"rsi14": 32.9964,
+"sma50_uzaklik": -0.1038,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.1,
+"goreli_sira_1": 75,
+"goreli_5": 52.0,
+"goreli_sira_5": 151
+},
+"IHLGM": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.3144,
+"beklenen_5": -1.312,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 49.4736,
+"sma50_uzaklik": 0.0424,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.8,
+"goreli_sira_1": 395,
+"goreli_5": 45.6,
+"goreli_sira_5": 337
+},
+"IMASM": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0925,
+"beklenen_5": -1.8695,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 58.341,
+"sma50_uzaklik": 0.1067,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.8,
+"goreli_sira_1": 397,
+"goreli_5": 44.7,
+"goreli_sira_5": 396
+},
+"INDES": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 47.4,
+"beklenen_1": 0.6113,
+"beklenen_5": 0.9568,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 42.7777,
+"sma50_uzaklik": -0.1499,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.6,
+"goreli_sira_1": 133,
+"goreli_5": 54.1,
+"goreli_sira_5": 100
+},
+"INFO": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.5487,
+"beklenen_5": 2.9836,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 45.6895,
+"sma50_uzaklik": -0.005,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.0,
+"goreli_sira_1": 330,
+"goreli_5": 44.9,
+"goreli_sira_5": 377
+},
+"INGRM": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.6891,
+"beklenen_5": -3.0802,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 27.0518,
+"sma50_uzaklik": -0.1859,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.0,
+"goreli_sira_1": 235,
+"goreli_5": 44.9,
+"goreli_sira_5": 374
+},
+"INTEM": {
+"ihtimal_1": 48.1,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.2252,
+"beklenen_5": -1.2986,
+"ihtimal_1_ham": 62.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 43.4238,
+"sma50_uzaklik": -0.0858,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.9,
+"goreli_sira_1": 389,
+"goreli_5": 43.9,
+"goreli_sira_5": 421
+},
+"INVEO": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.7,
+"beklenen_1": 0.0237,
+"beklenen_5": -0.4093,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 41.2471,
+"sma50_uzaklik": -0.1042,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.0,
+"goreli_sira_1": 160,
+"goreli_5": 45.7,
+"goreli_sira_5": 334
+},
+"INVES": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 48.3,
+"beklenen_1": 0.3815,
+"beklenen_5": 3.6605,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 67.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 51.5882,
+"sma50_uzaklik": 0.0295,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.8,
+"goreli_sira_1": 42,
+"goreli_5": 55.7,
+"goreli_sira_5": 67
+},
+"ISCTR": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 47.0,
+"beklenen_1": 0.7084,
+"beklenen_5": 0.7053,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 73.3465,
+"sma50_uzaklik": 0.1081,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.1,
+"goreli_sira_1": 58,
+"goreli_5": 53.1,
+"goreli_sira_5": 125
+},
+"ISDMR": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.9,
+"beklenen_1": 1.0361,
+"beklenen_5": 3.9084,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 53.622,
+"sma50_uzaklik": 0.0101,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.4,
+"goreli_sira_1": 73,
+"goreli_5": 55.5,
+"goreli_sira_5": 71
+},
+"ISFIN": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.3621,
+"beklenen_5": -2.3504,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 49.4239,
+"sma50_uzaklik": -0.0627,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.4,
+"goreli_sira_1": 215,
+"goreli_5": 48.9,
+"goreli_sira_5": 230
+},
+"ISGSY": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 47.0,
+"beklenen_1": 0.3873,
+"beklenen_5": 0.0116,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": null,
+"rsi14": 47.4862,
+"sma50_uzaklik": -0.0391,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.0,
+"goreli_sira_1": 386,
+"goreli_5": 44.9,
+"goreli_sira_5": 380
+},
+"ISGYO": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.6164,
+"beklenen_5": 1.3229,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 55.3276,
+"sma50_uzaklik": -0.0164,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 198,
+"goreli_5": 49.9,
+"goreli_sira_5": 182
+},
+"ISKPL": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.3416,
+"beklenen_5": -2.0755,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 37.8478,
+"sma50_uzaklik": -0.1166,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.3,
+"goreli_sira_1": 318,
+"goreli_5": 46.8,
+"goreli_sira_5": 317
+},
+"ISMEN": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.2302,
+"beklenen_5": -0.7078,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 49.0859,
+"sma50_uzaklik": -0.0228,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.0,
+"goreli_sira_1": 79,
+"goreli_5": 54.2,
+"goreli_sira_5": 96
+},
+"IZENR": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.4577,
+"beklenen_5": -2.9195,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 40.0867,
+"sma50_uzaklik": -0.1107,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.6,
+"goreli_sira_1": 359,
+"goreli_5": 45.0,
+"goreli_sira_5": 366
+},
+"IZFAS": {
+"ihtimal_1": 42.9,
+"ihtimal_5": 47.3,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 30.7692,
+"ihtimal_5_ham": 55.5556,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 34.7419,
+"sma50_uzaklik": -0.3409,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 412,
+"goreli_5": 46.9,
+"goreli_sira_5": 305
+},
+"IZMDC": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.2106,
+"beklenen_5": 1.4108,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 41.6451,
+"sma50_uzaklik": -0.0371,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.7,
+"goreli_sira_1": 255,
+"goreli_5": 45.2,
+"goreli_sira_5": 354
+},
+"JANTS": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.5327,
+"beklenen_5": 0.5831,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 41.3479,
+"sma50_uzaklik": -0.0804,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.3,
+"goreli_sira_1": 144,
+"goreli_5": 52.0,
+"goreli_sira_5": 148
+},
+"KAPLM": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -1.7114,
+"beklenen_5": -9.2038,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 33.5195,
+"sma50_uzaklik": -0.2484,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.7,
+"goreli_sira_1": 308,
+"goreli_5": 46.8,
+"goreli_sira_5": 318
+},
+"KAREL": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0505,
+"beklenen_5": 0.9156,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 45.7731,
+"sma50_uzaklik": -0.0714,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.6,
+"goreli_sira_1": 353,
+"goreli_5": 44.5,
+"goreli_sira_5": 415
+},
+"KARSN": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.068,
+"beklenen_5": 0.249,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 33.1008,
+"sma50_uzaklik": -0.1436,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.7,
+"goreli_sira_1": 190,
+"goreli_5": 46.8,
+"goreli_sira_5": 319
+},
+"KARTN": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": 1.3536,
+"beklenen_5": 5.4394,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 35.1603,
+"sma50_uzaklik": -0.3355,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 42.6,
+"goreli_sira_1": 429,
+"goreli_5": 46.8,
+"goreli_sira_5": 320
+},
+"KATMR": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.6153,
+"beklenen_5": -2.3053,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 30.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 38.8927,
+"sma50_uzaklik": -0.0815,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 273,
+"goreli_5": 45.3,
+"goreli_sira_5": 348
+},
+"KAYSE": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 47.2,
+"beklenen_1": -1.5653,
+"beklenen_5": -8.0269,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 35.8854,
+"sma50_uzaklik": -0.1736,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 418,
+"goreli_5": 44.5,
+"goreli_sira_5": 413
+},
+"KBORU": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.2964,
+"beklenen_5": 1.424,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 43.8125,
+"sma50_uzaklik": -0.0361,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.7,
+"goreli_sira_1": 350,
+"goreli_5": 44.6,
+"goreli_sira_5": 404
+},
+"KCAER": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.4261,
+"beklenen_5": 2.0798,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 55.0888,
+"sma50_uzaklik": 0.0206,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 414,
+"goreli_5": 46.5,
+"goreli_sira_5": 331
+},
+"KCHOL": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.028,
+"beklenen_5": 2.5647,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 40.4725,
+"sma50_uzaklik": -0.066,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 58.8,
+"goreli_sira_1": 9,
+"goreli_5": 61.3,
+"goreli_sira_5": 1
+},
+"KFEIN": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.177,
+"beklenen_5": -1.4739,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 37.2841,
+"sma50_uzaklik": -0.1082,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.9,
+"goreli_sira_1": 388,
+"goreli_5": 44.2,
+"goreli_sira_5": 418
+},
+"KGYO": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 30.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 35.6331,
+"sma50_uzaklik": -0.2635,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.6,
+"goreli_sira_1": 358,
+"goreli_5": 45.1,
+"goreli_sira_5": 359
+},
+"KIMMR": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.139,
+"beklenen_5": 0.3837,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 52.0627,
+"sma50_uzaklik": 0.0217,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.8,
+"goreli_sira_1": 123,
+"goreli_5": 52.4,
+"goreli_sira_5": 140
+},
+"KLGYO": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 47.0,
+"beklenen_1": -0.2668,
+"beklenen_5": -0.9602,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 35.6005,
+"sma50_uzaklik": -0.1325,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.9,
+"goreli_sira_1": 178,
+"goreli_5": 49.1,
+"goreli_sira_5": 214
+},
+"KLKIM": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.7985,
+"beklenen_5": -3.6914,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 41.4452,
+"sma50_uzaklik": -0.0768,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.7,
+"goreli_sira_1": 256,
+"goreli_5": 48.7,
+"goreli_sira_5": 242
+},
+"KLMSN": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.0868,
+"beklenen_5": -3.0696,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 27.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 33.3833,
+"sma50_uzaklik": -0.1472,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.8,
+"goreli_sira_1": 182,
+"goreli_5": 49.3,
+"goreli_sira_5": 193
+},
+"KLRHO": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.3815,
+"beklenen_5": -5.2578,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 33.3096,
+"sma50_uzaklik": -0.2158,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.4,
+"goreli_sira_1": 278,
+"goreli_5": 48.7,
+"goreli_sira_5": 247
+},
+"KLSER": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.1806,
+"beklenen_5": 0.3023,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 44.9548,
+"sma50_uzaklik": -0.0398,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.9,
+"goreli_sira_1": 175,
+"goreli_5": 47.5,
+"goreli_sira_5": 268
+},
+"KLSYN": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 47.6,
+"beklenen_1": 0.8838,
+"beklenen_5": 0.4367,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 68.2942,
+"sma50_uzaklik": 0.0634,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 57.8,
+"goreli_sira_1": 14,
+"goreli_5": 57.4,
+"goreli_sira_5": 35
+},
+"KLYPV": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.3336,
+"beklenen_5": 0.0976,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 17.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 46.6855,
+"sma50_uzaklik": -0.0298,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.6,
+"goreli_sira_1": 48,
+"goreli_5": 56.4,
+"goreli_sira_5": 59
+},
+"KMPUR": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.7,
+"beklenen_1": 0.3738,
+"beklenen_5": 2.2622,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 46.8561,
+"sma50_uzaklik": -0.0555,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.0,
+"goreli_sira_1": 218,
+"goreli_5": 47.4,
+"goreli_sira_5": 274
+},
+"KNFRT": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 47.0,
+"beklenen_1": 0.2483,
+"beklenen_5": 2.5632,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 52.8265,
+"sma50_uzaklik": 0.161,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 206,
+"goreli_5": 49.5,
+"goreli_sira_5": 184
+},
+"KOCMT": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 47.6,
+"beklenen_1": 0.1434,
+"beklenen_5": 0.2338,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 32.4065,
+"sma50_uzaklik": -0.1714,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.2,
+"goreli_sira_1": 290,
+"goreli_5": 44.6,
+"goreli_sira_5": 402
+},
+"KONKA": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.6,
+"beklenen_1": -0.4444,
+"beklenen_5": -3.3173,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 49.8849,
+"sma50_uzaklik": -0.0262,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.5,
+"goreli_sira_1": 373,
+"goreli_5": 44.7,
+"goreli_sira_5": 395
+},
+"KONYA": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.3067,
+"beklenen_5": 1.888,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 27.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 36.8787,
+"sma50_uzaklik": -0.0876,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.3,
+"goreli_sira_1": 55,
+"goreli_5": 52.8,
+"goreli_sira_5": 137
+},
+"KOPOL": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.0769,
+"beklenen_5": -1.7722,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 40.1872,
+"sma50_uzaklik": -0.1111,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.9,
+"goreli_sira_1": 390,
+"goreli_5": 45.4,
+"goreli_sira_5": 346
+},
+"KORDS": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.2547,
+"beklenen_5": -0.3681,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 39.2286,
+"sma50_uzaklik": -0.1075,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.0,
+"goreli_sira_1": 237,
+"goreli_5": 47.1,
+"goreli_sira_5": 294
+},
+"KOTON": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.3195,
+"beklenen_5": -2.1144,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 39.4103,
+"sma50_uzaklik": -0.0784,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.5,
+"goreli_sira_1": 91,
+"goreli_5": 52.0,
+"goreli_sira_5": 152
+},
+"KRDMD": {
+"ihtimal_1": 47.9,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.6828,
+"beklenen_5": 5.8431,
+"ihtimal_1_ham": 60.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 30.8887,
+"sma50_uzaklik": -0.1279,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.6,
+"goreli_sira_1": 137,
+"goreli_5": 57.9,
+"goreli_sira_5": 18
+},
+"KRGYO": {
+"ihtimal_1": 48.1,
+"ihtimal_5": 47.7,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 62.5,
+"ihtimal_5_ham": 62.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 57.7359,
+"sma50_uzaklik": 0.0683,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.8,
+"goreli_sira_1": 25,
+"goreli_5": 56.7,
+"goreli_sira_5": 55
+},
+"KRONT": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.3638,
+"beklenen_5": 3.7565,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 71.3545,
+"sma50_uzaklik": 0.2988,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 210,
+"goreli_5": 50.3,
+"goreli_sira_5": 177
+},
+"KRPLS": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.6,
+"beklenen_1": -0.2053,
+"beklenen_5": -1.9023,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 60.3842,
+"sma50_uzaklik": 0.1696,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.7,
+"goreli_sira_1": 89,
+"goreli_5": 54.4,
+"goreli_sira_5": 92
+},
+"KRSTL": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.3703,
+"beklenen_5": -0.9398,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 37.1342,
+"sma50_uzaklik": -0.1232,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.4,
+"goreli_sira_1": 312,
+"goreli_5": 47.3,
+"goreli_sira_5": 284
+},
+"KRVGD": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 47.0,
+"beklenen_1": -0.6325,
+"beklenen_5": -4.5812,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 26.2225,
+"sma50_uzaklik": -0.2532,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.0,
+"goreli_sira_1": 384,
+"goreli_5": 45.5,
+"goreli_sira_5": 341
+},
+"KTLEV": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 48.1,
+"beklenen_1": 0.1653,
+"beklenen_5": 4.0491,
+"ihtimal_1_ham": 67.5,
+"ihtimal_5_ham": 65.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 55.9393,
+"sma50_uzaklik": 0.4688,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.5,
+"goreli_sira_1": 139,
+"goreli_5": 44.9,
+"goreli_sira_5": 372
+},
+"KTSKR": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.0258,
+"beklenen_5": -2.2205,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 39.448,
+"sma50_uzaklik": -0.1115,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.9,
+"goreli_sira_1": 301,
+"goreli_5": 45.3,
+"goreli_sira_5": 350
+},
+"KUTPO": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.0773,
+"beklenen_5": -1.9585,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 36.5721,
+"sma50_uzaklik": -0.0973,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 52.9,
+"goreli_sira_1": 101,
+"goreli_5": 49.2,
+"goreli_sira_5": 204
+},
+"KUYAS": {
+"ihtimal_1": 48.1,
+"ihtimal_5": 48.7,
+"beklenen_1": -2.9029,
+"beklenen_5": -9.3256,
+"ihtimal_1_ham": 62.5,
+"ihtimal_5_ham": 70.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 26.1751,
+"sma50_uzaklik": -0.252,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.3,
+"goreli_sira_1": 285,
+"goreli_5": 49.1,
+"goreli_sira_5": 215
+},
+"KZBGY": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.7703,
+"beklenen_5": -4.8976,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 44.4147,
+"sma50_uzaklik": -0.0606,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.9,
+"goreli_sira_1": 248,
+"goreli_5": 44.6,
+"goreli_sira_5": 406
+},
+"KZGYO": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.3563,
+"beklenen_5": 0.5202,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": null,
+"rsi14": 49.2835,
+"sma50_uzaklik": -0.0089,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.0,
+"goreli_sira_1": 161,
+"goreli_5": 52.9,
+"goreli_sira_5": 133
+},
+"LIDER": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 47.0,
+"beklenen_1": -2.6067,
+"beklenen_5": -9.7225,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 34.5476,
+"sma50_uzaklik": -0.3419,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.0,
+"goreli_sira_1": 427,
+"goreli_5": 45.2,
+"goreli_sira_5": 355
+},
+"LIDFA": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 47.4,
+"beklenen_1": 0.6931,
+"beklenen_5": -1.5179,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 61.8976,
+"sma50_uzaklik": 0.0075,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.1,
+"goreli_sira_1": 157,
+"goreli_5": 52.1,
+"goreli_sira_5": 144
+},
+"LILAK": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 47.7,
+"beklenen_1": 0.0422,
+"beklenen_5": -1.0534,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 62.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 49.9302,
+"sma50_uzaklik": -0.0164,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.7,
+"goreli_sira_1": 258,
+"goreli_5": 47.4,
+"goreli_sira_5": 273
+},
+"LINK": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0113,
+"beklenen_5": -1.8178,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 38.565,
+"sma50_uzaklik": -0.1496,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.9,
+"goreli_sira_1": 336,
+"goreli_5": 48.5,
+"goreli_sira_5": 251
+},
+"LKMNH": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.5849,
+"beklenen_5": -8.734,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Sağlık",
+"rsi14": 61.0335,
+"sma50_uzaklik": -0.0204,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 39.5,
+"goreli_sira_1": 446,
+"goreli_5": 42.4,
+"goreli_sira_5": 446
+},
+"LMKDC": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.4886,
+"beklenen_5": -1.1471,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 35.3191,
+"sma50_uzaklik": -0.0879,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.5,
+"goreli_sira_1": 141,
+"goreli_5": 52.1,
+"goreli_sira_5": 145
+},
+"LOGO": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.4,
+"beklenen_1": 0.2042,
+"beklenen_5": -0.4483,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 49.5543,
+"sma50_uzaklik": -0.0055,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 52.3,
+"goreli_sira_1": 107,
+"goreli_5": 54.2,
+"goreli_sira_5": 98
+},
+"LRSHO": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.6312,
+"beklenen_5": null,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 34.0584,
+"sma50_uzaklik": -0.1465,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.7,
+"goreli_sira_1": 307,
+"goreli_5": 46.8,
+"goreli_sira_5": 321
+},
+"LYDHO": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 47.4,
+"beklenen_1": -1.4566,
+"beklenen_5": -14.9971,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 35.1432,
+"sma50_uzaklik": -0.4204,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.1,
+"goreli_sira_1": 325,
+"goreli_5": 51.8,
+"goreli_sira_5": 159
+},
+"LYDYE": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.4741,
+"beklenen_5": -5.122,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 42.7593,
+"sma50_uzaklik": -0.1156,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.3,
+"goreli_sira_1": 284,
+"goreli_5": 43.9,
+"goreli_sira_5": 422
+},
+"MAALT": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.0854,
+"beklenen_5": -0.3902,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 37.8681,
+"sma50_uzaklik": -0.0939,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.9,
+"goreli_sira_1": 245,
+"goreli_5": 47.9,
+"goreli_sira_5": 261
+},
+"MACKO": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.7638,
+"beklenen_5": 2.7475,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "İletişim",
+"rsi14": 43.4959,
+"sma50_uzaklik": -0.0716,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.8,
+"goreli_sira_1": 253,
+"goreli_5": 50.8,
+"goreli_sira_5": 171
+},
+"MAGEN": {
+"ihtimal_1": 49.9,
+"ihtimal_5": 47.0,
+"beklenen_1": 0.3716,
+"beklenen_5": -4.5989,
+"ihtimal_1_ham": 65.0,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 25.4504,
+"sma50_uzaklik": -0.5491,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.2,
+"goreli_sira_1": 57,
+"goreli_5": 54.1,
+"goreli_sira_5": 101
+},
+"MAKIM": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": 1.028,
+"beklenen_5": -0.507,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 41.0693,
+"sma50_uzaklik": -0.0896,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.9,
+"goreli_sira_1": 174,
+"goreli_5": 52.8,
+"goreli_sira_5": 135
+},
+"MAKTK": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.7012,
+"beklenen_5": -3.854,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 34.1907,
+"sma50_uzaklik": -0.147,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 409,
+"goreli_5": 46.8,
+"goreli_sira_5": 322
+},
+"MARBL": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.7,
+"beklenen_1": 0.1123,
+"beklenen_5": -0.8455,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 38.5765,
+"sma50_uzaklik": -0.0674,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 52.8,
+"goreli_sira_1": 102,
+"goreli_5": 54.6,
+"goreli_sira_5": 88
+},
+"MARMR": {
+"ihtimal_1": 40.9,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 25.0,
+"ihtimal_5_ham": 22.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 29.2721,
+"sma50_uzaklik": -0.1905,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.9,
+"goreli_sira_1": 299,
+"goreli_5": 44.8,
+"goreli_sira_5": 391
+},
+"MAVI": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.6438,
+"beklenen_5": -3.964,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 25.2647,
+"sma50_uzaklik": -0.2196,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.8,
+"goreli_sira_1": 222,
+"goreli_5": 48.8,
+"goreli_sira_5": 232
+},
+"MEGMT": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.1555,
+"beklenen_5": 0.385,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 36.58,
+"sma50_uzaklik": -0.1175,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.8,
+"goreli_sira_1": 251,
+"goreli_5": 45.1,
+"goreli_sira_5": 361
+},
+"MEKAG": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.2718,
+"beklenen_5": -1.848,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 45.896,
+"sma50_uzaklik": -0.1034,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 39.2,
+"goreli_sira_1": 452,
+"goreli_5": 43.3,
+"goreli_sira_5": 426
+},
+"MERCN": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.4,
+"beklenen_1": 1.1307,
+"beklenen_5": 5.2946,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 44.5636,
+"sma50_uzaklik": -0.0584,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 416,
+"goreli_5": 44.6,
+"goreli_sira_5": 405
+},
+"MERIT": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 47.6,
+"beklenen_1": -0.8271,
+"beklenen_5": -2.8207,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 24.9144,
+"sma50_uzaklik": -0.2048,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.0,
+"goreli_sira_1": 163,
+"goreli_5": 49.5,
+"goreli_sira_5": 185
+},
+"METRO": {
+"ihtimal_1": 47.9,
+"ihtimal_5": 46.9,
+"beklenen_1": 1.1864,
+"beklenen_5": 6.6322,
+"ihtimal_1_ham": 60.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 49.1817,
+"sma50_uzaklik": -0.0232,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.8,
+"goreli_sira_1": 118,
+"goreli_5": 54.0,
+"goreli_sira_5": 103
+},
+"MGROS": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 47.4,
+"beklenen_1": -0.7231,
+"beklenen_5": -2.9686,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 42.2989,
+"sma50_uzaklik": -0.0565,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.7,
+"goreli_sira_1": 27,
+"goreli_5": 57.6,
+"goreli_sira_5": 20
+},
+"MHRGY": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 49.7,
+"beklenen_1": -0.2605,
+"beklenen_5": -1.9688,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 72.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 74.7768,
+"sma50_uzaklik": 0.4252,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.8,
+"goreli_sira_1": 121,
+"goreli_5": 54.2,
+"goreli_sira_5": 97
+},
+"MIATK": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.1835,
+"beklenen_5": 0.8959,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 47.1868,
+"sma50_uzaklik": -0.0478,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.3,
+"goreli_sira_1": 230,
+"goreli_5": 49.1,
+"goreli_sira_5": 212
+},
+"MNDRS": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.4,
+"beklenen_1": -0.1192,
+"beklenen_5": -0.1773,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 38.5526,
+"sma50_uzaklik": -0.1102,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 269,
+"goreli_5": 49.0,
+"goreli_sira_5": 225
+},
+"MNDTR": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.7721,
+"beklenen_5": -3.2464,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 28.2229,
+"sma50_uzaklik": -0.1638,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.7,
+"goreli_sira_1": 126,
+"goreli_5": 52.2,
+"goreli_sira_5": 142
+},
+"MOBTL": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 47.0,
+"beklenen_1": -0.3191,
+"beklenen_5": -1.2009,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 48.9669,
+"sma50_uzaklik": 0.0125,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.7,
+"goreli_sira_1": 130,
+"goreli_5": 51.9,
+"goreli_sira_5": 157
+},
+"MOGAN": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0438,
+"beklenen_5": 0.9882,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 36.5674,
+"sma50_uzaklik": -0.1244,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.0,
+"goreli_sira_1": 295,
+"goreli_5": 45.7,
+"goreli_sira_5": 335
+},
+"MOPAS": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1464,
+"beklenen_5": -1.5787,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 25.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 40.8939,
+"sma50_uzaklik": -0.1078,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.2,
+"goreli_sira_1": 321,
+"goreli_5": 44.7,
+"goreli_sira_5": 397
+},
+"MPARK": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.8002,
+"beklenen_5": 3.5817,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sağlık",
+"rsi14": 56.6389,
+"sma50_uzaklik": 0.0521,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 57.7,
+"goreli_sira_1": 17,
+"goreli_5": 57.5,
+"goreli_sira_5": 23
+},
+"MRSHL": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.2069,
+"beklenen_5": -0.1918,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 36.8353,
+"sma50_uzaklik": -0.1097,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.9,
+"goreli_sira_1": 172,
+"goreli_5": 48.5,
+"goreli_sira_5": 250
+},
+"MSGYO": {
+"ihtimal_1": 42.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1727,
+"beklenen_5": -1.3319,
+"ihtimal_1_ham": 27.5,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 44.9848,
+"sma50_uzaklik": -0.025,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.9,
+"goreli_sira_1": 173,
+"goreli_5": 49.3,
+"goreli_sira_5": 195
+},
+"MTRKS": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.7,
+"beklenen_1": 0.8924,
+"beklenen_5": 0.766,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 50.6181,
+"sma50_uzaklik": -0.0705,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.9,
+"goreli_sira_1": 391,
+"goreli_5": 42.8,
+"goreli_sira_5": 431
+},
+"NATEN": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.8706,
+"beklenen_5": -5.5338,
+"ihtimal_1_ham": 30.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 33.946,
+"sma50_uzaklik": -0.1484,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 265,
+"goreli_5": 50.2,
+"goreli_sira_5": 178
+},
+"NETAS": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.5329,
+"beklenen_5": 4.5162,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 45.8445,
+"sma50_uzaklik": -0.1426,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.3,
+"goreli_sira_1": 319,
+"goreli_5": 47.0,
+"goreli_sira_5": 304
+},
+"NIBAS": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.2192,
+"beklenen_5": 0.9781,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 41.9927,
+"sma50_uzaklik": -0.0957,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 407,
+"goreli_5": 43.6,
+"goreli_sira_5": 423
+},
+"NTGAZ": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 47.6,
+"beklenen_1": -0.2307,
+"beklenen_5": -1.7661,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Enerji (petrol, gaz)",
+"rsi14": 47.2848,
+"sma50_uzaklik": -0.0552,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.9,
+"goreli_sira_1": 81,
+"goreli_5": 56.1,
+"goreli_sira_5": 64
+},
+"NTHOL": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.2023,
+"beklenen_5": 0.1856,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 23.9852,
+"sma50_uzaklik": -0.2055,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.7,
+"goreli_sira_1": 346,
+"goreli_5": 48.7,
+"goreli_sira_5": 246
+},
+"NUGYO": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.1201,
+"beklenen_5": -1.7048,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 45.1834,
+"sma50_uzaklik": -0.052,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.0,
+"goreli_sira_1": 238,
+"goreli_5": 49.0,
+"goreli_sira_5": 224
+},
+"NUHCM": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.2169,
+"beklenen_5": -0.914,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 51.6212,
+"sma50_uzaklik": -0.0176,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.9,
+"goreli_sira_1": 239,
+"goreli_5": 49.6,
+"goreli_sira_5": 183
+},
+"OBAMS": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1023,
+"beklenen_5": -0.895,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 49.881,
+"sma50_uzaklik": -0.062,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.7,
+"goreli_sira_1": 345,
+"goreli_5": 44.8,
+"goreli_sira_5": 394
+},
+"ODAS": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.7357,
+"beklenen_5": -3.8622,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 26.5341,
+"sma50_uzaklik": -0.2201,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.0,
+"goreli_sira_1": 331,
+"goreli_5": 45.8,
+"goreli_sira_5": 333
+},
+"ODINE": {
+"ihtimal_1": 48.1,
+"ihtimal_5": 47.6,
+"beklenen_1": 1.7757,
+"beklenen_5": -8.6486,
+"ihtimal_1_ham": 62.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 33.706,
+"sma50_uzaklik": -0.3263,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.8,
+"goreli_sira_1": 223,
+"goreli_5": 44.8,
+"goreli_sira_5": 390
+},
+"OFSYM": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.4,
+"beklenen_1": -0.3744,
+"beklenen_5": -1.0038,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 43.7221,
+"sma50_uzaklik": -0.0975,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 209,
+"goreli_5": 49.3,
+"goreli_sira_5": 197
+},
+"ONCSM": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.2132,
+"beklenen_5": -4.3597,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Sağlık",
+"rsi14": 61.6023,
+"sma50_uzaklik": 0.1207,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 41.9,
+"goreli_sira_1": 438,
+"goreli_5": 39.7,
+"goreli_sira_5": 451
+},
+"ONRYT": {
+"ihtimal_1": 49.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.4174,
+"beklenen_5": 1.395,
+"ihtimal_1_ham": 65.0,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 46.4638,
+"sma50_uzaklik": -0.0435,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.3,
+"goreli_sira_1": 288,
+"goreli_5": 47.0,
+"goreli_sira_5": 297
+},
+"ORGE": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 47.4,
+"beklenen_1": 0.1467,
+"beklenen_5": 0.0983,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 48.8057,
+"sma50_uzaklik": -0.0383,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 52.2,
+"goreli_sira_1": 110,
+"goreli_5": 56.3,
+"goreli_sira_5": 61
+},
+"OSMEN": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1618,
+"beklenen_5": -1.365,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 37.203,
+"sma50_uzaklik": -0.1482,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 211,
+"goreli_5": 48.7,
+"goreli_sira_5": 239
+},
+"OSTIM": {
+"ihtimal_1": 40.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.5822,
+"beklenen_5": -2.8028,
+"ihtimal_1_ham": 25.0,
+"ihtimal_5_ham": 20.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 39.8184,
+"sma50_uzaklik": -0.1022,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.4,
+"goreli_sira_1": 214,
+"goreli_5": 47.0,
+"goreli_sira_5": 303
+},
+"OTKAR": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1138,
+"beklenen_5": 0.5456,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 39.971,
+"sma50_uzaklik": -0.0564,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.1,
+"goreli_sira_1": 59,
+"goreli_5": 56.1,
+"goreli_sira_5": 63
+},
+"OTTO": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.7334,
+"beklenen_5": -4.0519,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 46.2401,
+"sma50_uzaklik": -0.0899,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.0,
+"goreli_sira_1": 385,
+"goreli_5": 42.6,
+"goreli_sira_5": 433
+},
+"OYAKC": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.538,
+"beklenen_5": 0.3261,
+"ihtimal_1_ham": 30.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 36.3367,
+"sma50_uzaklik": -0.0918,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.3,
+"goreli_sira_1": 155,
+"goreli_5": 54.9,
+"goreli_sira_5": 82
+},
+"OYYAT": {
+"ihtimal_1": 52.5,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.4923,
+"beklenen_5": -2.6192,
+"ihtimal_1_ham": 67.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 22.7256,
+"sma50_uzaklik": -0.1896,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.8,
+"goreli_sira_1": 117,
+"goreli_5": 47.1,
+"goreli_sira_5": 293
+},
+"OZATD": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 47.0,
+"beklenen_1": -2.8239,
+"beklenen_5": -6.2644,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 28.0432,
+"sma50_uzaklik": -0.3823,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.7,
+"goreli_sira_1": 257,
+"goreli_5": 48.3,
+"goreli_sira_5": 257
+},
+"OZGYO": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 47.0,
+"beklenen_1": 0.2936,
+"beklenen_5": -0.706,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 38.688,
+"sma50_uzaklik": -0.0529,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.8,
+"goreli_sira_1": 122,
+"goreli_5": 54.7,
+"goreli_sira_5": 84
+},
+"OZKGY": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.1265,
+"beklenen_5": 0.91,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 35.3327,
+"sma50_uzaklik": -0.0757,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.2,
+"goreli_sira_1": 38,
+"goreli_5": 57.3,
+"goreli_sira_5": 36
+},
+"OZSUB": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.2574,
+"beklenen_5": 0.7821,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 39.2352,
+"sma50_uzaklik": -0.124,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 274,
+"goreli_5": 49.2,
+"goreli_sira_5": 207
+},
+"OZYSR": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.2549,
+"beklenen_5": 0.2022,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 65.0185,
+"sma50_uzaklik": 0.1854,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 52.0,
+"goreli_sira_1": 113,
+"goreli_5": 54.7,
+"goreli_sira_5": 85
+},
+"PAHOL": {
+"ihtimal_1": 42.2,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 28.0,
+"ihtimal_5_ham": 4.7619,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 35.0193,
+"sma50_uzaklik": -0.1764,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.3,
+"goreli_sira_1": 317,
+"goreli_5": 45.2,
+"goreli_sira_5": 357
+},
+"PAPIL": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.4336,
+"beklenen_5": -3.9696,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 42.7092,
+"sma50_uzaklik": -0.0827,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.8,
+"goreli_sira_1": 392,
+"goreli_5": 46.8,
+"goreli_sira_5": 326
+},
+"PARSN": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.4451,
+"beklenen_5": -2.1182,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 29.8732,
+"sma50_uzaklik": -0.1508,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.9,
+"goreli_sira_1": 115,
+"goreli_5": 49.2,
+"goreli_sira_5": 210
+},
+"PASEU": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 47.4,
+"beklenen_1": -0.5809,
+"beklenen_5": 2.7204,
+"ihtimal_1_ham": 30.0,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 37.2062,
+"sma50_uzaklik": -0.268,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.7,
+"goreli_sira_1": 225,
+"goreli_5": 49.1,
+"goreli_sira_5": 219
+},
+"PATEK": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.9,
+"beklenen_1": 1.0813,
+"beklenen_5": 5.0338,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 37.9047,
+"sma50_uzaklik": -0.1594,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.5,
+"goreli_sira_1": 372,
+"goreli_5": 47.6,
+"goreli_sira_5": 266
+},
+"PCILT": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 47.7,
+"beklenen_1": 0.1206,
+"beklenen_5": 3.5707,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 62.5,
+"baglam": {
+"sektor": "İletişim",
+"rsi14": 47.7818,
+"sma50_uzaklik": -0.0272,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.5,
+"goreli_sira_1": 140,
+"goreli_5": 56.4,
+"goreli_sira_5": 58
+},
+"PEKGY": {
+"ihtimal_1": 49.9,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 65.0,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 36.7149,
+"sma50_uzaklik": -0.3289,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 204,
+"goreli_5": 45.5,
+"goreli_sira_5": 343
+},
+"PENGD": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.4765,
+"beklenen_5": 3.7876,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 55.6794,
+"sma50_uzaklik": -0.0259,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 39.7,
+"goreli_sira_1": 442,
+"goreli_5": 42.4,
+"goreli_sira_5": 444
+},
+"PENTA": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.3359,
+"beklenen_5": -0.5457,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 41.6505,
+"sma50_uzaklik": -0.0554,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.9,
+"goreli_sira_1": 171,
+"goreli_5": 50.7,
+"goreli_sira_5": 173
+},
+"PETKM": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.7,
+"beklenen_1": 0.6271,
+"beklenen_5": 2.6818,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 45.307,
+"sma50_uzaklik": -0.0721,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.6,
+"goreli_sira_1": 51,
+"goreli_5": 57.5,
+"goreli_sira_5": 25
+},
+"PETUN": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.174,
+"beklenen_5": 0.1256,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 54.7977,
+"sma50_uzaklik": -0.0032,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.2,
+"goreli_sira_1": 322,
+"goreli_5": 49.3,
+"goreli_sira_5": 191
+},
+"PGSUS": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -1.4638,
+"beklenen_5": -5.951,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 58.4564,
+"sma50_uzaklik": 0.1101,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 57.1,
+"goreli_sira_1": 20,
+"goreli_5": 57.5,
+"goreli_sira_5": 27
+},
+"PINSU": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 47.6,
+"beklenen_1": -0.9116,
+"beklenen_5": -3.5829,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 48.0875,
+"sma50_uzaklik": -0.0655,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.7,
+"goreli_sira_1": 191,
+"goreli_5": 50.5,
+"goreli_sira_5": 174
+},
+"PKENT": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.2798,
+"beklenen_5": -2.2254,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 45.1588,
+"sma50_uzaklik": -0.0254,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 201,
+"goreli_5": 51.7,
+"goreli_sira_5": 162
+},
+"PLTUR": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.2833,
+"beklenen_5": -0.0676,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 45.2617,
+"sma50_uzaklik": -0.0471,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.3,
+"goreli_sira_1": 287,
+"goreli_5": 48.7,
+"goreli_sira_5": 236
+},
+"PNLSN": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.6,
+"beklenen_1": 0.42,
+"beklenen_5": 0.0283,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 36.336,
+"sma50_uzaklik": -0.1158,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 39.4,
+"goreli_sira_1": 447,
+"goreli_5": 47.2,
+"goreli_sira_5": 290
+},
+"PNSUT": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": 1.4486,
+"beklenen_5": 6.5934,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 50.8692,
+"sma50_uzaklik": -0.0322,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.0,
+"goreli_sira_1": 162,
+"goreli_5": 51.9,
+"goreli_sira_5": 154
+},
+"POLHO": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 63.9073,
+"sma50_uzaklik": 0.3797,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.4,
+"goreli_sira_1": 315,
+"goreli_5": 49.2,
+"goreli_sira_5": 201
+},
+"POLTK": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 47.0,
+"beklenen_1": -0.6373,
+"beklenen_5": -4.1612,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 35.1204,
+"sma50_uzaklik": -0.1871,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 420,
+"goreli_5": 45.2,
+"goreli_sira_5": 353
+},
+"PRDGS": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 47.4,
+"beklenen_1": -0.332,
+"beklenen_5": -2.4997,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 39.9876,
+"sma50_uzaklik": -0.1352,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 415,
+"goreli_5": 44.1,
+"goreli_sira_5": 420
+},
+"PRKAB": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.0,
+"beklenen_1": -0.3562,
+"beklenen_5": -1.9785,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 44.9068,
+"sma50_uzaklik": -0.0413,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.4,
+"goreli_sira_1": 314,
+"goreli_5": 44.5,
+"goreli_sira_5": 414
+},
+"PRKME": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.1835,
+"beklenen_5": -1.5367,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Enerji (petrol, gaz)",
+"rsi14": 36.2317,
+"sma50_uzaklik": -0.1307,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.8,
+"goreli_sira_1": 342,
+"goreli_5": 49.2,
+"goreli_sira_5": 203
+},
+"PSGYO": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.9574,
+"beklenen_5": 0.0289,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 36.9037,
+"sma50_uzaklik": -0.1561,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 405,
+"goreli_5": 48.7,
+"goreli_sira_5": 244
+},
+"QUAGR": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 48.1,
+"beklenen_1": 0.8415,
+"beklenen_5": 4.7591,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 65.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 37.0201,
+"sma50_uzaklik": -0.1211,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.9,
+"goreli_sira_1": 300,
+"goreli_5": 46.8,
+"goreli_sira_5": 323
+},
+"RAYSG": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.884,
+"beklenen_5": -6.1339,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 25.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 51.5498,
+"sma50_uzaklik": -0.0634,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 39.6,
+"goreli_sira_1": 445,
+"goreli_5": 42.2,
+"goreli_sira_5": 449
+},
+"REEDR": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.643,
+"beklenen_5": -1.0954,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 24.5893,
+"sma50_uzaklik": -0.2535,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.2,
+"goreli_sira_1": 380,
+"goreli_5": 48.7,
+"goreli_sira_5": 245
+},
+"RGYAS": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.1928,
+"beklenen_5": 0.3849,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 42.1476,
+"sma50_uzaklik": -0.067,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.6,
+"goreli_sira_1": 30,
+"goreli_5": 57.5,
+"goreli_sira_5": 22
+},
+"RTALB": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": 10.5494,
+"beklenen_5": 20.2475,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Sağlık",
+"rsi14": 83.4447,
+"sma50_uzaklik": 0.8018,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.1,
+"goreli_sira_1": 217,
+"goreli_5": 55.0,
+"goreli_sira_5": 81
+},
+"RUBNS": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.0473,
+"beklenen_5": 1.6136,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 34.6639,
+"sma50_uzaklik": -0.1269,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 203,
+"goreli_5": 45.0,
+"goreli_sira_5": 371
+},
+"RUZYE": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Enerji (petrol, gaz)",
+"rsi14": 58.3897,
+"sma50_uzaklik": 0.2449,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.4,
+"goreli_sira_1": 376,
+"goreli_5": 44.9,
+"goreli_sira_5": 375
+},
+"RYGYO": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.9,
+"beklenen_1": 0.3672,
+"beklenen_5": 2.6569,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 44.8461,
+"sma50_uzaklik": -0.1018,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.8,
+"goreli_sira_1": 84,
+"goreli_5": 54.6,
+"goreli_sira_5": 86
+},
+"RYSAS": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.5534,
+"beklenen_5": 4.8324,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 42.2435,
+"sma50_uzaklik": -0.0808,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.8,
+"goreli_sira_1": 66,
+"goreli_5": 56.8,
+"goreli_sira_5": 53
+},
+"SAFKR": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.9,
+"beklenen_1": -1.1361,
+"beklenen_5": -5.7836,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 46.9717,
+"sma50_uzaklik": -0.0463,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.8,
+"goreli_sira_1": 306,
+"goreli_5": 46.9,
+"goreli_sira_5": 306
+},
+"SAHOL": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.4191,
+"beklenen_5": 0.7635,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 43.8224,
+"sma50_uzaklik": -0.0667,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 58.9,
+"goreli_sira_1": 5,
+"goreli_5": 61.2,
+"goreli_sira_5": 2
+},
+"SANFM": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.2607,
+"beklenen_5": 0.0595,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 57.1917,
+"sma50_uzaklik": 0.2217,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 413,
+"goreli_5": 45.0,
+"goreli_sira_5": 367
+},
+"SARKY": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.3314,
+"beklenen_5": 1.5149,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 40.6851,
+"sma50_uzaklik": -0.109,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.8,
+"goreli_sira_1": 303,
+"goreli_5": 44.3,
+"goreli_sira_5": 417
+},
+"SASA": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.4228,
+"beklenen_5": -1.4173,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 37.2156,
+"sma50_uzaklik": -0.1351,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.9,
+"goreli_sira_1": 241,
+"goreli_5": 49.3,
+"goreli_sira_5": 199
+},
+"SAYAS": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 47.0,
+"beklenen_1": 0.158,
+"beklenen_5": 0.8814,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 40.2136,
+"sma50_uzaklik": -0.063,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.8,
+"goreli_sira_1": 183,
+"goreli_5": 51.9,
+"goreli_sira_5": 158
+},
+"SDTTR": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -1.4074,
+"beklenen_5": -4.8465,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 48.418,
+"sma50_uzaklik": -0.0866,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 39.3,
+"goreli_sira_1": 450,
+"goreli_5": 42.5,
+"goreli_sira_5": 441
+},
+"SEGMN": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.6952,
+"beklenen_5": 1.3685,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 42.5999,
+"sma50_uzaklik": -0.0507,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.4,
+"goreli_sira_1": 313,
+"goreli_5": 45.0,
+"goreli_sira_5": 368
+},
+"SEGYO": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.3776,
+"beklenen_5": 1.5115,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 29.5118,
+"sma50_uzaklik": -0.2202,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.3,
+"goreli_sira_1": 424,
+"goreli_5": 44.7,
+"goreli_sira_5": 399
+},
+"SELEC": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.7,
+"beklenen_1": 2.8709,
+"beklenen_5": 11.1696,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Sağlık",
+"rsi14": 66.5513,
+"sma50_uzaklik": 0.4482,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.7,
+"goreli_sira_1": 127,
+"goreli_5": 44.8,
+"goreli_sira_5": 386
+},
+"SELVA": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 47.3913,
+"sma50_uzaklik": -0.0685,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 39.2,
+"goreli_sira_1": 453,
+"goreli_5": 42.5,
+"goreli_sira_5": 439
+},
+"SERNT": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 47.0,
+"beklenen_1": 0.2931,
+"beklenen_5": 1.0789,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 44.3077,
+"sma50_uzaklik": -0.1066,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 39.4,
+"goreli_sira_1": 448,
+"goreli_5": 42.9,
+"goreli_sira_5": 430
+},
+"SISE": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.9077,
+"beklenen_5": -2.304,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 49.5956,
+"sma50_uzaklik": -0.042,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.4,
+"goreli_sira_1": 32,
+"goreli_5": 57.5,
+"goreli_sira_5": 28
+},
+"SKTAS": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 30.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 53.6524,
+"sma50_uzaklik": -0.029,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 39.6,
+"goreli_sira_1": 444,
+"goreli_5": 43.0,
+"goreli_sira_5": 428
+},
+"SKYMD": {
+"ihtimal_1": 42.5,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.3328,
+"beklenen_5": -2.8143,
+"ihtimal_1_ham": 30.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 23.6882,
+"sma50_uzaklik": -0.3555,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.9,
+"goreli_sira_1": 249,
+"goreli_5": 49.3,
+"goreli_sira_5": 198
+},
+"SMART": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.7,
+"beklenen_1": 2.7117,
+"beklenen_5": 3.5722,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 57.4795,
+"sma50_uzaklik": 0.2631,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 404,
+"goreli_5": 44.9,
+"goreli_sira_5": 383
+},
+"SMRTG": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.0078,
+"beklenen_5": -0.3136,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 17.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 41.6444,
+"sma50_uzaklik": -0.1204,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.8,
+"goreli_sira_1": 393,
+"goreli_5": 44.6,
+"goreli_sira_5": 409
+},
+"SMRVA": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": 1.3211,
+"beklenen_5": 4.6845,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 30.9415,
+"sma50_uzaklik": -0.3096,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 264,
+"goreli_5": 49.4,
+"goreli_sira_5": 187
+},
+"SNGYO": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 47.0,
+"beklenen_1": 0.627,
+"beklenen_5": 2.8002,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 29.5412,
+"sma50_uzaklik": -0.1359,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.2,
+"goreli_sira_1": 216,
+"goreli_5": 47.6,
+"goreli_sira_5": 265
+},
+"SNICA": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.5933,
+"beklenen_5": null,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 22.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 43.3499,
+"sma50_uzaklik": -0.0557,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.9,
+"goreli_sira_1": 246,
+"goreli_5": 47.0,
+"goreli_sira_5": 299
+},
+"SOKE": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.9,
+"beklenen_1": 0.3943,
+"beklenen_5": 2.6597,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 58.9663,
+"sma50_uzaklik": 0.0121,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.0,
+"goreli_sira_1": 383,
+"goreli_5": 44.7,
+"goreli_sira_5": 400
+},
+"SOKM": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 48.1,
+"beklenen_1": 0.109,
+"beklenen_5": 0.5479,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 65.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 38.9919,
+"sma50_uzaklik": -0.1745,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 52.1,
+"goreli_sira_1": 111,
+"goreli_5": 49.3,
+"goreli_sira_5": 192
+},
+"SRVGY": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.5205,
+"beklenen_5": -3.7686,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 31.0055,
+"sma50_uzaklik": -0.1211,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.9,
+"goreli_sira_1": 149,
+"goreli_5": 53.0,
+"goreli_sira_5": 131
+},
+"SUNTK": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0977,
+"beklenen_5": -3.0214,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 37.3643,
+"sma50_uzaklik": -0.2242,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.6,
+"goreli_sira_1": 361,
+"goreli_5": 49.1,
+"goreli_sira_5": 222
+},
+"SURGY": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.9,
+"beklenen_1": 1.2212,
+"beklenen_5": 2.6853,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 45.8371,
+"sma50_uzaklik": -0.0867,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 42.5,
+"goreli_sira_1": 432,
+"goreli_5": 44.6,
+"goreli_sira_5": 410
+},
+"SUWEN": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0502,
+"beklenen_5": 1.7241,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 20.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 27.5803,
+"sma50_uzaklik": -0.1701,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.6,
+"goreli_sira_1": 90,
+"goreli_5": 51.7,
+"goreli_sira_5": 161
+},
+"TABGD": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 47.6,
+"beklenen_1": -0.1881,
+"beklenen_5": -2.6254,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 42.7609,
+"sma50_uzaklik": -0.0742,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.7,
+"goreli_sira_1": 70,
+"goreli_5": 55.1,
+"goreli_sira_5": 77
+},
+"TARKM": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.1129,
+"beklenen_5": 0.5745,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 39.8966,
+"sma50_uzaklik": -0.1083,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.6,
+"goreli_sira_1": 262,
+"goreli_5": 48.5,
+"goreli_sira_5": 252
+},
+"TATEN": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 47.0,
+"beklenen_1": -0.1653,
+"beklenen_5": 0.9679,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 33.9643,
+"sma50_uzaklik": -0.1465,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.5,
+"goreli_sira_1": 227,
+"goreli_5": 50.7,
+"goreli_sira_5": 172
+},
+"TATGD": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 47.6,
+"beklenen_1": 0.4137,
+"beklenen_5": 1.3446,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 58.0874,
+"sma50_uzaklik": 0.0494,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 52.2,
+"goreli_sira_1": 109,
+"goreli_5": 53.2,
+"goreli_sira_5": 123
+},
+"TAVHL": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.2565,
+"beklenen_5": 1.8931,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 46.8169,
+"sma50_uzaklik": -0.0097,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 57.2,
+"goreli_sira_1": 18,
+"goreli_5": 58.8,
+"goreli_sira_5": 9
+},
+"TBORG": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1835,
+"beklenen_5": 0.2615,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 30.8805,
+"sma50_uzaklik": -0.1015,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.8,
+"goreli_sira_1": 44,
+"goreli_5": 57.2,
+"goreli_sira_5": 38
+},
+"TCELL": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1555,
+"beklenen_5": -1.14,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 30.0,
+"baglam": {
+"sektor": "İletişim",
+"rsi14": 44.3672,
+"sma50_uzaklik": -0.0578,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 57.2,
+"goreli_sira_1": 19,
+"goreli_5": 58.4,
+"goreli_sira_5": 15
+},
+"TCKRC": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.653,
+"beklenen_5": 4.7218,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 44.3563,
+"sma50_uzaklik": -0.0525,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.8,
+"goreli_sira_1": 85,
+"goreli_5": 53.0,
+"goreli_sira_5": 130
+},
+"TEHOL": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 37.7574,
+"sma50_uzaklik": -0.0998,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 419,
+"goreli_5": 44.5,
+"goreli_sira_5": 416
+},
+"TEKTU": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.1881,
+"beklenen_5": null,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 22.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 42.3184,
+"sma50_uzaklik": -0.0938,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 43.8,
+"goreli_sira_1": 428,
+"goreli_5": 45.6,
+"goreli_sira_5": 339
+},
+"TEZOL": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.6,
+"beklenen_1": 0.4501,
+"beklenen_5": 1.3014,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 50.5046,
+"sma50_uzaklik": -0.0346,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.9,
+"goreli_sira_1": 338,
+"goreli_5": 45.4,
+"goreli_sira_5": 345
+},
+"TGSAS": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.844,
+"beklenen_5": 0.2001,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 46.8108,
+"sma50_uzaklik": -0.0751,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.0,
+"goreli_sira_1": 328,
+"goreli_5": 42.5,
+"goreli_sira_5": 437
+},
+"THYAO": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -1.3487,
+"beklenen_5": -3.4106,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 61.2016,
+"sma50_uzaklik": 0.1008,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 59.8,
+"goreli_sira_1": 4,
+"goreli_5": 58.8,
+"goreli_sira_5": 11
+},
+"TKFEN": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.491,
+"beklenen_5": 3.2593,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 42.0136,
+"sma50_uzaklik": -0.0616,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.0,
+"goreli_sira_1": 40,
+"goreli_5": 57.0,
+"goreli_sira_5": 46
+},
+"TKNSA": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.6703,
+"beklenen_5": -5.5347,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 30.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 46.8575,
+"sma50_uzaklik": -0.0347,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.8,
+"goreli_sira_1": 399,
+"goreli_5": 45.0,
+"goreli_sira_5": 362
+},
+"TMPOL": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 47.6,
+"beklenen_1": -1.2066,
+"beklenen_5": -5.5758,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 37.5508,
+"sma50_uzaklik": -0.2154,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.1,
+"goreli_sira_1": 324,
+"goreli_5": 47.2,
+"goreli_sira_5": 291
+},
+"TMSN": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.8668,
+"beklenen_5": -3.8399,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 46.2246,
+"sma50_uzaklik": -0.0606,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.0,
+"goreli_sira_1": 298,
+"goreli_5": 44.9,
+"goreli_sira_5": 381
+},
+"TNZTP": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": 1.3377,
+"beklenen_5": 1.6644,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Sağlık",
+"rsi14": 50.8475,
+"sma50_uzaklik": -0.0613,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 403,
+"goreli_5": 48.7,
+"goreli_sira_5": 241
+},
+"TOASO": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 47.7,
+"beklenen_1": -0.2935,
+"beklenen_5": 0.5565,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 62.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 63.8084,
+"sma50_uzaklik": 0.1479,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.8,
+"goreli_sira_1": 24,
+"goreli_5": 57.2,
+"goreli_sira_5": 37
+},
+"TRALT": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.3041,
+"beklenen_5": -4.5962,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 25.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 39.523,
+"sma50_uzaklik": -0.0899,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.1,
+"goreli_sira_1": 39,
+"goreli_5": 56.9,
+"goreli_sira_5": 50
+},
+"TRCAS": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.8161,
+"beklenen_5": 3.1486,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 38.5996,
+"sma50_uzaklik": -0.1299,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.9,
+"goreli_sira_1": 80,
+"goreli_5": 57.2,
+"goreli_sira_5": 39
+},
+"TRENJ": {
+"ihtimal_1": 47.9,
+"ihtimal_5": 48.1,
+"beklenen_1": 0.5594,
+"beklenen_5": 1.1758,
+"ihtimal_1_ham": 60.0,
+"ihtimal_5_ham": 65.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 42.3199,
+"sma50_uzaklik": -0.0773,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.7,
+"goreli_sira_1": 88,
+"goreli_5": 53.6,
+"goreli_sira_5": 114
+},
+"TRGYO": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.2182,
+"beklenen_5": -0.2154,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 45.7538,
+"sma50_uzaklik": -0.0393,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.3,
+"goreli_sira_1": 54,
+"goreli_5": 57.2,
+"goreli_sira_5": 40
+},
+"TRMET": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.2565,
+"beklenen_5": 0.1576,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 44.0209,
+"sma50_uzaklik": -0.0562,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 55.1,
+"goreli_sira_1": 60,
+"goreli_5": 55.5,
+"goreli_sira_5": 69
+},
+"TSKB": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0143,
+"beklenen_5": -0.447,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 43.8734,
+"sma50_uzaklik": -0.0685,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.7,
+"goreli_sira_1": 128,
+"goreli_5": 56.0,
+"goreli_sira_5": 65
+},
+"TSPOR": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "İletişim",
+"rsi14": 37.3761,
+"sma50_uzaklik": -0.0827,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.7,
+"goreli_sira_1": 192,
+"goreli_5": 52.0,
+"goreli_sira_5": 146
+},
+"TTKOM": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 46.9,
+"beklenen_1": 0.0982,
+"beklenen_5": -0.09,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "İletişim",
+"rsi14": 36.434,
+"sma50_uzaklik": -0.1142,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 56.8,
+"goreli_sira_1": 26,
+"goreli_5": 57.8,
+"goreli_sira_5": 19
+},
+"TTRAK": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.8384,
+"beklenen_5": -3.6113,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 54.005,
+"sma50_uzaklik": 0.0046,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.3,
+"goreli_sira_1": 154,
+"goreli_5": 51.3,
+"goreli_sira_5": 167
+},
+"TUKAS": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.5162,
+"beklenen_5": 3.0536,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 40.4647,
+"sma50_uzaklik": -0.0675,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 52.5,
+"goreli_sira_1": 105,
+"goreli_5": 54.5,
+"goreli_sira_5": 90
+},
+"TUPRS": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 47.6,
+"beklenen_1": -0.0553,
+"beklenen_5": 2.5651,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Enerji (petrol, gaz)",
+"rsi14": 53.7548,
+"sma50_uzaklik": 0.0119,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 58.1,
+"goreli_sira_1": 12,
+"goreli_5": 57.4,
+"goreli_sira_5": 29
+},
+"TUREX": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -1.1388,
+"beklenen_5": -4.0142,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 25.645,
+"sma50_uzaklik": -0.1455,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.6,
+"goreli_sira_1": 152,
+"goreli_5": 49.1,
+"goreli_sira_5": 217
+},
+"TURGG": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.3632,
+"beklenen_5": -0.7269,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 32.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 44.4474,
+"sma50_uzaklik": -0.0836,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 267,
+"goreli_5": 49.2,
+"goreli_sira_5": 205
+},
+"TURSG": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 47.0,
+"beklenen_1": -0.9435,
+"beklenen_5": -4.5984,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 52.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 35.2365,
+"sma50_uzaklik": -0.1843,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.5,
+"goreli_sira_1": 200,
+"goreli_5": 50.4,
+"goreli_sira_5": 176
+},
+"UFUK": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 46.6,
+"beklenen_1": -3.0596,
+"beklenen_5": -14.2841,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 30.2286,
+"sma50_uzaklik": -0.4598,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.8,
+"goreli_sira_1": 396,
+"goreli_5": 48.3,
+"goreli_sira_5": 256
+},
+"ULKER": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 47.6,
+"beklenen_1": -0.768,
+"beklenen_5": -3.087,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 34.0195,
+"sma50_uzaklik": -0.164,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.9,
+"goreli_sira_1": 220,
+"goreli_5": 47.1,
+"goreli_sira_5": 292
+},
+"ULUFA": {
+"ihtimal_1": 49.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.081,
+"beklenen_5": -0.0426,
+"ihtimal_1_ham": 65.0,
+"ihtimal_5_ham": 40.0,
+"baglam": {
+"sektor": null,
+"rsi14": 64.8989,
+"sma50_uzaklik": 0.0362,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 54.6,
+"goreli_sira_1": 72,
+"goreli_5": 55.4,
+"goreli_sira_5": 72
+},
+"ULUSE": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.4684,
+"beklenen_5": 0.4993,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 25.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 35.9931,
+"sma50_uzaklik": -0.1741,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.2,
+"goreli_sira_1": 323,
+"goreli_5": 46.8,
+"goreli_sira_5": 324
+},
+"ULUUN": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.3906,
+"beklenen_5": -2.2065,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 55.6741,
+"sma50_uzaklik": -0.0196,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.4,
+"goreli_sira_1": 229,
+"goreli_5": 49.1,
+"goreli_sira_5": 221
+},
+"UNLU": {
+"ihtimal_1": 44.3,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.675,
+"beklenen_5": -2.0454,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 37.2472,
+"sma50_uzaklik": -0.1528,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.0,
+"goreli_sira_1": 236,
+"goreli_5": 45.3,
+"goreli_sira_5": 351
+},
+"USHOL": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 47.2,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 57.0309,
+"sma50_uzaklik": -0.0325,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.7,
+"goreli_sira_1": 151,
+"goreli_5": 48.7,
+"goreli_sira_5": 248
+},
+"VAKBN": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1001,
+"beklenen_5": 0.663,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 33.1047,
+"sma50_uzaklik": -0.1232,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 57.7,
+"goreli_sira_1": 16,
+"goreli_5": 60.7,
+"goreli_sira_5": 3
+},
+"VAKFA": {
+"ihtimal_1": 42.9,
+"ihtimal_5": 46.6,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 30.7692,
+"ihtimal_5_ham": 22.7273,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 39.499,
+"sma50_uzaklik": -0.1072,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 48.4,
+"goreli_sira_1": 228,
+"goreli_5": 51.6,
+"goreli_sira_5": 164
+},
+"VAKFN": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.7556,
+"beklenen_5": -3.2284,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 22.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 35.3894,
+"sma50_uzaklik": -0.0854,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.0,
+"goreli_sira_1": 158,
+"goreli_5": 49.1,
+"goreli_sira_5": 220
+},
+"VAKKO": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.3191,
+"beklenen_5": -2.3793,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 30.1338,
+"sma50_uzaklik": -0.1288,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.8,
+"goreli_sira_1": 86,
+"goreli_5": 53.2,
+"goreli_sira_5": 122
+},
+"VBTYZ": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.5015,
+"beklenen_5": 1.0611,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Teknoloji",
+"rsi14": 50.8508,
+"sma50_uzaklik": -0.0555,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 42.3,
+"goreli_sira_1": 436,
+"goreli_5": 43.6,
+"goreli_sira_5": 424
+},
+"VERTU": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 47.6,
+"beklenen_1": 0.758,
+"beklenen_5": 6.347,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 43.979,
+"sma50_uzaklik": 0.0123,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.9,
+"goreli_sira_1": 168,
+"goreli_5": 52.8,
+"goreli_sira_5": 139
+},
+"VERUS": {
+"ihtimal_1": 47.1,
+"ihtimal_5": 47.6,
+"beklenen_1": 1.4202,
+"beklenen_5": 4.1696,
+"ihtimal_1_ham": 57.5,
+"ihtimal_5_ham": 60.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 52.2088,
+"sma50_uzaklik": 0.013,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.6,
+"goreli_sira_1": 197,
+"goreli_5": 51.1,
+"goreli_sira_5": 168
+},
+"VESBE": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.1701,
+"beklenen_5": -1.4063,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 35.7809,
+"sma50_uzaklik": -0.1082,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 51.6,
+"goreli_sira_1": 138,
+"goreli_5": 47.2,
+"goreli_sira_5": 286
+},
+"VESTL": {
+"ihtimal_1": 45.8,
+"ihtimal_5": 46.6,
+"beklenen_1": -1.0534,
+"beklenen_5": -1.6081,
+"ihtimal_1_ham": 45.0,
+"ihtimal_5_ham": 27.5,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 37.3055,
+"sma50_uzaklik": -0.1483,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 401,
+"goreli_5": 44.8,
+"goreli_sira_5": 388
+},
+"VKGYO": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.9,
+"beklenen_1": 0.0579,
+"beklenen_5": -0.9972,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 38.7214,
+"sma50_uzaklik": -0.0702,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 53.3,
+"goreli_sira_1": 94,
+"goreli_5": 55.0,
+"goreli_sira_5": 78
+},
+"VRGYO": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.7524,
+"beklenen_5": -5.2354,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 37.6129,
+"sma50_uzaklik": -0.1603,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.9,
+"goreli_sira_1": 242,
+"goreli_5": 48.4,
+"goreli_sira_5": 255
+},
+"VSNMD": {
+"ihtimal_1": 43.7,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0829,
+"beklenen_5": -1.353,
+"ihtimal_1_ham": 32.5,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Temel malzeme",
+"rsi14": 34.4174,
+"sma50_uzaklik": -0.1457,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.7,
+"goreli_sira_1": 259,
+"goreli_5": 50.8,
+"goreli_sira_5": 170
+},
+"YAPRK": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.3432,
+"beklenen_5": 1.7577,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 42.5,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 33.3063,
+"sma50_uzaklik": -0.1791,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.8,
+"goreli_sira_1": 398,
+"goreli_5": 44.9,
+"goreli_sira_5": 382
+},
+"YATAS": {
+"ihtimal_1": 46.9,
+"ihtimal_5": 47.2,
+"beklenen_1": -0.6697,
+"beklenen_5": -3.9902,
+"ihtimal_1_ham": 55.0,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 38.5977,
+"sma50_uzaklik": -0.1359,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 49.9,
+"goreli_sira_1": 166,
+"goreli_5": 49.0,
+"goreli_sira_5": 226
+},
+"YAYLA": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.9,
+"beklenen_1": -0.3898,
+"beklenen_5": -2.1944,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 30.1365,
+"sma50_uzaklik": -0.2653,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 46.1,
+"goreli_sira_1": 326,
+"goreli_5": 53.4,
+"goreli_sira_5": 116
+},
+"YEOTK": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 47.2,
+"beklenen_1": 0.2394,
+"beklenen_5": 2.0834,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 55.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 48.8166,
+"sma50_uzaklik": -0.0302,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.5,
+"goreli_sira_1": 363,
+"goreli_5": 45.1,
+"goreli_sira_5": 360
+},
+"YESIL": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.6,
+"beklenen_1": 1.5246,
+"beklenen_5": -1.2088,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 37.5,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 31.1878,
+"sma50_uzaklik": -0.2455,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 42.3,
+"goreli_sira_1": 437,
+"goreli_5": 44.9,
+"goreli_sira_5": 385
+},
+"YGGYO": {
+"ihtimal_1": 46.6,
+"ihtimal_5": 47.4,
+"beklenen_1": -0.2429,
+"beklenen_5": 0.5367,
+"ihtimal_1_ham": 52.5,
+"ihtimal_5_ham": 57.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 43.1295,
+"sma50_uzaklik": -0.0709,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.6,
+"goreli_sira_1": 260,
+"goreli_5": 52.8,
+"goreli_sira_5": 134
+},
+"YIGIT": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.7,
+"beklenen_1": -0.2614,
+"beklenen_5": -2.0398,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 47.5,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 46.7685,
+"sma50_uzaklik": -0.0451,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.3,
+"goreli_sira_1": 283,
+"goreli_5": 47.3,
+"goreli_sira_5": 280
+},
+"YKBNK": {
+"ihtimal_1": 45.6,
+"ihtimal_5": 48.1,
+"beklenen_1": -0.0339,
+"beklenen_5": 1.1812,
+"ihtimal_1_ham": 42.5,
+"ihtimal_5_ham": 65.0,
+"baglam": {
+"sektor": "Finans",
+"rsi14": 52.813,
+"sma50_uzaklik": -0.0394,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 58.2,
+"goreli_sira_1": 11,
+"goreli_5": 57.6,
+"goreli_sira_5": 21
+},
+"YUNSA": {
+"ihtimal_1": 46.2,
+"ihtimal_5": 46.6,
+"beklenen_1": -0.0534,
+"beklenen_5": -0.1619,
+"ihtimal_1_ham": 47.5,
+"ihtimal_5_ham": 30.0,
+"baglam": {
+"sektor": "Dayanıklı tüketim",
+"rsi14": 49.7655,
+"sma50_uzaklik": 0.0201,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 50.0,
+"goreli_sira_1": 159,
+"goreli_5": 53.4,
+"goreli_sira_5": 117
+},
+"YYLGD": {
+"ihtimal_1": 45.4,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.3451,
+"beklenen_5": 1.9636,
+"ihtimal_1_ham": 40.0,
+"ihtimal_5_ham": 45.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 53.9763,
+"sma50_uzaklik": -0.0202,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 45.6,
+"goreli_sira_1": 355,
+"goreli_5": 47.2,
+"goreli_sira_5": 285
+},
+"ZERGY": {
+"ihtimal_1": 46.3,
+"ihtimal_5": 46.9,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 50.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 32.008,
+"sma50_uzaklik": -0.364,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.0,
+"goreli_sira_1": 294,
+"goreli_5": 51.4,
+"goreli_sira_5": 166
+},
+"ZOREN": {
+"ihtimal_1": 44.9,
+"ihtimal_5": 46.6,
+"beklenen_1": 0.0047,
+"beklenen_5": -2.1129,
+"ihtimal_1_ham": 37.5,
+"ihtimal_5_ham": 35.0,
+"baglam": {
+"sektor": "Enerji dağıtım ve üretim",
+"rsi14": 37.8649,
+"sma50_uzaklik": -0.1193,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 47.2,
+"goreli_sira_1": 291,
+"goreli_5": 45.0,
+"goreli_sira_5": 365
+},
+"ZRGYO": {
+"ihtimal_1": 47.9,
+"ihtimal_5": 47.7,
+"beklenen_1": 1.3628,
+"beklenen_5": 1.6136,
+"ihtimal_1_ham": 60.0,
+"ihtimal_5_ham": 62.5,
+"baglam": {
+"sektor": "Gayrimenkul",
+"rsi14": 64.9506,
+"sma50_uzaklik": 0.0844,
+"piyasa_getiri20": -0.0492
+},
+"goreli_1": 44.7,
+"goreli_sira_1": 408,
+"goreli_5": 44.9,
+"goreli_sira_5": 384
+}
+}
