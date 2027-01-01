@@ -553,10 +553,10 @@
 "brier_ham": 0.2538,
 "brier_karma": 0.249,
 "p": 0.0,
-"egitim_ornek": 185837,
+"egitim_ornek": 185861,
 "yontem": "kalibrasyon",
 "goreli": true,
-"goreli_fazla": 0.6911,
+"goreli_fazla": 0.6624,
 "goreli_p": 0.0
 },
 {
@@ -569,10 +569,10 @@
 "brier_ham": 0.2617,
 "brier_karma": 0.251,
 "p": 0.0,
-"egitim_ornek": 183618,
+"egitim_ornek": 183634,
 "yontem": "kalibrasyon",
 "goreli": true,
-"goreli_fazla": 1.5862,
+"goreli_fazla": 1.6374,
 "goreli_p": 0.0
 }
 ]

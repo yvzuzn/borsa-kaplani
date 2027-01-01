@@ -2339,6 +2339,24 @@
 "goreli_5": 50.4,
 "goreli_sira_5": 159
 },
+"DUNYH": {
+"ihtimal_1": 39.5,
+"ihtimal_5": 47.0,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 0.0,
+"ihtimal_5_ham": 0.0,
+"baglam": {
+"sektor": "Temel tüketim",
+"rsi14": 100.0,
+"sma50_uzaklik": 0.0,
+"piyasa_getiri20": 0.0242
+},
+"goreli_1": 61.8,
+"goreli_sira_1": 1,
+"goreli_5": 61.4,
+"goreli_sira_5": 1
+},
 "DURKN": {
 "ihtimal_1": 46.7,
 "ihtimal_5": 47.0,
@@ -5992,6 +6010,24 @@
 "goreli_sira_1": 227,
 "goreli_5": 45.4,
 "goreli_sira_5": 340
+},
+"PAPIL": {
+"ihtimal_1": 45.1,
+"ihtimal_5": 47.3,
+"beklenen_1": null,
+"beklenen_5": null,
+"ihtimal_1_ham": 35.0,
+"ihtimal_5_ham": 50.0,
+"baglam": {
+"sektor": "Sanayi",
+"rsi14": 53.7559,
+"sma50_uzaklik": 0.0038,
+"piyasa_getiri20": 0.0242
+},
+"goreli_1": 47.5,
+"goreli_sira_1": 284,
+"goreli_5": 44.6,
+"goreli_sira_5": 399
 },
 "PARSN": {
 "ihtimal_1": 42.5,
